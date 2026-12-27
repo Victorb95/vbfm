@@ -1,0 +1,68 @@
+---
+import '../../estilos/texto.css';
+import { formatarData } from '../../conteudo/datas';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site';
+
+// A mesma política de src/pages/privacidade.astro. Ao mudar uma, mude a outra.
+const atualizadaEm = new Date('2026-12-27');
+---
+
+<Base titulo="How I take care of your data" descricao="What this site keeps about people who comment, why, and how to delete it." rodape="links">
+  <section class="w pagina">
+    <div class="texto privacidade">
+      <h1 class="titulo">How I take care of your data</h1>
+      <p class="lead">You don’t need to identify yourself to read. I only keep data about people who sign in to comment.</p>
+
+      <h2>What I keep</h2>
+      <ul>
+        <li>Your name, the address of your photo and your GitHub or Google account number.</li>
+        <li>Your comments, with date and time, and any reports you make.</li>
+        <li>The time you sent each comment or report, for the hourly limit.</li>
+      </ul>
+      <p>
+        I don’t receive your password and I don’t ask for your email. The access GitHub or Google gives me is
+        used only to read this data when you sign in, and it is not kept.
+      </p>
+
+      <h2>What I use it for</h2>
+      <p>
+        To show who wrote each comment and to look after the conversation. I don’t sell it, I don’t advertise,
+        and I don’t track what you read.
+      </p>
+
+      <h2>What stays in your browser</h2>
+      <p>
+        A cookie that remembers you are signed in, for 30 days or until you sign out. During sign-in there is
+        another one, which lasts 10 minutes.
+      </p>
+
+      <h2>Who else takes part</h2>
+      <ul>
+        <li>Cloudflare hosts the site and the database, and may use servers outside Brazil.</li>
+        <li>GitHub and Google know that you signed in here with their account.</li>
+        <li>
+          The photos in the comments come from GitHub and Google. When you open a conversation, your browser
+          fetches the photos directly from them.
+        </li>
+      </ul>
+
+      <h2>How to delete it</h2>
+      <p>
+        You can delete each comment, or delete everything at once on the page for <a href="/en/account">your account</a>.
+        The data leaves the site immediately. Recovery copies of the database may take up to 7 days to disappear.
+      </p>
+      <p>
+        If your account has been blocked from commenting, I keep only its GitHub or Google number, so that the
+        block stays in effect.
+      </p>
+
+      <h2>Talk to me</h2>
+      <p>
+        {site.autor} is responsible for this site. To ask a question, correct your data or request a copy of
+        it, write to <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+      <p class="muted">Updated on {formatarData(atualizadaEm, 'en')}.</p>
+    </div>
+  </section>
+</Base>

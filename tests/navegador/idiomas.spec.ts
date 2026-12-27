@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { entrarComo } from './contas';
 
 const lingua = (page: Page) => page.getByRole('banner').getByRole('navigation', { name: /^(Idioma|Language)$/ });
 const titulos = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 });
@@ -47,6 +48,9 @@ test('as páginas fixas têm par nas duas línguas', async ({ page }) => {
     ['/notas', '/en/notes'],
     ['/projetos', '/en/projects'],
     ['/sobre', '/en/about'],
+    ['/privacidade', '/en/privacy'],
+    ['/entrar', '/en/sign-in'],
+    ['/conta', '/en/account'],
   ]) {
     await page.goto(pt);
     await expect(lingua(page).getByRole('link'), pt).toHaveAttribute('href', en);
@@ -188,4 +192,47 @@ test('a busca em português não traz textos em inglês', async ({ page }) => {
   await page.goto('/artigos');
   await page.getByRole('searchbox').fill('paragraph');
   await expect(page.getByText('Nada com essas palavras ainda.')).toBeVisible();
+});
+
+test('entrar em inglês lembra o artigo e, sem ele, volta ao início em inglês', async ({ page }) => {
+  await page.goto('/en/sign-in?volta=/en/articles/order%23conversa');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to comment');
+  await expect(page.getByRole('link', { name: 'Continue with GitHub' })).toHaveAttribute(
+    'href',
+    '/api/entrar/github?volta=%2Fen%2Farticles%2Forder%23conversa',
+  );
+  await expect(page.getByRole('link', { name: 'Back to the article without signing in' })).toHaveAttribute(
+    'href',
+    '/en/articles/order#conversa',
+  );
+  for (const endereco of ['/en/sign-in', '/en/sign-in?volta=https://outro.com']) {
+    await page.goto(endereco);
+    await expect(page.getByRole('link', { name: 'Continue with GitHub' })).toHaveAttribute('href', '/api/entrar/github?volta=%2Fen');
+    await expect(page.getByRole('link', { name: 'Back to the home page' })).toHaveAttribute('href', '/en');
+  }
+  await page.goto('/en/sign-in?erro=1');
+  await expect(page.getByRole('alert')).toHaveText('I couldn’t complete the sign-in. Please try again.');
+});
+
+test('a conta em inglês sai e apaga, e volta ao início em inglês', async ({ page, context }, info) => {
+  await entrarComo('saiEmIngles', context, info);
+  await page.goto('/en/account');
+  await expect(page.getByRole('main')).toContainText('You are signed in as Teo Sai.');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/en/sign-in?volta=/en/account');
+
+  await entrarComo('apagaEmIngles', context, info);
+  await page.goto('/en/account');
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  const pergunta = page.getByRole('dialog', { name: 'Delete everything?' });
+  await pergunta.getByRole('button', { name: 'Delete' }).click();
+  await expect(page).toHaveURL('/en');
+});
+
+test('a privacidade em inglês leva à conta em inglês', async ({ page }) => {
+  await page.goto('/en');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How I take care of your data');
+  await expect(page.getByRole('main').getByRole('link', { name: 'your account' })).toHaveAttribute('href', '/en/account');
+  await expect(page.getByText('Updated on December 27, 2026.')).toBeVisible();
 });

@@ -5,12 +5,12 @@ import type { BrowserContext, TestInfo } from '@playwright/test';
  * Contas gravadas no banco local antes de o servidor abrir. O site não tem login de teste.
  * Cada teste que muda dados usa uma conta só dele, e cada largura de tela tem as suas.
  */
-const pessoas = ['leitora', 'apaga', 'sai', 'banida', 'dono'] as const;
+const pessoas = ['leitora', 'apaga', 'sai', 'banida', 'dono', 'apagaEmIngles', 'saiEmIngles'] as const;
 const larguras = ['celular', 'computador'];
 
 type Pessoa = (typeof pessoas)[number];
 
-const nomes: Record<Pessoa, string> = { leitora: 'Lia Leitora', apaga: 'Ana Apaga', sai: 'Sol Sai', banida: 'Bruna Banida', dono: 'Dono' };
+const nomes: Record<Pessoa, string> = { leitora: 'Lia Leitora', apaga: 'Ana Apaga', sai: 'Sol Sai', banida: 'Bruna Banida', dono: 'Dono', apagaEmIngles: 'Eva Apaga', saiEmIngles: 'Teo Sai' };
 const token = (pessoa: Pessoa, largura: string) => `teste-${pessoa}-${largura}`;
 const resumo = (texto: string) => createHash('sha256').update(texto).digest('base64url');
 

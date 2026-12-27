@@ -1,0 +1,73 @@
+---
+import { temServidor } from '../ambiente';
+import Aviso from '../componentes/Aviso.astro';
+import Botao from '../componentes/Botao.astro';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota } from '../idiomas/rotas';
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+const ligado = temServidor(process.env.WORKERS_CI_BRANCH);
+---
+
+<Base titulo={t.entrar} foraDaBusca rodape="links">
+  <section class="w pagina">
+    <div class="estreita">
+      <h1 class="titulo">{t.entreParaComentar}</h1>
+      <div role="alert" id="falhou" hidden>
+        <Aviso tipo="erro">{t.entradaFalhou}</Aviso>
+      </div>
+      {
+        ligado ? (
+          <>
+            <p>{t.useUmaConta}</p>
+            <div class="provedores">
+              {site.entrarCom.map(({ provedor, nome }) => (
+                <Botao href={`/api/entrar/${provedor}`}>{t.continuarCom(nome)}</Botao>
+              ))}
+            </div>
+            <p class="muted">
+              {t.oQueRecebo}
+            </p>
+            <p><a class="toque" href={rota(idioma, 'privacidade')}>{t.comoCuidoDosDados}</a></p>
+          </>
+        ) : (
+          <Aviso tipo="atencao">{t.comentariosDesligados}</Aviso>
+        )
+      }
+      <p><a class="toque" id="voltar" href={rota(idioma, 'inicio')}>{t.voltarParaOInicio}</a></p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { voltaSegura } from '../comentarios/regras';
+  import { frasesDoNavegador, idiomaDaPagina } from '../idiomas/frases-do-navegador';
+  import { idiomaDoCaminho } from '../idiomas/idioma';
+  import { rota } from '../idiomas/rotas';
+
+  const consulta = new URLSearchParams(location.search);
+  document.getElementById('falhou')!.hidden = !consulta.has('erro');
+
+  const pedida = voltaSegura(consulta.get('volta'));
+  // Sem volta, quem entra em inglês continua em inglês.
+  const volta = pedida === '/' ? rota(idiomaDaPagina(), 'inicio') : pedida;
+  if (volta !== '/') {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.provedores a')) {
+      link.setAttribute('href', `${link.getAttribute('href')}?volta=${encodeURIComponent(volta)}`);
+    }
+  }
+  if (volta.startsWith(`${rota(idiomaDoCaminho(volta), 'artigos')}/`)) {
+    const voltar = document.getElementById('voltar')!;
+    voltar.setAttribute('href', volta);
+    voltar.textContent = frasesDoNavegador().voltarAoArtigo;
+  }
+</script>
+
+<style>
+  .provedores { display: grid; gap: 14px; }
+  .provedores :global(.vm-button) { justify-content: center; }
+</style>
