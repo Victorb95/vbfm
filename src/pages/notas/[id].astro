@@ -1,0 +1,17 @@
+---
+import { render } from 'astro:content';
+import { notasPublicadas } from '../../conteudo/textos';
+import Texto from '../../layouts/Texto.astro';
+
+export async function getStaticPaths() {
+  return (await notasPublicadas()).map((nota) => ({ params: { id: nota.id }, props: { nota } }));
+}
+
+const { nota } = Astro.props;
+const { titulo, resumo, assuntos, pensadoEm } = nota.data;
+const { Content, headings } = await render(nota);
+---
+
+<Texto tipo="nota" titulo={titulo} descricao={resumo} assuntos={assuntos} pensadoEm={pensadoEm} indice={headings}>
+  <Content />
+</Texto>

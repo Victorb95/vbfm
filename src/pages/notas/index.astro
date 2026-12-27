@@ -1,0 +1,34 @@
+---
+import Lista from '../../componentes/Lista.astro';
+import { notasPublicadas } from '../../conteudo/textos';
+import Base from '../../layouts/Base.astro';
+
+const notas = await notasPublicadas();
+const introducao = 'Curtas e às vezes incompletas. É o que eu quero lembrar depois.';
+---
+
+<Base titulo="Notas" descricao={introducao}>
+  <section class="w pagina">
+    <h1 class="titulo">Notas</h1>
+    <p class="lead introducao">{introducao}</p>
+    {
+      notas.length === 0 ? (
+        <p class="vazio">Ainda não publiquei nenhuma nota.</p>
+      ) : (
+        <Lista
+          tipo="nota"
+          rotulo="Buscar nas notas"
+          exemplo="Ex.: logs"
+          textoVazio="Nenhuma nota com essas palavras. Tente um termo mais curto."
+          itens={notas.map(({ id, data }) => ({
+            url: `/notas/${id}`,
+            titulo: data.titulo,
+            resumo: data.resumo,
+            assuntos: data.assuntos,
+            data: data.pensadoEm,
+          }))}
+        />
+      )
+    }
+  </section>
+</Base>

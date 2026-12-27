@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -46,6 +46,18 @@ test('na main, o site pode ser indexado e o menu esconde tipos vazios', { timeou
   expect(inicio).not.toContain('href="/notas"');
   expect(inicio).not.toContain('href="/projetos"');
   expect(existsSync(join(pasta, 'dist/pecas.html'))).toBe(false);
+  expect(inicio).not.toMatch(/<h2[^>]*>(Notas|Projetos)</);
+});
+
+test('os textos do site não têm trechos entre colchetes esquecidos', { timeout: 60_000 }, () => {
+  const saida = join(pasta, 'dist');
+  expect(spawnSync('npx', ['astro', 'build', '--outDir', saida]).status).toBe(0);
+  const paginas = readdirSync(saida, { recursive: true, encoding: 'utf8' }).filter((nome) => nome.endsWith('.html'));
+  expect(paginas).toContain('sobre.html');
+  for (const pagina of paginas) {
+    const html = readFileSync(join(saida, pagina), 'utf8').replace(/<(pre|script|style)[\s\S]*?<\/\1>/g, '');
+    expect(html.replace(/<[^>]+>/g, '').match(/\[[^\]]+\]/g), pagina).toBeNull();
+  }
 });
 
 test.each([

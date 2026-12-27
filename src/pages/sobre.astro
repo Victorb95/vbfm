@@ -1,0 +1,54 @@
+---
+import '../estilos/texto.css';
+import Base from '../layouts/Base.astro';
+
+const esperar = [
+  ['Reconheço o que funciona', 'Quase sempre há mais de um jeito que resolve.'],
+  ['Dou o contexto antes da opinião', 'A mesma escolha pode ser boa em um projeto e ruim em outro.'],
+  ['Mostro a consequência no código', 'Prefiro um exemplo a uma definição.'],
+  ['Digo quando eu não faria', 'Todo princípio tem um limite, e eu tento dizer qual é o meu.'],
+];
+---
+
+<Base titulo="Sobre">
+  <section class="w pagina">
+    <div class="texto sobre">
+      <h1 class="titulo">Sou o Victor Machado</h1>
+      <p class="lead">
+        Me formei em engenharia mecânica e gosto de física e cálculo. Depois virei dev, e sigo nessa
+        carreira desde então.
+      </p>
+      <p>
+        O que está aqui é como eu penso hoje. Dependendo do que eu ouvir e debater com outras
+        pessoas, as minhas preferências e formas de pensar com certeza vão mudar. Para mim, isso é
+        evoluir.
+      </p>
+      <p>
+        Escrevo primeiro para mim, para organizar o raciocínio e consultar depois. Deixo aberto
+        porque alguém pode aproveitar, e porque eu posso estar errado e aprender com quem me
+        corrigir.
+      </p>
+      <aside class="vm-principle" aria-label="Princípio">
+        <p class="rotulo">O princípio por trás</p>
+        <p>Saber por que escolhi, e mudar quando encontrar um jeito melhor.</p>
+      </aside>
+      <h2>O que esperar dos textos</h2>
+      <div class="esperar">
+        {
+          esperar.map(([titulo, explicacao]) => (
+            <div>
+              <h3 class="h3">{titulo}</h3>
+              <p class="muted">{explicacao}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sobre { max-width: 700px; }
+  .esperar { display: grid; gap: 22px; }
+  .esperar h3 { padding-top: 0; }
+</style>

@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 test('mostra título, assuntos, autor e a data certa', async ({ page }) => {
   const texto = page.getByRole('main');
   await expect(texto.getByRole('heading', { level: 1 })).toHaveText('Pedido & regras: quem cuida?');
-  await expect(texto.getByText('DDD', { exact: true })).toBeVisible();
+  await expect(texto.locator('.vm-tag', { hasText: 'DDD' })).toBeVisible();
   await expect(texto.getByText('Victor Machado')).toBeVisible();
   await expect(texto.getByText('Pensado em 27 de dezembro de 2026')).toBeVisible();
   await expect(texto.getByText('Isso já atrapalhou você?')).toBeVisible();

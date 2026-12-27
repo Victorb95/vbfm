@@ -15,6 +15,7 @@
 .texto { display: flex; flex-direction: column; gap: 24px; overflow-wrap: break-word; }
 .texto > * { margin: 0; min-width: 0; }
 .texto > p:first-child { font-size: 22px; line-height: 1.5; }
+.texto > h2:first-child { padding-top: 0; }
 .texto h2 { padding-top: 24px; font-weight: 700; font-size: 28px; line-height: 1.2; }
 .texto h3 { padding-top: 8px; font-weight: 700; font-size: 21px; line-height: 1.3; }
 .texto :is(ul, ol) { padding-left: 1.3em; }

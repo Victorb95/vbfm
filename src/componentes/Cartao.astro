@@ -7,13 +7,16 @@ interface Props {
   resumo?: string;
   assuntos?: string[];
   data?: Date;
+  /** Nível do título na página. */
+  nivel?: 2 | 3;
 }
 
-const { titulo, href, resumo, assuntos = [], data } = Astro.props;
+const { titulo, href, resumo, assuntos = [], data, nivel = 3 } = Astro.props;
+const Titulo = `h${nivel}` as const;
 ---
 
 <article class="vm-card">
-  <h3 class="h3"><a href={href}>{titulo}</a></h3>
+  <Titulo class="h3"><a href={href}>{titulo}</a></Titulo>
   {resumo && <p>{resumo}</p>}
   {
     (assuntos.length > 0 || data) && (

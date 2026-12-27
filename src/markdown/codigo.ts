@@ -39,7 +39,8 @@ export const moldura: ShikiTransformer = {
           {
             type: 'element',
             tagName: 'header',
-            properties: {},
+            // Sem isto, a busca junta o nome da linguagem com a primeira palavra do código.
+            properties: { 'data-pagefind-ignore': '' },
             children: [
               {
                 type: 'element',

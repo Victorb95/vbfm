@@ -97,3 +97,11 @@ test('resposta atrasada de uma busca antiga não troca a lista', async ({ page }
   await page.waitForTimeout(300);
   await expect(titulos(page)).toHaveCount(0);
 });
+
+test('a busca também olha o resumo e os assuntos', async ({ page }) => {
+  const busca = page.getByRole('searchbox');
+  await busca.fill('antiga');
+  await expect(titulos(page)).toHaveText([TODOS[2]]);
+  await busca.fill('ddd');
+  await expect(titulos(page)).toHaveText([TODOS[0]]);
+});

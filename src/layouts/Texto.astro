@@ -37,7 +37,14 @@ const secoes = indice.filter(({ depth }) => depth === 2);
 
 <Base titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>
   <article class="w leitura">
-    {tipo && <span hidden data-pagefind-filter={`tipo:${tipo}`} />}
+    {
+      tipo && (
+        <div hidden data-pagefind-body data-pagefind-filter={`tipo:${tipo}`}>
+          <p>{descricao}</p>
+          {assuntos.map((assunto) => <p>{assunto}</p>)}
+        </div>
+      )
+    }
     <div class="abertura">
       {
         assuntos.length > 0 && (
