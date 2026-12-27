@@ -13,4 +13,6 @@ export const site: Site = {
   frase: 'É assim que penso hoje. Até encontrar um jeito melhor.',
   descricao:
     'Sou o Victor Machado e trabalho com tecnologia. Escrevo aqui para organizar o que penso, consultar depois e ouvir quem pensa diferente.',
+  email: 'contato@vbfm.dev',
+  github: 'https://github.com/Victorb95',
 };
