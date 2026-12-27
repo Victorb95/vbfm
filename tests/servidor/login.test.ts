@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { ambiente, banco, pedir } from './ajuda';
 
 const comLogin = ambiente({
-  GITHUB_CLIENTE: 'cliente-github',
-  GITHUB_SEGREDO: 'segredo-github',
-  GOOGLE_CLIENTE: 'cliente-google',
-  GOOGLE_SEGREDO: 'segredo-google',
+  GITHUB_CLIENT_ID: 'cliente-github',
+  GITHUB_CLIENT_SECRET: 'segredo-github',
+  GOOGLE_CLIENT_ID: 'cliente-google',
+  GOOGLE_CLIENT_SECRET: 'segredo-google',
 });
 
 type Perfil = { github?: object; google?: object };
@@ -81,7 +81,7 @@ describe('ida ao provedor', () => {
   });
 
   test('sem as chaves do provedor, ou com outro nome, responde 404', async () => {
-    const soGithub = { ...comLogin, GOOGLE_SEGREDO: undefined };
+    const soGithub = { ...comLogin, GOOGLE_CLIENT_SECRET: undefined };
     expect((await pedir('GET', '/api/entrar/github', { ambiente: soGithub })).status).toBe(302);
     expect((await pedir('GET', '/api/entrar/google', { ambiente: soGithub })).status).toBe(404);
     expect((await pedir('GET', '/api/voltar/google', { ambiente: soGithub })).status).toBe(404);

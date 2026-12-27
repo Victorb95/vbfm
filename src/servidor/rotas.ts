@@ -13,10 +13,10 @@ export type Ambiente = {
   DB?: D1Database;
   DONO_GITHUB: string;
   // Segredos, gravados na Cloudflare. Sem o par de um provedor, o login com ele fica desligado.
-  GITHUB_CLIENTE?: string;
-  GITHUB_SEGREDO?: string;
-  GOOGLE_CLIENTE?: string;
-  GOOGLE_SEGREDO?: string;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
 };
 
 export type Contexto = {

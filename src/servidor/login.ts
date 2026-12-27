@@ -23,8 +23,8 @@ type Entrada = { provedor: string; state: string; verificador: string; volta: st
 function criarLogin(provedor: string, ambiente: Ambiente, origem: string): Login | null {
   const retorno = `${origem}/api/voltar/${provedor}`;
 
-  if (provedor === 'github' && ambiente.GITHUB_CLIENTE && ambiente.GITHUB_SEGREDO) {
-    const github = new GitHub(ambiente.GITHUB_CLIENTE, ambiente.GITHUB_SEGREDO, retorno);
+  if (provedor === 'github' && ambiente.GITHUB_CLIENT_ID && ambiente.GITHUB_CLIENT_SECRET) {
+    const github = new GitHub(ambiente.GITHUB_CLIENT_ID, ambiente.GITHUB_CLIENT_SECRET, retorno);
     return {
       ida: (state) => github.createAuthorizationURL(state, []),
       async perfil(codigo) {
@@ -39,8 +39,8 @@ function criarLogin(provedor: string, ambiente: Ambiente, origem: string): Login
     };
   }
 
-  if (provedor === 'google' && ambiente.GOOGLE_CLIENTE && ambiente.GOOGLE_SEGREDO) {
-    const google = new Google(ambiente.GOOGLE_CLIENTE, ambiente.GOOGLE_SEGREDO, retorno);
+  if (provedor === 'google' && ambiente.GOOGLE_CLIENT_ID && ambiente.GOOGLE_CLIENT_SECRET) {
+    const google = new Google(ambiente.GOOGLE_CLIENT_ID, ambiente.GOOGLE_CLIENT_SECRET, retorno);
     return {
       ida: (state, verificador) => google.createAuthorizationURL(state, verificador, ['openid', 'profile']),
       async perfil(codigo, verificador) {

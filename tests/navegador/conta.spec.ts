@@ -1,15 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { entrarComo } from './contas';
 
-test('entrar leva ao GitHub ou ao Google e lembra de onde a pessoa veio', async ({ page }) => {
+test('entrar leva ao GitHub e lembra de onde a pessoa veio', async ({ page }) => {
   await page.goto('/entrar?volta=/artigos/pedido%23conversa');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entre para comentar');
-  for (const [nome, provedor] of [['GitHub', 'github'], ['Google', 'google']]) {
-    await expect(page.getByRole('link', { name: `Continuar com ${nome}` })).toHaveAttribute(
-      'href',
-      `/api/entrar/${provedor}?volta=%2Fartigos%2Fpedido%23conversa`,
-    );
-  }
+  await expect(page.getByRole('link', { name: 'Continuar com GitHub' })).toHaveAttribute(
+    'href',
+    '/api/entrar/github?volta=%2Fartigos%2Fpedido%23conversa',
+  );
+  // O login com Google ainda não foi cadastrado. Ver entrarCom em src/site.ts.
+  await expect(page.getByRole('link', { name: 'Continuar com Google' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Voltar para o artigo sem entrar' })).toHaveAttribute('href', '/artigos/pedido#conversa');
   await expect(page.getByRole('main')).toContainText('Recebo só o seu nome e a sua foto. Os dois aparecem no comentário.');
   await expect(page.getByRole('link', { name: 'Como cuido dos seus dados' })).toHaveAttribute('href', '/privacidade');

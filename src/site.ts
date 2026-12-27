@@ -1,3 +1,5 @@
+import type { Provedor } from './comentarios/tipos';
+
 type Site = {
   autor: string;
   frase: string;
@@ -6,6 +8,8 @@ type Site = {
   email?: string;
   github?: string;
   linkedin?: string;
+  /** Botões da página Entrar. Cada um precisa das chaves do provedor na Cloudflare. */
+  entrarCom: { provedor: Provedor; nome: string }[];
 };
 
 export const site: Site = {
@@ -15,4 +19,5 @@ export const site: Site = {
     'Sou o Victor Machado e trabalho com tecnologia. Escrevo aqui para organizar o que penso, consultar depois e ouvir quem pensa diferente.',
   email: 'contato@vbfm.dev',
   github: 'https://github.com/Victorb95',
+  entrarCom: [{ provedor: 'github', nome: 'GitHub' }],
 };

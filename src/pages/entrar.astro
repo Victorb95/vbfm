@@ -3,6 +3,7 @@ import { temServidor } from '../ambiente';
 import Aviso from '../componentes/Aviso.astro';
 import Botao from '../componentes/Botao.astro';
 import Base from '../layouts/Base.astro';
+import { site } from '../site';
 
 const ligado = temServidor(process.env.WORKERS_CI_BRANCH);
 ---
@@ -19,8 +20,9 @@ const ligado = temServidor(process.env.WORKERS_CI_BRANCH);
           <>
             <p>Use uma conta que você já tem. Eu não vejo nem guardo a sua senha.</p>
             <div class="provedores">
-              <Botao href="/api/entrar/github">Continuar com GitHub</Botao>
-              <Botao href="/api/entrar/google">Continuar com Google</Botao>
+              {site.entrarCom.map(({ provedor, nome }) => (
+                <Botao href={`/api/entrar/${provedor}`}>Continuar com {nome}</Botao>
+              ))}
             </div>
             <p class="muted">
               Recebo só o seu nome e a sua foto. Os dois aparecem no comentário. Você pode apagar tudo
