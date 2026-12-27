@@ -1,0 +1,59 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, test } from 'vitest';
+
+const completo = {
+  titulo: 'Um artigo',
+  resumo: 'Um resumo.',
+  assuntos: '[Modelagem]',
+  pensadoEm: '2026-12-27',
+  pergunta: 'E você?',
+};
+
+let pasta: string;
+beforeEach(() => {
+  pasta = mkdtempSync(join(tmpdir(), 'vbfm-'));
+  for (const tipo of ['artigos', 'notas', 'projetos']) mkdirSync(join(pasta, tipo));
+});
+afterEach(() => rmSync(pasta, { recursive: true, force: true }));
+
+function construir(arquivo: string, campos: Record<string, string>) {
+  const yaml = Object.entries(campos).map(([chave, valor]) => `${chave}: ${valor}`);
+  writeFileSync(join(pasta, arquivo), ['---', ...yaml, '---', 'Texto.', ''].join('\n'));
+  const { status, stdout, stderr } = spawnSync(
+    'npx',
+    ['astro', 'build', '--outDir', join(pasta, 'dist')],
+    { env: { ...process.env, CONTEUDO: pasta }, encoding: 'utf8' },
+  );
+  return { status, saida: stdout + stderr };
+}
+
+const { pensadoEm: _, ...semData } = completo;
+const projeto = { titulo: 'P', resumo: 'R', pensadoEm: '2026-12-27', pergunta: 'E você?' };
+
+test('publica um artigo completo', { timeout: 60_000 }, () => {
+  expect(construir('artigos/bom.md', completo)).toMatchObject({ status: 0 });
+});
+
+test.each([
+  ['sem pensadoEm', 'artigos/ruim.md', semData, 'AAAA-MM-DD'],
+  ['com data brasileira', 'artigos/ruim.md', { ...completo, pensadoEm: '12/05/2026' }, 'AAAA-MM-DD'],
+  ['com campo desconhecido', 'artigos/ruim.md', { ...completo, asunto: 'x' }, 'asunto'],
+  ['sem nenhum assunto', 'artigos/ruim.md', { ...completo, assuntos: '[]' }, 'assuntos'],
+  ['revisto antes de pensado', 'artigos/ruim.md', { ...completo, revistoEm: '2026-01-01' }, 'revistoEm'],
+  ['trocado por artigo inexistente', 'artigos/ruim.md', { ...completo, substituidoPor: 'x' }, 'que não existe'],
+  ['com imagem sem descrição', 'projetos/ruim.md', { ...projeto, imagem: './foto.png' }, 'imagemDescricao'],
+])('não publica texto %s e diz qual arquivo corrigir', { timeout: 60_000 }, (_nome, arquivo, campos, motivo) => {
+  if (arquivo.startsWith('projetos')) {
+    writeFileSync(
+      join(pasta, 'projetos/foto.png'),
+      Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'),
+    );
+  }
+  const { status, saida } = construir(arquivo, campos);
+  expect(status).toBe(1);
+  expect(saida).toContain(arquivo);
+  expect(saida).toContain(motivo);
+});

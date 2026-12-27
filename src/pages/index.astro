@@ -1,0 +1,16 @@
+---
+import { artigosPublicados } from '../conteudo/textos';
+
+const artigos = await artigosPublicados();
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Victor Machado</title>
+  </head>
+  <body>
+    <ul>{artigos.map(({ data }) => <li>{data.titulo}</li>)}</ul>
+  </body>
+</html>
