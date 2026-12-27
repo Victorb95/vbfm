@@ -1,9 +1,10 @@
+import { CODIGOS, type Idioma } from '../idiomas/idioma';
 import { normalizar } from './normalizar';
 
 export type Assunto = { chave: string; nome: string };
 
 /** Um item por assunto, em ordem alfabética, com a primeira grafia que aparecer. */
-export function agruparAssuntos(assuntos: string[]): Assunto[] {
+export function agruparAssuntos(assuntos: string[], idioma: Idioma = 'pt'): Assunto[] {
   const nomes = new Map<string, string>();
   for (const assunto of assuntos) {
     const chave = normalizar(assunto);
@@ -12,5 +13,5 @@ export function agruparAssuntos(assuntos: string[]): Assunto[] {
   }
   return [...nomes]
     .map(([chave, nome]) => ({ chave, nome }))
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    .sort((a, b) => a.nome.localeCompare(b.nome, CODIGOS[idioma]));
 }

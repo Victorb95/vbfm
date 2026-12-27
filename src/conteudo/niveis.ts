@@ -1,12 +1,21 @@
+import type { Idioma } from '../idiomas/idioma';
+
 /** Quanto o leitor já precisa saber, do menor para o maior. */
 export const NIVEIS = ['iniciante', 'intermediario', 'avancado'] as const;
 
 export type Nivel = (typeof NIVEIS)[number];
 
-const NOMES: Record<Nivel, string> = {
-  iniciante: 'Nível iniciante',
-  intermediario: 'Nível intermediário',
-  avancado: 'Nível avançado',
+const NOMES: Record<Idioma, Record<Nivel, string>> = {
+  pt: {
+    iniciante: 'Nível iniciante',
+    intermediario: 'Nível intermediário',
+    avancado: 'Nível avançado',
+  },
+  en: {
+    iniciante: 'Beginner level',
+    intermediario: 'Intermediate level',
+    avancado: 'Advanced level',
+  },
 };
 
-export const nomeDoNivel = (nivel: Nivel): string => NOMES[nivel];
+export const nomeDoNivel = (nivel: Nivel, idioma: Idioma = 'pt'): string => NOMES[idioma][nivel];
