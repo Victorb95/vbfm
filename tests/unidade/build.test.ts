@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -19,13 +19,13 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(pasta, { recursive: true, force: true }));
 
-function construir(arquivo: string, campos: Record<string, string>) {
+function construir(arquivo: string, campos: Record<string, string>, branch?: string) {
   const yaml = Object.entries(campos).map(([chave, valor]) => `${chave}: ${valor}`);
   writeFileSync(join(pasta, arquivo), ['---', ...yaml, '---', 'Texto.', ''].join('\n'));
   const { status, stdout, stderr } = spawnSync(
     'npx',
     ['astro', 'build', '--outDir', join(pasta, 'dist')],
-    { env: { ...process.env, CONTEUDO: pasta }, encoding: 'utf8' },
+    { env: { ...process.env, CONTEUDO: pasta, WORKERS_CI_BRANCH: branch }, encoding: 'utf8' },
   );
   return { status, saida: stdout + stderr };
 }
@@ -35,6 +35,15 @@ const projeto = { titulo: 'P', resumo: 'R', pensadoEm: '2026-12-27', pergunta: '
 
 test('publica um artigo completo', { timeout: 60_000 }, () => {
   expect(construir('artigos/bom.md', completo)).toMatchObject({ status: 0 });
+});
+
+test('na main, o site pode ser indexado e o menu esconde tipos vazios', { timeout: 60_000 }, () => {
+  expect(construir('artigos/bom.md', completo, 'main').status).toBe(0);
+  const inicio = readFileSync(join(pasta, 'dist/index.html'), 'utf8');
+  expect(inicio).not.toContain('noindex');
+  expect(inicio).toContain('href="/artigos"');
+  expect(inicio).not.toContain('href="/notas"');
+  expect(inicio).not.toContain('href="/projetos"');
 });
 
 test.each([

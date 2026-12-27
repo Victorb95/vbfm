@@ -1,0 +1,37 @@
+/* Valores do tema escuro do design system. O claro usa os mesmos nomes. */
+:root {
+  color-scheme: dark;
+  --bg: #16181b;
+  --surface: #1e2125;
+  --surface-raised: #2b2f35;
+  --line: #3d434a;
+  --base: #5c636b;
+  --text: #e9ebed;
+  --text-muted: #b4bac1;
+  --talk: #4d9fff;
+  --talk-fill: #1f6fd6;
+  --talk-ink: #ffffff;
+  --code-keyword: #c4a7e7;
+  --code-string: #b3cf8a;
+  --code-type: #7fcfc4;
+  --field: #7a828b;
+  --danger: #ff8a80;
+  --danger-soft: #3b1f20;
+  --warning: #f2c063;
+  --warning-soft: #362b14;
+  --success: #79cf9b;
+  --success-soft: #1a3325;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 72px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-dot: 999px;
+  --titulo: 'Archivo Variable', Arial, sans-serif;
+  --leitura: 'Figtree Variable', system-ui, sans-serif;
+  --codigo: 'JetBrains Mono Variable', ui-monospace, monospace;
+}

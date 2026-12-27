@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Página não encontrada">
+  <div class="w erro">
+    <h1 class="titulo">Não achei esta página.</h1>
+    <p class="lead">O endereço pode ter sido digitado errado ou ter mudado.</p>
+    <p><a href="/">Voltar para o início</a></p>
+  </div>
+</Base>
+
+<style>
+  .erro { display: flex; flex-direction: column; gap: 24px; padding-block: 40px 88px; }
+</style>

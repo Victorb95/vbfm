@@ -1,16 +1,14 @@
 ---
 import { artigosPublicados } from '../conteudo/textos';
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
 
 const artigos = await artigosPublicados();
 ---
 
-<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <title>Victor Machado</title>
-  </head>
-  <body>
+<Base titulo={site.autor}>
+  <div class="w">
+    <h1 class="frase">{site.frase}</h1>
     <ul>{artigos.map(({ data }) => <li>{data.titulo}</li>)}</ul>
-  </body>
-</html>
+  </div>
+</Base>
