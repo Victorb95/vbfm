@@ -1,0 +1,26 @@
+---
+import { formatarData } from '../conteudo/datas';
+
+interface Props {
+  titulo: string;
+  href: string;
+  resumo?: string;
+  assuntos?: string[];
+  data?: Date;
+}
+
+const { titulo, href, resumo, assuntos = [], data } = Astro.props;
+---
+
+<article class="vm-card">
+  <h3 class="h3"><a href={href}>{titulo}</a></h3>
+  {resumo && <p>{resumo}</p>}
+  {
+    (assuntos.length > 0 || data) && (
+      <div class="meta">
+        {assuntos.map((assunto) => <span>{assunto}</span>)}
+        {data && <span>{formatarData(data)}</span>}
+      </div>
+    )
+  }
+</article>

@@ -1,5 +1,6 @@
-import { defineConfig } from 'vitest/config';
+/// <reference types="vitest/config" />
+import { getViteConfig } from 'astro/config';
 
-export default defineConfig({
-  test: { include: ['tests/unidade/**/*.test.ts'], fileParallelism: false },
+export default getViteConfig({
+  test: { include: ['tests/unidade/**/*.test.ts'] },
 });

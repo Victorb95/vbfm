@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -35,6 +35,7 @@ const projeto = { titulo: 'P', resumo: 'R', pensadoEm: '2026-12-27', pergunta: '
 
 test('publica um artigo completo', { timeout: 60_000 }, () => {
   expect(construir('artigos/bom.md', completo)).toMatchObject({ status: 0 });
+  expect(existsSync(join(pasta, 'dist/pecas.html'))).toBe(true);
 });
 
 test('na main, o site pode ser indexado e o menu esconde tipos vazios', { timeout: 60_000 }, () => {
@@ -44,6 +45,7 @@ test('na main, o site pode ser indexado e o menu esconde tipos vazios', { timeou
   expect(inicio).toContain('href="/artigos"');
   expect(inicio).not.toContain('href="/notas"');
   expect(inicio).not.toContain('href="/projetos"');
+  expect(existsSync(join(pasta, 'dist/pecas.html'))).toBe(false);
 });
 
 test.each([
