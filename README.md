@@ -1,0 +1,63 @@
+# vbfm.dev
+
+Meu site pessoal: artigos, notas e projetos sobre como penso tecnologia hoje.
+
+Feito com [Astro](https://astro.build) e TypeScript, com busca do [Pagefind](https://pagefind.app). O build gera só arquivos estáticos, publicados na Cloudflare.
+
+## Rodar no computador
+
+Precisa do Node 22.23.4 ou mais novo.
+
+```bash
+npm install
+npm run dev
+```
+
+## Escrever um texto
+
+Crie um arquivo `.md` em uma destas pastas. O nome do arquivo vira o endereço: `src/content/artigos/entidade-rica.md` abre em `/artigos/entidade-rica`.
+
+| Pasta | Campos obrigatórios | Campos opcionais |
+| --- | --- | --- |
+| `artigos` | `titulo`, `resumo`, `assuntos`, `pensadoEm`, `pergunta` | `revistoEm`, `substituidoPor` |
+| `notas` | `titulo`, `pensadoEm` | `resumo`, `assuntos` |
+| `projetos` | `titulo`, `resumo`, `pensadoEm`, `pergunta` | `endereco`, `ondeRoda`, `codigo`, `imagem`, `imagemDescricao` |
+
+```markdown
+---
+titulo: "Entidade rica: quem deve saber as regras de um pedido?"
+resumo: "Uma ou duas frases para a lista e para quem compartilhar."
+assuntos: [Modelagem]
+pensadoEm: 2026-12-27
+pergunta: "Você já passou por isso?"
+---
+
+O primeiro parágrafo aparece maior.
+
+## Um subtítulo
+
+Os subtítulos formam o índice "Neste texto".
+
+> **Princípio:** Esta frase ganha destaque no ponto em que está.
+```
+
+- As datas usam o formato `AAAA-MM-DD`.
+- Nos blocos de código, diga a linguagem depois das três crases, como `csharp` ou `ts`.
+- `substituidoPor` recebe o nome do arquivo novo, sem `.md`, e põe um aviso no texto antigo.
+
+Se faltar um campo ou uma data estiver errada, o build para e diz qual arquivo corrigir.
+
+## Publicar
+
+1. Abra um pull request com o texto.
+2. Confira no endereço de teste.
+3. Junte na `main`. O site é atualizado sozinho.
+
+## Testes
+
+```bash
+npm run check
+npm test
+npx playwright install chromium   # só na primeira vez
+npm run test:navegador
+```

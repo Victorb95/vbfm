@@ -66,7 +66,6 @@ test('nenhum link interno leva a uma página que não existe', async ({ page, re
     await page.goto(origem);
     const links = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
     for (const link of new Set(links)) {
-      if (link === '/rss.xml') continue;
       expect((await request.get(link)).status(), `${origem} -> ${link}`).toBe(200);
     }
   }

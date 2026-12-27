@@ -35,7 +35,7 @@ const {
 const secoes = indice.filter(({ depth }) => depth === 2);
 ---
 
-<Base titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>
+<Base tipo="article" titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>
   <article class="w leitura">
     {
       tipo && (
