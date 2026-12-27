@@ -3,8 +3,15 @@ import { notasPublicadas, projetosPublicados } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
 import { rota } from '../idiomas/rotas';
+import Lingua from './Lingua.astro';
 import Logo from './Logo.astro';
 
+interface Props {
+  /** Endereço na outra língua. Sem ele, o botão não aparece. */
+  outraVersao?: string;
+}
+
+const { outraVersao } = Astro.props;
 const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
 
@@ -28,4 +35,5 @@ const marca = (href: string) =>
   <nav aria-label={t.menu}>
     {itens.map(({ nome, href }) => <a href={href} aria-current={marca(href)}>{nome}</a>)}
   </nav>
+  {outraVersao && <Lingua href={outraVersao} />}
 </header>

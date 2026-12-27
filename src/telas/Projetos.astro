@@ -1,5 +1,6 @@
 ---
 import Cartao from '../componentes/Cartao.astro';
+import SemTraducao from '../componentes/SemTraducao.astro';
 import { projetosPublicados } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
@@ -14,6 +15,7 @@ const projetos = await projetosPublicados(idioma);
 <Base titulo={t.projetos} descricao={t.descricaoDosProjetos}>
   <section class="w pagina">
     <h1 class="titulo">{t.projetos}</h1>
+    <SemTraducao />
     <p class="lead introducao">{t.descricaoDosProjetos}</p>
     {projetos.length === 0 && <p class="vazio">{t.nenhumProjeto}</p>}
     <div class="cartoes">

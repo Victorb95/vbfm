@@ -1,5 +1,6 @@
 ---
 import Lista from '../componentes/Lista.astro';
+import SemTraducao from '../componentes/SemTraducao.astro';
 import { notasPublicadas } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
@@ -14,6 +15,7 @@ const notas = await notasPublicadas(idioma);
 <Base titulo={t.notas} descricao={t.descricaoDasNotas}>
   <section class="w pagina">
     <h1 class="titulo">{t.notas}</h1>
+    <SemTraducao />
     <p class="lead introducao">{t.descricaoDasNotas}</p>
     {
       notas.length === 0 ? (

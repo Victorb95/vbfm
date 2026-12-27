@@ -20,10 +20,16 @@ export function rota(idioma: Idioma, pagina: Pagina, id?: string): string {
   return id === undefined ? endereco : `${endereco}/${id}`;
 }
 
+export const outraLingua = (idioma: Idioma): Idioma => (idioma === 'pt' ? 'en' : 'pt');
+
+/** A mesma página fixa na outra língua, ou null se ela só existir em uma. */
+export function parDaPagina(caminho: string): string | null {
+  const idioma = idiomaDoCaminho(caminho);
+  const enderecos = Object.values(ROTAS).find((rotas) => rotas[idioma] === caminho);
+  return enderecos?.[outraLingua(idioma)] ?? null;
+}
+
 /** Para páginas fixas. O que não está na tabela leva ao início da outra língua. */
 export function naOutraLingua(caminho: string): string {
-  const atual = idiomaDoCaminho(caminho);
-  const outra = atual === 'pt' ? 'en' : 'pt';
-  const enderecos = Object.values(ROTAS).find((rotas) => rotas[atual] === caminho) ?? ROTAS.inicio;
-  return enderecos[outra];
+  return parDaPagina(caminho) ?? ROTAS.inicio[outraLingua(idiomaDoCaminho(caminho))];
 }

@@ -1,0 +1,46 @@
+---
+import '../../estilos/texto.css';
+import Base from '../../layouts/Base.astro';
+
+const esperar = [
+  ['I acknowledge what works', 'There is almost always more than one way that solves it.'],
+  ['I give the context before the opinion', 'The same choice can be good in one project and bad in another.'],
+  ['I show the consequence in the code', 'I prefer an example to a definition.'],
+  ['I say when I wouldn’t do it', 'Every principle has a limit, and I try to say what mine is.'],
+];
+---
+
+<Base titulo="About">
+  <section class="w pagina">
+    <div class="texto sobre">
+      <h1 class="titulo">I’m Victor Machado</h1>
+      <p class="lead">
+        I have a degree in mechanical engineering, and I like physics and calculus. Then I became a dev, and
+        I’ve been on that path ever since.
+      </p>
+      <p>
+        What you find here is how I think today. Depending on what I hear and discuss with other people, my
+        preferences and ways of thinking will certainly change. To me, that is evolving.
+      </p>
+      <p>
+        I write for myself first, to organize my reasoning and come back to it later. I leave it open because
+        someone may find it useful, and because I may be wrong and learn from whoever corrects me.
+      </p>
+      <div class="vm-principle">
+        <p class="rotulo">The principle behind it</p>
+        <p>Know why I chose something, and change it when I find a better way.</p>
+      </div>
+      <h2>What to expect from the texts</h2>
+      <div class="esperar">
+        {
+          esperar.map(([titulo, explicacao]) => (
+            <div>
+              <h3 class="h3">{titulo}</h3>
+              <p class="muted">{explicacao}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,5 +1,6 @@
 ---
 import Lista from '../componentes/Lista.astro';
+import SemTraducao from '../componentes/SemTraducao.astro';
 import { minutosDeLeitura } from '../conteudo/leitura';
 import { artigosPublicados } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
@@ -15,6 +16,7 @@ const artigos = await artigosPublicados(idioma);
 <Base titulo={t.artigos} descricao={t.descricaoDosArtigos}>
   <section class="w pagina">
     <h1 class="titulo">{t.artigos}</h1>
+    <SemTraducao />
     <Lista
       tipo="artigo"
       rotulo={t.buscarNosTextos}
