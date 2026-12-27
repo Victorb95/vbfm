@@ -268,7 +268,7 @@ for (const { pessoa, botao, fica } of [
     const janela = page.getByRole('dialog', { name: `Banir ${nome(pessoa, info.project.name)}?` });
     await expect(janela.getByRole('button', { name: 'Cancelar' })).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(janela).toHaveCount(0);
+    await expect(page.locator('dialog')).toHaveCount(0);
     await expect(banir).toBeFocused();
     await page.keyboard.press('Enter');
     await janela.getByRole('button', { name: botao }).focus();
@@ -332,4 +332,126 @@ test('respostas em muitos níveis continuam legíveis e em ordem', async ({ page
   await expect(fundo.getByRole('button', { name: 'Responder' })).toBeVisible();
   expect((await fundo.locator('.escrito').boundingBox())!.width).toBeGreaterThan(200);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+const respostaNova = (page: Page) => secao(page).getByRole('textbox', { name: 'Sua resposta' });
+const responder = (page: Page, texto: string) => comentario(page, texto).getByRole('button', { name: 'Responder' }).click();
+
+test('se o comentário respondido sair, a resposta guardada vai para o campo do artigo', async ({ page }) => {
+  await comentariosDe(page, [{ texto: 'Oi' }], {});
+  await page.goto(ARTIGO);
+  await campo(page).fill('Já tinha isto');
+  await responder(page, 'Oi');
+  await respostaNova(page).fill('Resposta longa');
+  await comentariosDe(page, [{ texto: null, autor: null }, { texto: 'Outro', paiId: 'c0' }], {});
+  await page.reload();
+  await expect(campo(page)).toHaveValue('Já tinha isto\n\nResposta longa');
+  await expect(secao(page).getByRole('status')).toContainText('O comentário que você ia responder foi excluído.');
+  await page.reload();
+  await expect(campo(page)).toHaveValue('Já tinha isto\n\nResposta longa');
+});
+
+test('o mesmo vale se ele sair enquanto a pessoa escreve', async ({ page }) => {
+  await comentariosDe(page, [{ texto: 'Oi' }, { texto: 'Meu', meu: true }], {});
+  await page.goto(ARTIGO);
+  await responder(page, 'Oi');
+  await respostaNova(page).fill('Resposta longa');
+  await page.route('**/api/comentarios/c1', (rota) => rota.fulfill({ status: 204 }));
+  await comentariosDe(page, [], {});
+  await comentario(page, 'Meu').getByRole('button', { name: 'Excluir' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Excluir' }).click();
+  await expect(campo(page)).toHaveValue('Resposta longa');
+});
+
+test('quem só volta para ler não perde o foco nem baixa a verificação', async ({ page }) => {
+  await comentariosDe(page, [{ texto: 'Oi' }], {});
+  await page.goto(ARTIGO);
+  await responder(page, 'Oi');
+  await expect(respostaNova(page)).toBeFocused();
+  // Só a partir daqui conta: escrever baixa a verificação, voltar para ler não.
+  const antes = page.waitForRequest(/challenges\.cloudflare\.com/);
+  await respostaNova(page).fill('Quase');
+  await antes;
+  const baixados: string[] = [];
+  page.on('request', (pedido) => {
+    if (pedido.url().includes('challenges.cloudflare.com')) baixados.push(pedido.url());
+  });
+  await page.reload();
+  await expect(respostaNova(page)).toHaveValue('Quase');
+  await expect(respostaNova(page)).not.toBeFocused();
+  await campo(page).focus();
+  await page.waitForTimeout(200);
+  expect(baixados).toEqual([]);
+  await campo(page).pressSequentially('a');
+  await expect.poll(() => baixados.length).toBe(1);
+});
+
+test('se a verificação não responder, o envio desiste e o texto fica', async ({ page }) => {
+  await page.clock.install();
+  await comentariosDe(page, [], {});
+  await page.route('https://challenges.cloudflare.com/**', () => {});
+  await page.goto(ARTIGO);
+  await campo(page).fill('Meu texto');
+  await enviar(page).click();
+  await expect(secao(page).getByRole('button', { name: 'Enviando…' })).toBeVisible();
+  await page.clock.fastForward(20_000);
+  await expect(secao(page).getByRole('alert')).toContainText('Não consegui confirmar');
+  await expect(campo(page)).toBeEditable();
+  await expect(campo(page)).toHaveValue('Meu texto');
+});
+
+test('se o servidor não responder, o envio desiste e o texto fica', async ({ page }) => {
+  await page.clock.install();
+  await comentariosDe(page, [], {});
+  const pedido = page.waitForRequest((r) => r.method() === 'POST');
+  await page.route('**/api/artigos/*/comentarios', (rota) => (rota.request().method() === 'POST' ? undefined : rota.fallback()));
+  await page.goto(ARTIGO);
+  await campo(page).fill('Meu texto');
+  await enviar(page).click();
+  // A ficha de teste chega por setTimeout.
+  await page.clock.runFor(100);
+  await pedido;
+  await page.clock.fastForward(40_000);
+  await expect(secao(page).getByRole('alert')).toHaveText(FALHOU);
+  await expect(campo(page)).toHaveValue('Meu texto');
+});
+
+test('dá para cancelar a resposta durante a verificação, e nada é publicado', async ({ page }) => {
+  await trocarRobo(page, `window.turnstile = { render: (_, o) => { window.liberar = () => o.callback('ficha-de-teste'); return '1'; }, remove() {} };`);
+  await comentariosDe(page, [{ texto: 'Oi' }], {});
+  let envios = 0;
+  page.on('request', (pedido) => void (pedido.method() === 'POST' && envios++));
+  await page.goto(ARTIGO);
+  await responder(page, 'Oi');
+  await respostaNova(page).fill('Mudei de ideia');
+  await secao(page).getByRole('button', { name: 'Enviar resposta' }).click();
+  await page.waitForFunction('window.liberar');
+  await secao(page).getByRole('button', { name: 'Cancelar' }).click();
+  await expect(respostaNova(page)).toHaveCount(0);
+  await page.evaluate('window.liberar()');
+  await page.waitForTimeout(200);
+  expect(envios).toBe(0);
+});
+
+const trocarRobo = (page: Page, robo: string) =>
+  page.route('https://challenges.cloudflare.com/**', (rota) => rota.fulfill({ contentType: 'text/javascript', body: robo }));
+
+test('se excluir der certo e a lista não voltar, a página diz que excluiu', async ({ page }) => {
+  await comentariosDe(page, [{ texto: 'Meu', meu: true }], {});
+  await page.goto(ARTIGO);
+  await page.route('**/api/comentarios/c0', (rota) => rota.fulfill({ status: 204 }));
+  await comentario(page, 'Meu').getByRole('button', { name: 'Excluir' }).click();
+  await page.route('**/api/artigos/*/comentarios', (rota) => rota.abort());
+  await page.getByRole('dialog').getByRole('button', { name: 'Excluir' }).click();
+  await expect(secao(page).getByRole('status')).toHaveText('Comentário excluído.');
+});
+
+test('o aviso sai da frente quando a pessoa abre uma resposta', async ({ page }) => {
+  await comentariosDe(page, [{ texto: 'Oi' }], {});
+  await page.route('**/api/comentarios/c0/denuncia', (rota) => rota.fulfill({ status: 204 }));
+  await page.goto(ARTIGO);
+  await comentario(page, 'Oi').getByRole('button', { name: 'Denunciar' }).click();
+  await expect(secao(page).getByRole('status')).toContainText('Obrigado');
+  await responder(page, 'Oi');
+  await expect(secao(page).getByRole('status')).toBeEmpty();
 });

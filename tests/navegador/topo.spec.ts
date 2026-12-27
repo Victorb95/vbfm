@@ -41,3 +41,18 @@ test('se o servidor falhar, o topo ainda leva à conta', async ({ page, context 
   await page.goto('/');
   await expect(topo(page).getByRole('link', { name: 'Sua conta' })).toHaveAttribute('href', '/conta');
 });
+
+test('a página não regrava a marca de quem entrou, porque o Safari encurtaria a validade', async ({ page, context }, info) => {
+  await entrarComo('leitora', context, info);
+  await page.addInitScript(() => {
+    const original = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie')!;
+    (window as unknown as { gravados: string[] }).gravados = [];
+    Object.defineProperty(document, 'cookie', {
+      get: () => original.get!.call(document),
+      set: (valor) => (window as unknown as { gravados: string[] }).gravados.push(valor),
+    });
+  });
+  await page.goto('/conta');
+  await expect(topo(page).getByRole('link', { name: /^Sua conta: / })).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { gravados: string[] }).gravados)).toEqual([]);
+});

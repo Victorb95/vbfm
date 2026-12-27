@@ -115,7 +115,7 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
       return results.map((linha) => montar(linha, contaId));
     },
 
-    /** Devolve nulo se não dá mais para responder ao comentário escolhido. A checagem vai junto com a gravação. */
+    /** Devolve nulo se o comentário respondido saiu ou se a conta foi banida. A checagem vai junto com a gravação. */
     async comentar(novo: { artigo: string; contaId: string; texto: string; paiId: string | null }): Promise<Comentario | null> {
       const id = crypto.randomUUID();
       const quando = instante();
@@ -123,8 +123,10 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
         sql(
           `INSERT INTO comentarios (id, artigo, pai_id, conta_id, texto, criado_em)
            SELECT ?1, ?2, ?3, ?4, ?5, ?6
-           WHERE ?3 IS NULL OR EXISTS (
+           WHERE (?3 IS NULL OR EXISTS (
              SELECT 1 FROM comentarios WHERE id = ?3 AND artigo = ?2 AND removido_em IS NULL
+           )) AND NOT EXISTS (
+             SELECT 1 FROM contas a JOIN banidos b ON b.provedor = a.provedor AND b.externo = a.externo WHERE a.id = ?4
            )`,
           id,
           novo.artigo,

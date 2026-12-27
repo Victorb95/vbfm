@@ -1,3 +1,5 @@
+import { comPrazo } from './prazo';
+
 type Turnstile = {
   render(lugar: HTMLElement, opcoes: Record<string, unknown>): string;
   remove(id: string): void;
@@ -14,13 +16,13 @@ let carregando: Promise<Turnstile> | null = null;
 
 /** Baixa a verificação contra robôs. Só é chamada para quem começa a escrever, nunca para quem só lê. */
 export function carregarRobo(): Promise<Turnstile> {
-  carregando ??= new Promise<Turnstile>((pronto, falhou) => {
+  carregando ??= comPrazo(new Promise<Turnstile>((pronto, falhou) => {
     const script = document.createElement('script');
     script.src = ENDERECO;
     script.onload = () => (window.turnstile ? pronto(window.turnstile) : falhou(new Error('Turnstile não abriu')));
     script.onerror = () => falhou(new Error('Turnstile não carregou'));
     document.head.append(script);
-  }).catch((motivo) => {
+  }), 15).catch((motivo) => {
     carregando = null;
     throw motivo;
   });
@@ -32,12 +34,15 @@ export async function pedirFicha(lugar: HTMLElement, chave: string): Promise<str
   const turnstile = await carregarRobo();
   let id: string | undefined;
   try {
-    return await new Promise<string>((pronto, falhou) => {
+    // Dois minutos bastam para responder a uma pergunta, se ela aparecer.
+    return await comPrazo(new Promise<string>((pronto, falhou) => {
       const desistir = () => falhou(new Error('Sem confirmação'));
       id = turnstile.render(lugar, {
         sitekey: chave,
         appearance: 'interaction-only',
         theme: 'dark',
+        // O tamanho normal tem 300 px e não cabe numa resposta no celular.
+        size: lugar.clientWidth < 300 ? 'compact' : 'normal',
         language: 'pt-br',
         retry: 'never',
         callback: pronto,
@@ -45,7 +50,7 @@ export async function pedirFicha(lugar: HTMLElement, chave: string): Promise<str
         'timeout-callback': desistir,
         'unsupported-callback': desistir,
       });
-    });
+    }), 120);
   } finally {
     if (id !== undefined) turnstile.remove(id);
   }

@@ -10,12 +10,17 @@ export type NaLista = {
 
 /** Recebe os comentários do mais antigo ao mais novo e põe cada resposta abaixo de quem ela responde. */
 export function emOrdem(comentarios: Comentario[]): NaLista[] {
-  const filhos = Map.groupBy(comentarios, ({ paiId }) => paiId);
+  const filhos = new Map<string | null, Comentario[]>();
+  for (const comentario of comentarios) {
+    const irmaos = filhos.get(comentario.paiId);
+    if (irmaos) irmaos.push(comentario);
+    else filhos.set(comentario.paiId, [comentario]);
+  }
   const ordenados: NaLista[] = [];
   // Uma pilha, e não uma função que chama a si mesma, porque não há limite de níveis.
   const pilha: NaLista[] = [];
   const empilhar = (pai: Comentario | null, nivel: number) => {
-    for (const comentario of (filhos.get(pai?.id ?? null) ?? []).toReversed()) {
+    for (const comentario of [...(filhos.get(pai?.id ?? null) ?? [])].reverse()) {
       pilha.push({ comentario, nivel, respondeA: pai?.autor?.nome ?? null });
     }
   };

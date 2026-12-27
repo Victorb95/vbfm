@@ -8,7 +8,7 @@ import { Aviso, type TipoDeAviso } from './Aviso';
 import { Dialogo } from './Dialogo';
 import { Formulario } from './Formulario';
 import { Item } from './Item';
-import { lerRascunho } from './rascunho';
+import { lerRascunho, resgatarRascunhos } from './rascunho';
 
 type Props = { artigo: string; pergunta: string; chave: string };
 type Lista = { conta: Conta | null; comentarios: Comentario[] };
@@ -27,17 +27,30 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
   /** Id do elemento que recebe o foco depois do próximo desenho da tela. */
   const [foco, setFoco] = useState<string | null>(null);
   const agindo = useRef(false);
+  /** Se foi a pessoa que abriu a resposta, e não um rascunho guardado. */
+  const pediu = useRef(false);
+  /** Muda quando o texto guardado do campo principal muda por fora dele. */
+  const [vezes, setVezes] = useState(0);
 
   const entrar = `/entrar?volta=${encodeURIComponent(`/artigos/${artigo}#comentarios`)}`;
   const buscar = () => pedir<Lista>('GET', `/api/artigos/${artigo}/comentarios`);
+
+  function receber({ conta, comentarios }: Lista) {
+    setConta(conta);
+    setComentarios(comentarios);
+    if (!conta || !pode(conta.papel, 'comentar')) return;
+    const noAr = new Set(comentarios.filter(({ autor }) => autor).map(({ id }) => id));
+    if (!resgatarRascunhos(artigo, noAr)) return;
+    setVezes((antes) => antes + 1);
+    setAviso({ tipo: 'atencao', texto: 'O comentário que você ia responder foi excluído. Seu texto está no campo do artigo.' });
+  }
 
   async function carregar() {
     setSituacao('carregando');
     const resultado = await buscar();
     if (!resultado.ok) return setSituacao('falhou');
     const { conta, comentarios } = resultado.valor;
-    setConta(conta);
-    setComentarios(comentarios);
+    receber(resultado.valor);
     setSituacao('pronta');
     mostrarNoTopo(conta);
     if (conta && pode(conta.papel, 'comentar')) {
@@ -55,7 +68,7 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
 
   function publicado(novo: Comentario) {
     setComentarios((atuais) => [...atuais, novo]);
-    if (novo.paiId) setRespondendo(null);
+    setRespondendo((atual) => (atual === novo.paiId ? null : atual));
     setAviso({ tipo: 'certo', texto: 'Comentário publicado.' });
     setFoco(`c-${novo.id}`);
   }
@@ -93,10 +106,10 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
           : await pedir('POST', `${caminho}/banir`, { apagar: valor === 'apagar' });
       // Se outra pessoa excluiu antes, o resultado é o mesmo.
       if (!resultado.ok && !(acao === 'excluir' && resultado.status === 404)) return falhou(resultado.status);
+      setAviso({ tipo: 'certo', texto: acao === 'excluir' ? 'Comentário excluído.' : 'Conta banida.' });
       const novos = await buscar();
       if (!novos.ok) return setSituacao('falhou');
-      setComentarios(novos.valor.comentarios);
-      setAviso({ tipo: 'certo', texto: acao === 'excluir' ? 'Comentário excluído.' : 'Conta banida.' });
+      receber(novos.valor);
       setFoco(maisPerto(comentario.id, novos.valor.comentarios));
     });
   };
@@ -119,7 +132,7 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
         <div className="pontos" aria-hidden="true"><i /><i /></div>
         <div>
           {formulario ? (
-            <Formulario {...formulario} paiId={null} rotulo={pergunta} botao="Enviar comentário" />
+            <Formulario {...formulario} key={vezes} paiId={null} rotulo={pergunta} botao="Enviar comentário" />
           ) : (
             <>
               <p>{pergunta}</p>
@@ -151,7 +164,11 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
                   <Item
                     {...item}
                     papel={papel}
-                    aoResponder={() => setRespondendo(comentario.id)}
+                    aoResponder={() => {
+                      pediu.current = true;
+                      setAviso(null);
+                      setRespondendo(comentario.id);
+                    }}
                     aoDenunciar={() => void denunciar(comentario)}
                     aoExcluir={() => setJanela({ acao: 'excluir', comentario })}
                     aoBanir={() => setJanela({ acao: 'banir', comentario })}
@@ -160,6 +177,7 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
                       <Formulario
                         {...formulario}
                         paiId={comentario.id}
+                        focar={pediu.current}
                         rotulo="Sua resposta"
                         botao="Enviar resposta"
                         aoCancelar={() => {

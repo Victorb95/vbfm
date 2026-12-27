@@ -52,6 +52,17 @@ async function banida() {
 }
 
 describe('comentar', () => {
+  test('quem é banido enquanto envia não publica', async () => {
+    const token = await banco.entrar(ana);
+    const { id } = (await banco.contaPorSessao(token))!;
+    robo = async () => {
+      await banco.banir(id, { apagar: true });
+      return Response.json({ success: true });
+    };
+    expect(await comentar(token, oi)).toMatchObject({ status: 403, corpo: { erro: 'Sua conta não pode mais comentar neste site.' } });
+    expect(await conversa()).toEqual([]);
+  });
+
   test('publica na hora e devolve o comentário', async () => {
     const { status, corpo } = await comentar(await banco.entrar(ana), { texto: '  Discordo.\nNo meu caso…  ', robo: 'ficha' });
     expect(status).toBe(201);

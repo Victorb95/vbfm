@@ -36,7 +36,8 @@ export async function comentar(contexto: Contexto): Promise<Response> {
 
   const paiId = corpo.paiId === undefined || corpo.paiId === null ? null : String(corpo.paiId);
   const novo = await banco.comentar({ artigo, contaId: conta.id, texto: validado.texto, paiId });
-  if (!novo) return erro(400, 'Não dá mais para responder a este comentário.');
+  // Sem comentário para responder, a única recusa possível é a conta ter sido banida durante o envio.
+  if (!novo) return paiId ? erro(400, 'Não dá mais para responder a este comentário.') : contaBanida();
   if (conta.papel !== 'dono') {
     depois(avisar(ambiente, { tipo: 'comentario', artigo, titulo, comentarioId: novo.id, origem: url.origin }));
   }

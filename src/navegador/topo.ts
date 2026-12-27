@@ -1,14 +1,15 @@
 import type { Conta } from '../comentarios/tipos';
 import { preencherFoto } from './foto';
 
-const UM_MES = 30 * 24 * 60 * 60;
 
 // Procura na hora de usar, porque os comentários também são desenhados fora do navegador, no build.
 const achar = () => document.querySelector<HTMLAnchorElement>('#conta-no-topo');
 
+const entrou = () => document.cookie.split('; ').includes('entrou=1');
+
 /** Só pergunta ao servidor quem é a pessoa se este navegador já entrou. O cookie lido aqui não identifica ninguém. */
 export async function conferirConta() {
-  if (!achar() || !document.cookie.split('; ').includes('entrou=1')) return;
+  if (!achar() || !entrou()) return;
   // Não diz "Entrar" a quem já entrou, nem enquanto espera, nem se o servidor falhar.
   montar('/conta', 'Sua conta');
   const resposta = await fetch('/api/eu').catch(() => null);
@@ -16,7 +17,8 @@ export async function conferirConta() {
 }
 
 export function mostrarNoTopo(conta: Conta | null) {
-  document.cookie = `entrou=${conta ? '1' : ''}; Path=/; Max-Age=${conta ? UM_MES : 0}; Secure; SameSite=Lax`;
+  // Quem grava a marca é o servidor, na entrada. O Safari encurta a validade do que a página grava.
+  if (!conta && entrou()) document.cookie = 'entrou=; Path=/; Max-Age=0; Secure; SameSite=Lax';
   if (!conta) return montar(achar()?.dataset.entrar ?? '/entrar', 'Entrar');
   const foto = document.createElement('span');
   foto.className = 'foto';
