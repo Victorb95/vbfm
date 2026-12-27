@@ -43,6 +43,7 @@ Os subtítulos formam o índice "Neste texto".
 
 - As datas usam o formato `AAAA-MM-DD`.
 - Nos blocos de código, diga a linguagem depois das três crases, como `csharp` ou `ts`.
+- Imagens ficam na mesma pasta do texto e entram como `![descrição](./foto.png)`.
 - `substituidoPor` recebe o nome do arquivo novo, sem `.md`, e põe um aviso no texto antigo.
 
 Se faltar um campo, ou se uma data ou um nome de arquivo estiver errado, o build para e diz qual arquivo corrigir.

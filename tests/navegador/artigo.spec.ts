@@ -29,6 +29,7 @@ test('copiar leva o código inteiro, sem o nome da linguagem', async ({ page, co
   await expect(bloco.locator('header')).toContainText('C#');
   await bloco.getByRole('button', { name: 'Copiar' }).click();
   await expect(bloco.getByRole('button', { name: 'Copiado' })).toBeVisible();
+  await expect(bloco.getByRole('status')).toHaveText('Código copiado');
   const copiado = await page.evaluate(() => navigator.clipboard.readText());
   expect(copiado).toMatch(/^public class Pedido \{ \} \/\/ comentário\nvar linha = "x{186}";$/);
 });
@@ -78,7 +79,7 @@ test('artigo substituído avisa e leva ao novo', async ({ page }) => {
 
 test('o princípio aceita a palavra sem acento e mantém o código', async ({ page }) => {
   await page.goto('/artigos/antigo');
-  await expect(page.locator('.vm-principle')).toContainText('Vale também sem acento, com codigo.');
+  await expect(page.locator('.vm-principle').first()).toContainText('Vale também sem acento, com codigo.');
   await expect(page.locator('.vm-principle code')).toHaveText('codigo');
 });
 
@@ -86,4 +87,18 @@ test('a linguagem escrita como "C#" também tem nome e cores', async ({ page }) 
   await page.goto('/artigos/sem-subtitulos');
   await expect(page.locator('.vm-code header')).toContainText('C#');
   await expect(page.locator('.vm-code pre span', { hasText: /^public$/ })).toHaveCSS('color', 'rgb(196, 167, 231)');
+});
+
+test('o princípio aceita os dois-pontos fora do negrito', async ({ page }) => {
+  await page.goto('/artigos/antigo');
+  await expect(page.locator('.vm-principle p').last()).toHaveText('Os dois-pontos podem ficar fora do negrito.');
+});
+
+test('as notas de rodapé ficam em português e fora do índice', async ({ page }) => {
+  await page.goto('/artigos/antigo');
+  await expect(page.getByRole('heading', { name: 'Notas', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Voltar ao texto' })).toBeVisible();
+  await expect(page.getByText(/footnote/i)).toHaveCount(0);
+  await expect(page.getByText('Neste texto')).toHaveCount(0);
+  await expect(page.getByRole('table')).toBeVisible();
 });

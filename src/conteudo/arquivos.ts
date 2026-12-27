@@ -6,9 +6,12 @@ const EH_TEXTO = /\.(md|mdx|markdown)$/i;
 const NOME = /^(?!index\.)[a-z0-9]+(-[a-z0-9]+)*\.md$/;
 const DATA = /^(pensadoEm|revistoEm):[ \t]*(["']?)([^"'#\n]*?)\2[ \t]*(#.*)?$/gm;
 
+const CODIGO = /^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$|`[^`\n]*`/gm;
+const IMAGEM_LOCAL = /<img\b[^>]*\bsrc\s*=\s*["']?(?!https?:|\/|data:)[^"'\s>]/i;
+
 /**
  * Confere o que o Astro deixaria passar sem avisar: nomes que ele ignora ou que mudam no endereço,
- * e dias que não existem, como 2026-02-31, que o YAML transforma em 3 de março.
+ * um segundo título na página, imagens que sairiam quebradas e dias que não existem, como 2026-02-31, que o YAML transforma em 3 de março.
  */
 export function conferirTexto(pasta: string, nome: string, texto: string): void {
   if (!EH_TEXTO.test(nome)) return;
@@ -26,6 +29,15 @@ export function conferirTexto(pasta: string, nome: string, texto: string): void 
     } catch {
       throw new Error(`${arquivo}: data inválida em ${campo}: use o formato AAAA-MM-DD e um dia que exista`);
     }
+  }
+
+  const semCodigo = texto.replaceAll('\r', '').replace(CODIGO, '');
+  const corpo = semCodigo.replace(/^---\n[\s\S]*?\n---/, '');
+  if (/^# /m.test(corpo)) {
+    throw new Error(`${arquivo}: o título já vem do campo titulo. No texto, use subtítulos com ##`);
+  }
+  if (IMAGEM_LOCAL.test(corpo)) {
+    throw new Error(`${arquivo}: escreva a imagem em Markdown, como ![descrição](./foto.png), em vez de <img>`);
   }
 }
 

@@ -22,6 +22,8 @@
 .texto li + li { margin-top: 8px; }
 .texto blockquote { padding-left: 20px; border-left: 4px solid var(--base); color: var(--text-muted); }
 .texto blockquote p + p { margin-top: 16px; }
+.texto :is(iframe, video, embed, object) { max-width: 100%; }
+.texto sup { font-size: 16px; line-height: 1; }
 .texto hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
 .texto table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 17px; }
 .texto :is(th, td) { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -81,7 +83,7 @@
 
 @media (min-width: 800px) {
   .leitura .colunas { display: grid; grid-template-columns: minmax(0, 700px) 200px; justify-content: space-between; gap: 56px; }
-  .lado { display: flex; flex-direction: column; gap: 4px; font-size: 17px; }
+  .lado { display: flex; flex-direction: column; font-size: 17px; }
   .lado p { padding-bottom: 8px; color: var(--text-muted); }
-  .lado a { padding-block: 6px; line-height: 1.4; }
+  .lado a { padding-block: 10px; line-height: 1.4; }
 }

@@ -76,3 +76,16 @@ test('as letras vêm do próprio site', async ({ page }) => {
   expect(carregadas.join()).toContain('Figtree Variable');
   expect(externos).toEqual([]);
 });
+
+test('o que se toca tem pelo menos 44 px de altura, fora os links no meio do texto', async ({ page }) => {
+  for (const endereco of paginas()) {
+    await page.goto(endereco);
+    const pequenos = await page.locator('a:visible, button:visible, input:visible').evaluateAll((els) =>
+      els
+        .filter((el) => !el.closest('.texto :is(p, li), .vm-alert, .pular'))
+        .filter((el) => Math.round(el.getBoundingClientRect().height) < 44)
+        .map((el) => `${el.outerHTML.slice(0, 80)} ${el.getBoundingClientRect().height}`),
+    );
+    expect(pequenos, endereco).toEqual([]);
+  }
+});

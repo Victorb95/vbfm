@@ -38,6 +38,14 @@ test('publica um artigo completo', { timeout: 60_000 }, () => {
   expect(existsSync(join(pasta, 'dist/pecas.html'))).toBe(true);
 });
 
+test('campo opcional deixado em branco é como se não existisse', { timeout: 60_000 }, () => {
+  const campos = { ...completo, revistoEm: '', substituidoPor: '' };
+  expect(construir('artigos/bom.md', campos)).toMatchObject({ status: 0 });
+  const vazios = { endereco: '', ondeRoda: '""', codigo: '', imagem: '', imagemDescricao: '' };
+  expect(construir('projetos/bom.md', { ...projeto, ...vazios })).toMatchObject({ status: 0 });
+  expect(construir('notas/boa.md', { titulo: 'N', pensadoEm: '2026-12-27', resumo: '', assuntos: '' })).toMatchObject({ status: 0 });
+});
+
 test('na main, o site pode ser indexado e o menu esconde tipos vazios', { timeout: 60_000 }, () => {
   expect(construir('artigos/bom.md', completo, 'main').status).toBe(0);
   const inicio = readFileSync(join(pasta, 'dist/index.html'), 'utf8');

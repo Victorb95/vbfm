@@ -32,7 +32,7 @@ const {
   pergunta,
   botao = 'Me conte como foi',
 } = Astro.props;
-const secoes = indice.filter(({ depth }) => depth === 2);
+const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footnote-label');
 ---
 
 <Base tipo="article" titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>

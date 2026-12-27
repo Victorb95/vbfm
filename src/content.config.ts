@@ -24,6 +24,10 @@ function textosDe(pasta: string): Loader {
 
 const texto = z.string().trim().min(1);
 
+/** Campo que pode faltar ou ficar em branco. */
+const opcional = <T extends z.ZodType>(campo: T) =>
+  z.preprocess((valor) => (valor === null || valor === '' ? undefined : valor), campo.optional());
+
 const data = z.unknown().transform((valor, contexto) => {
   try {
     return lerData(valor);
@@ -41,9 +45,9 @@ const artigos = defineCollection({
       resumo: texto,
       assuntos: z.array(texto).min(1),
       pensadoEm: data,
-      revistoEm: data.optional(),
+      revistoEm: opcional(data),
       pergunta: texto,
-      substituidoPor: texto.optional(),
+      substituidoPor: opcional(texto),
     })
     .refine(({ pensadoEm, revistoEm }) => !revistoEm || revistoEm >= pensadoEm, {
       path: ['revistoEm'],
@@ -56,8 +60,8 @@ const notas = defineCollection({
   schema: z.strictObject({
     titulo: texto,
     pensadoEm: data,
-    resumo: texto.optional(),
-    assuntos: z.array(texto).default([]),
+    resumo: opcional(texto),
+    assuntos: opcional(z.array(texto)).transform((assuntos) => assuntos ?? []),
   }),
 });
 
@@ -70,11 +74,11 @@ const projetos = defineCollection({
         resumo: texto,
         pensadoEm: data,
         pergunta: texto,
-        endereco: z.url().optional(),
-        ondeRoda: texto.optional(),
-        codigo: z.url().optional(),
-        imagem: image().optional(),
-        imagemDescricao: texto.optional(),
+        endereco: opcional(z.url()),
+        ondeRoda: opcional(texto),
+        codigo: opcional(z.url()),
+        imagem: opcional(image()),
+        imagemDescricao: opcional(texto),
       })
       .refine(({ imagem, imagemDescricao }) => !imagem || imagemDescricao, {
         path: ['imagemDescricao'],

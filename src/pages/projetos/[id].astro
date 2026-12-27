@@ -53,7 +53,7 @@ const temFicha = endereco || ondeRoda || codigo;
             {endereco && (
               <div>
                 <dt>Endereço</dt>
-                <dd><a href={endereco}>{semProtocolo(endereco)}</a></dd>
+                <dd><a class="toque" href={endereco}>{semProtocolo(endereco)}</a></dd>
               </div>
             )}
             {ondeRoda && (
@@ -65,7 +65,7 @@ const temFicha = endereco || ondeRoda || codigo;
             {codigo && (
               <div>
                 <dt>Código</dt>
-                <dd><a href={codigo}>{semProtocolo(codigo)}</a></dd>
+                <dd><a class="toque" href={codigo}>{semProtocolo(codigo)}</a></dd>
               </div>
             )}
           </dl>

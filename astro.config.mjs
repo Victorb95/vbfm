@@ -12,7 +12,10 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file' },
   markdown: {
-    processor: satteri({ hastPlugins: [principio] }),
+    processor: satteri({
+      hastPlugins: [principio],
+      features: { gfm: { footnotes: { label: 'Notas', backLabel: 'Voltar ao texto' } } },
+    }),
     shikiConfig: { theme: tema, langAlias: apelidos, transformers: [moldura] },
   },
 });

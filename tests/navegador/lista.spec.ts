@@ -74,6 +74,11 @@ test('se a busca não carrega, a lista continua e há um aviso', async ({ page }
   await page.getByRole('searchbox').fill('pedido');
   await expect(page.getByText('A busca não carregou. A lista completa continua aqui.')).toBeVisible();
   await expect(titulos(page)).toHaveText(TODOS);
+  await page.getByRole('button', { name: 'Carreira' }).click();
+  await expect(titulos(page)).toHaveText([TODOS[2]]);
+  await expect(page.getByText('A busca não carregou.')).toBeVisible();
+  await page.getByRole('searchbox').fill('');
+  await expect(page.getByText('A busca não carregou.')).toHaveCount(0);
 });
 
 test('resposta atrasada de uma busca antiga não troca a lista', async ({ page }) => {

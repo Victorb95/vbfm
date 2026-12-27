@@ -7,10 +7,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist --force-language pt",
+    "build": "astro build --force && pagefind --site dist --force-language pt",
     "check": "astro check",
     "test": "vitest run",
-    "build:teste": "CONTEUDO=tests/conteudo astro build --outDir dist-teste && pagefind --site dist-teste --force-language pt",
+    "build:teste": "CONTEUDO=tests/conteudo astro build --force --outDir dist-teste && pagefind --site dist-teste --force-language pt",
     "test:navegador": "playwright test"
   },
   "dependencies": {

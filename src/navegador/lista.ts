@@ -20,6 +20,7 @@ function iniciar(lista: HTMLElement) {
 
   let assunto: string | undefined;
   let encontradas: string[] | undefined;
+  let falhou = false;
 
   function mostrar() {
     const visiveis = new Set(urlsVisiveis(itens, { assunto, encontradas }));
@@ -27,6 +28,7 @@ function iniciar(lista: HTMLElement) {
     for (const botao of botoes) {
       botao.setAttribute('aria-pressed', String(botao.dataset.assunto === (assunto ?? '')));
     }
+    if (falhou) return avisar('A busca não carregou. A lista completa continua aqui.', true);
     const filtrando = assunto !== undefined || encontradas !== undefined;
     avisar(
       !filtrando ? ''
@@ -97,12 +99,13 @@ function iniciar(lista: HTMLElement) {
       encontradas = dados
         .filter(({ content }) => combina(termo, content))
         .map(({ url }) => url.replace(/\.html$/, ''));
+      falhou = false;
       mostrar();
     } catch {
       if (vez !== ultima) return;
       encontradas = undefined;
+      falhou = true;
       mostrar();
-      avisar('A busca não carregou. A lista completa continua aqui.', true);
     }
   }
 
@@ -120,6 +123,7 @@ function iniciar(lista: HTMLElement) {
     } else {
       guardar('busca', undefined);
       encontradas = undefined;
+      falhou = false;
       mostrar();
     }
   });
