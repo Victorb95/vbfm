@@ -27,7 +27,7 @@ Para corrigir um texto publicado, siga os mesmos passos. Se a opinião mudou, pr
 4. Grave em `src/content/en`, com os campos da seção "Traduzir um texto" do `README.md`.
 5. Siga os passos 2 e 6 a 8 de "publica este texto".
 
-Ao corrigir um texto que já tem tradução, diga ao Victor que a versão em inglês vai ficar atrasada e ofereça atualizar.
+Ao corrigir um texto que já tem tradução, diga ao Victor que a versão em inglês vai ficar atrasada e ofereça atualizar. Só artigos avisam isso ao leitor.
 
 ## Comandos
 

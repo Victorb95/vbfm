@@ -18,6 +18,7 @@ const pt = {
   descricaoDosArtigos: 'Textos do Victor Machado sobre tecnologia, com busca e filtro por assunto.',
   descricaoDasNotas: 'Curtas e às vezes incompletas. É o que eu quero lembrar depois.',
   descricaoDosProjetos: 'O que construí, as decisões que tomei e o que faria diferente.',
+  nenhumArtigo: 'Ainda não publiquei nenhum artigo.',
   nenhumaNota: 'Ainda não publiquei nenhuma nota.',
   nenhumProjeto: 'Ainda não publiquei nenhum projeto.',
 
@@ -93,6 +94,7 @@ const en: Frases = {
   descricaoDosArtigos: 'Victor Machado’s writing about technology, with search and topic filters.',
   descricaoDasNotas: 'Short and sometimes incomplete. It’s what I want to remember later.',
   descricaoDosProjetos: 'What I built, the decisions I made, and what I would do differently.',
+  nenhumArtigo: 'I haven’t published any articles in English yet.',
   nenhumaNota: 'I haven’t published any notes in English yet.',
   nenhumProjeto: 'I haven’t published any projects in English yet.',
 

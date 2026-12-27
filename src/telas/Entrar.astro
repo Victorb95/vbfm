@@ -60,6 +60,11 @@ const ligado = temServidor(process.env.WORKERS_CI_BRANCH);
       link.setAttribute('href', `${link.getAttribute('href')}?volta=${encodeURIComponent(volta)}`);
     }
   }
+  // Trocar de língua aqui não pode perder o artigo de onde a pessoa veio.
+  if (pedida !== '/') {
+    const lingua = document.querySelector<HTMLAnchorElement>('.lingua a');
+    if (lingua) lingua.search = `?volta=${encodeURIComponent(pedida)}`;
+  }
   if (volta.startsWith(`${rota(idiomaDoCaminho(volta), 'artigos')}/`)) {
     const voltar = document.getElementById('voltar')!;
     voltar.setAttribute('href', volta);

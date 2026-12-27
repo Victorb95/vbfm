@@ -17,21 +17,27 @@ const artigos = await artigosPublicados(idioma);
   <section class="w pagina">
     <h1 class="titulo">{t.artigos}</h1>
     <SemTraducao />
-    <Lista
-      tipo="artigo"
-      rotulo={t.buscarNosTextos}
-      exemplo={t.exemploNosTextos}
-      textoVazio={t.nadaNosTextos}
-      assuntos={artigos.flatMap(({ data }) => data.assuntos)}
-      itens={artigos.map(({ id, data, body }) => ({
-        url: rota(idioma, 'artigos', id),
-        titulo: data.titulo,
-        resumo: data.resumo,
-        assuntos: data.assuntos,
-        data: data.pensadoEm,
-        nivel: data.nivel,
-        minutos: minutosDeLeitura(body ?? ''),
-      }))}
-    />
+    {
+      artigos.length === 0 ? (
+        <p class="vazio">{t.nenhumArtigo}</p>
+      ) : (
+        <Lista
+          tipo="artigo"
+          rotulo={t.buscarNosTextos}
+          exemplo={t.exemploNosTextos}
+          textoVazio={t.nadaNosTextos}
+          assuntos={artigos.flatMap(({ data }) => data.assuntos)}
+          itens={artigos.map(({ id, data, body }) => ({
+            url: rota(idioma, 'artigos', id),
+            titulo: data.titulo,
+            resumo: data.resumo,
+            assuntos: data.assuntos,
+            data: data.pensadoEm,
+            nivel: data.nivel,
+            minutos: minutosDeLeitura(body ?? ''),
+          }))}
+        />
+      )
+    }
   </section>
 </Base>

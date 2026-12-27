@@ -49,7 +49,7 @@ const soEmPortugues = substituto ? undefined : await publicado('pt');
     soEmPortugues && (
       <Aviso tipo="atencao" slot="aviso">
         <strong>{t.mudeiDeIdeia}</strong> {t.oQuePensoHoje}{' '}
-        <a href={rota('pt', 'artigos', soEmPortugues.id)} hreflang={CODIGOS.pt}>{soEmPortugues.data.titulo}</a>
+        <a href={rota('pt', 'artigos', soEmPortugues.id)} hreflang={CODIGOS.pt} lang={CODIGOS.pt}>{soEmPortugues.data.titulo}</a>{' '}
         {SO_EM_INGLES.emPortugues}
       </Aviso>
     )

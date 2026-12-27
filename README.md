@@ -63,7 +63,7 @@ O site existe em português e em inglês. Cada texto é traduzido só quando fiz
 
 - `traducaoDe` é o nome do arquivo em português, sem `.md`. Nível, datas, imagem e links vêm dele.
 - `ondeRoda` e `imagemDescricao` são obrigatórios quando o original tem.
-- Se o original for revisto depois de `traduzidoEm`, a página em inglês avisa que está atrasada. Atualize o texto e a data.
+- Se um artigo tiver `revistoEm` depois de `traduzidoEm`, a página em inglês avisa que está atrasada. Atualize o texto e a data. Notas e projetos não têm esse aviso.
 - O destaque se escreve `> **Principle:** ...`.
 - Sem nenhum texto traduzido, o botão de língua não aparece e o Google não vê as páginas em inglês.
 

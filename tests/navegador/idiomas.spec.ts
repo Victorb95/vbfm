@@ -214,6 +214,16 @@ test('entrar em inglês lembra o artigo e, sem ele, volta ao início em inglês'
   await expect(page.getByRole('alert')).toHaveText('I couldn’t complete the sign-in. Please try again.');
 });
 
+test('trocar de língua em Entrar não perde o artigo', async ({ page }) => {
+  await page.goto('/entrar?volta=/artigos/pedido%23conversa');
+  await page.getByRole('navigation', { name: 'Idioma' }).getByRole('link').click();
+  await expect(page).toHaveURL('/en/sign-in?volta=%2Fartigos%2Fpedido%23conversa');
+  await expect(page.getByRole('link', { name: 'Back to the article without signing in' })).toHaveAttribute(
+    'href',
+    '/artigos/pedido#conversa',
+  );
+});
+
 test('a conta em inglês sai e apaga, e volta ao início em inglês', async ({ page, context }, info) => {
   await entrarComo('saiEmIngles', context, info);
   await page.goto('/en/account');

@@ -118,7 +118,7 @@ test('artigo em inglês trocado por um que só existe em português leva a ele e
   gravar('artigos/novo.md', { ...completo, titulo: 'O novo' });
   gravar('en/artigos/good.md', traducao);
   expect(construir('artigos/bom.md', { ...completo, substituidoPor: 'novo' })).toMatchObject({ status: 0 });
-  expect(lerPagina('en/articles/good.html')).toMatch(/<a href="\/artigos\/novo" hreflang="pt-BR">O novo<\/a>\s*\(in Portuguese\)/);
+  expect(lerPagina('en/articles/good.html')).toMatch(/<a href="\/artigos\/novo" hreflang="pt-BR" lang="pt-BR">O novo<\/a> \(in Portuguese\)/);
 });
 
 test('nota traduzida sem resumo não mostra o resumo em português', { timeout: 60_000 }, () => {
@@ -128,6 +128,9 @@ test('nota traduzida sem resumo não mostra o resumo em português', { timeout: 
   expect(lerPagina('notas.html')).toContain('Resumo em português.');
   expect(lerPagina('en/notes.html')).not.toContain('Resumo em português.');
   expect(lerPagina('en/notes/good.html')).not.toContain('Resumo em português.');
+  // Só há uma nota em inglês, então a lista de artigos avisa em vez de mostrar uma busca vazia.
+  expect(lerPagina('en/articles.html')).toContain('I haven’t published any articles in English yet.');
+  expect(lerPagina('en/articles.html')).not.toContain('type="search"');
 });
 
 const projetoEn = { traducaoDe: 'bom', traduzidoEm: '2026-12-27', titulo: 'P', resumo: 'S', pergunta: 'And you?' };
