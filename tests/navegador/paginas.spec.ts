@@ -70,3 +70,14 @@ test('nenhum link interno leva a uma página que não existe', async ({ page, re
     }
   }
 });
+
+test('dá para responder pelo artigo e pelo rodapé', async ({ page }) => {
+  await page.goto('/artigos/pedido');
+  await expect(page.getByRole('link', { name: 'Me conte como foi' })).toHaveAttribute(
+    'href',
+    'mailto:contato@vbfm.dev?subject=Pedido%20%26%20regras%3A%20quem%20cuida%3F',
+  );
+  await page.goto('/');
+  await expect(page.getByRole('link', { name: 'Escrever para mim' })).toHaveAttribute('href', 'mailto:contato@vbfm.dev');
+  await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Victorb95');
+});
