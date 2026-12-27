@@ -2,7 +2,7 @@
 
 Meu site pessoal: artigos, notas e projetos sobre como penso tecnologia hoje.
 
-Feito com [Astro](https://astro.build) e TypeScript, com busca do [Pagefind](https://pagefind.app). O build gera só arquivos estáticos, publicados na Cloudflare.
+Feito com [Astro](https://astro.build) e TypeScript, com busca do [Pagefind](https://pagefind.app). As páginas são arquivos estáticos, publicados na Cloudflare; só os comentários usam um servidor.
 
 ## Rodar no computador
 
@@ -84,9 +84,9 @@ npx playwright install chromium   # só na primeira vez
 npm run test:navegador
 ```
 
-## Conversa
+## Comentários
 
-As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare.
+As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare. A tela fica em `src/componentes/comentarios` e usa React, só nos artigos. As versões em português e em inglês de um artigo mostram os mesmos comentários.
 
 O banco é um D1 chamado `vbfm`. Cada mudança nas tabelas é um arquivo novo em `migracoes`; os antigos não mudam.
 
@@ -98,7 +98,13 @@ Os segredos ficam na Cloudflare, em **Settings > Variables and Secrets**, e nunc
 | --- | --- |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Entrar com o GitHub |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Entrar com o Google |
+| `TURNSTILE_SECRET_KEY` | Conferir se quem comenta é uma pessoa. Sem ele, ninguém comenta |
+| `EMAIL_AVISO` | Endereço que recebe o aviso de comentário novo ou denúncia. Precisa estar verificado no Email Routing |
 
 Sem o par de um provedor, só o login com ele fica desligado. O botão dele na página Entrar vem de `entrarCom`, em `src/site.ts`.
 
-Os endereços de teste não têm banco, então neles a conversa fica desligada. Para ver funcionando, rode os testes no navegador, que usam um banco local com contas de mentira.
+A chave pública do Turnstile fica em `turnstile`, também em `src/site.ts`. Sem ela, os artigos do endereço oficial mostram o botão de e-mail no lugar dos comentários.
+
+Para voltar o banco a um momento dos últimos 7 dias: `npx wrangler d1 time-travel restore DB --timestamp=<data e hora>`. O banco inteiro volta, inclusive o que as pessoas apagaram depois; apague de novo.
+
+Os endereços de teste não têm banco, então neles os comentários ficam desligados. Para ver funcionando, rode os testes no navegador, que usam um banco local com contas de mentira.

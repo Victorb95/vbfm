@@ -7,7 +7,7 @@ import { conferirTraducoes, estaAtrasada, juntar } from './traducoes';
 export type Publicado<D, E> = {
   /** Vira o endereço. */
   id: string;
-  /** Nome do arquivo em português. É o que liga as versões, e a conversa também usa este. */
+  /** Nome do arquivo em português. É o que liga as versões, e os comentários também usam este. */
   original: string;
   data: D;
   body?: string;

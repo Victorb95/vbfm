@@ -1,14 +1,19 @@
 ---
 import type { MarkdownHeading } from 'astro';
+import '../estilos/comentarios.css';
 import '../estilos/texto.css';
+import { chaveDoRobo, ehProducao } from '../ambiente';
+import Aviso from '../componentes/Aviso.astro';
+import Comentarios from '../componentes/comentarios/Comentarios';
 import Etiqueta from '../componentes/Etiqueta.astro';
 import Leitura from '../componentes/Leitura.astro';
 import Pergunta from '../componentes/Pergunta.astro';
+import { enderecoDeEmail } from '../conteudo/contato';
 import { formatarData } from '../conteudo/datas';
 import type { Nivel } from '../conteudo/niveis';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
-import type { Pasta } from '../idiomas/rotas';
+import { rota, type Pasta } from '../idiomas/rotas';
 import { site } from '../site';
 import Base from './Base.astro';
 
@@ -46,6 +51,10 @@ const {
   indice = [],
   pergunta,
 } = Astro.props;
+const branch = process.env.WORKERS_CI_BRANCH;
+const chave = chaveDoRobo(branch);
+// As versões de um artigo dividem os mesmos comentários.
+const artigo = texto?.pasta === 'artigos' ? texto.original : undefined;
 const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footnote-label');
 ---
 
@@ -79,7 +88,28 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
     <div class="colunas">
       <div class="principal">
         <div class="texto" data-pagefind-body={tipo && ''}><slot /></div>
-        {pergunta && <Pergunta texto={pergunta} assunto={titulo} botao={t.meConteComoFoi} />}
+        {
+          pergunta && artigo && chave ? (
+            <section id="comentarios" aria-labelledby="comentarios-titulo">
+              <Comentarios
+                client:visible={{ rootMargin: '400px' }}
+                artigo={artigo}
+                pergunta={pergunta}
+                chave={chave}
+                idioma={idioma}
+                enderecos={{ entrar: rota(idioma, 'entrar'), conta: rota(idioma, 'conta'), artigo: Astro.url.pathname.replace(/\.html$/, '') }}
+              />
+              {site.email && (
+                <noscript>
+                  <p>{t.comentariosPrecisamDeJavaScript} <a href={enderecoDeEmail(site.email, titulo)}>{site.email}</a>.</p>
+                </noscript>
+              )}
+            </section>
+          ) : (
+            pergunta && <Pergunta texto={pergunta} assunto={titulo} botao={t.meConteComoFoi} />
+          )
+        }
+        {artigo && !chave && !ehProducao(branch) && <Aviso tipo="atencao">{t.comentariosDesligados}</Aviso>}
       </div>
       {
         secoes.length > 0 && (
@@ -96,4 +126,7 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
 
 <script>
   import '../navegador/copiar';
+
+  // O link do aviso por e-mail aponta para um comentário que só existe depois de a lista carregar, e ela só carrega quando aparece.
+  if (location.hash.startsWith('#c-')) document.getElementById('comentarios')?.scrollIntoView();
 </script>

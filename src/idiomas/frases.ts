@@ -58,6 +58,7 @@ const pt = {
   continuarCom: (provedor: string) => `Continuar com ${provedor}`,
   oQueRecebo: 'Recebo só o seu nome e a sua foto. Os dois aparecem no comentário. Você pode apagar tudo quando quiser.',
   comoCuidoDosDados: 'Como cuido dos seus dados',
+  comentariosPrecisamDeJavaScript: 'Os comentários precisam de JavaScript. Se preferir, escreva para',
   comentariosDesligados: 'Os comentários ficam desligados neste endereço de teste.',
 
   suaConta: 'Sua conta',
@@ -134,6 +135,7 @@ const en: Frases = {
   continuarCom: (provedor) => `Continue with ${provedor}`,
   oQueRecebo: 'I only receive your name and photo. Both appear on your comment. You can delete everything whenever you want.',
   comoCuidoDosDados: 'How I take care of your data',
+  comentariosPrecisamDeJavaScript: 'Comments need JavaScript. If you prefer, write to',
   comentariosDesligados: 'Comments are turned off on this test address.',
 
   suaConta: 'Your account',

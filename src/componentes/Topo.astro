@@ -1,4 +1,6 @@
 ---
+import { temServidor } from '../ambiente';
+import { voltaSegura } from '../comentarios/regras';
 import { notasPublicadas, projetosPublicados } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
@@ -26,14 +28,26 @@ const itens = [
 ];
 
 const atual = Astro.url.pathname.replace(/\.html$/, '');
+const volta = voltaSegura(atual);
+const entrar = rota(idioma, 'entrar') + (volta === '/' ? '' : `?volta=${encodeURIComponent(volta)}`);
 const marca = (href: string) =>
   atual === href ? 'page' : atual.startsWith(`${href}/`) ? 'true' : undefined;
 ---
 
 <header class="w topo">
   <a href={rota(idioma, 'inicio')} aria-label={t.paginaInicial}><Logo /></a>
-  <nav aria-label={t.menu}>
+  <nav class="menu" aria-label={t.menu}>
     {itens.map(({ nome, href }) => <a href={href} aria-current={marca(href)}>{nome}</a>)}
   </nav>
   {outraVersao && <Lingua href={outraVersao} />}
+  {
+    temServidor(process.env.WORKERS_CI_BRANCH) && (
+      <a class="conta-no-topo" id="conta-no-topo" href={entrar} data-entrar={entrar}>{t.entrar}</a>
+    )
+  }
 </header>
+
+<script>
+  import { conferirConta } from '../navegador/topo';
+  conferirConta();
+</script>

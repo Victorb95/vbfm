@@ -77,11 +77,11 @@ describe('para onde voltar depois de entrar', () => {
     '/conta',
     '/banidos',
     '/artigos/entidade-rica',
-    '/artigos/entidade-rica#conversa',
+    '/artigos/entidade-rica#comentarios',
     '/en',
     '/en/account',
     '/en/articles/rich-entity',
-    '/en/articles/rich-entity#conversa',
+    '/en/articles/rich-entity#comentarios',
   ])('aceita %s', (volta) => {
     expect(voltaSegura(volta)).toBe(volta);
   });

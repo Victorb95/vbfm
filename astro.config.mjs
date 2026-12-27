@@ -1,4 +1,5 @@
 import { satteri } from '@astrojs/markdown-satteri';
+import react from '@astrojs/react';
 import { defineConfig } from 'astro/config';
 import { apelidos, moldura, tema } from './src/markdown/codigo.ts';
 import { ingles } from './src/markdown/ingles.ts';
@@ -10,6 +11,7 @@ const { CONTEUDO } = process.env;
 export default defineConfig({
   cacheDir: CONTEUDO ? `${CONTEUDO}/.cache` : undefined,
   site: 'https://vbfm.dev',
+  integrations: [react()],
   trailingSlash: 'never',
   build: { format: 'file' },
   markdown: {

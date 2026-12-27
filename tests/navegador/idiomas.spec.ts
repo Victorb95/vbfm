@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { entrarComo } from './contas';
+import { entrarComo, nome } from './contas';
 
 const lingua = (page: Page) => page.getByRole('banner').getByRole('navigation', { name: /^(Idioma|Language)$/ });
 const titulos = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 });
@@ -169,7 +169,7 @@ test('as peças dentro do texto seguem a língua', async ({ page, context }) => 
   await bloco.getByRole('button', { name: 'Copy' }).click();
   await expect(bloco.getByRole('button', { name: 'Copied' })).toBeVisible();
   await expect(bloco.getByRole('status')).toHaveText('Code copied');
-  await expect(page.getByRole('link', { name: 'Tell me how it went' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sign in to comment' })).toBeVisible();
 });
 
 test('a busca em inglês acha plurais e não traz textos em português', async ({ page }) => {
@@ -195,15 +195,15 @@ test('a busca em português não traz textos em inglês', async ({ page }) => {
 });
 
 test('entrar em inglês lembra o artigo e, sem ele, volta ao início em inglês', async ({ page }) => {
-  await page.goto('/en/sign-in?volta=/en/articles/order%23conversa');
+  await page.goto('/en/sign-in?volta=/en/articles/order%23comentarios');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to comment');
   await expect(page.getByRole('link', { name: 'Continue with GitHub' })).toHaveAttribute(
     'href',
-    '/api/entrar/github?volta=%2Fen%2Farticles%2Forder%23conversa',
+    '/api/entrar/github?volta=%2Fen%2Farticles%2Forder%23comentarios',
   );
   await expect(page.getByRole('link', { name: 'Back to the article without signing in' })).toHaveAttribute(
     'href',
-    '/en/articles/order#conversa',
+    '/en/articles/order#comentarios',
   );
   for (const endereco of ['/en/sign-in', '/en/sign-in?volta=https://outro.com']) {
     await page.goto(endereco);
@@ -215,21 +215,21 @@ test('entrar em inglês lembra o artigo e, sem ele, volta ao início em inglês'
 });
 
 test('trocar de língua em Entrar não perde o artigo', async ({ page }) => {
-  await page.goto('/entrar?volta=/artigos/pedido%23conversa');
+  await page.goto('/entrar?volta=/artigos/pedido%23comentarios');
   await page.getByRole('navigation', { name: 'Idioma' }).getByRole('link').click();
-  await expect(page).toHaveURL('/en/sign-in?volta=%2Fartigos%2Fpedido%23conversa');
+  await expect(page).toHaveURL('/en/sign-in?volta=%2Fartigos%2Fpedido%23comentarios');
   await expect(page.getByRole('link', { name: 'Back to the article without signing in' })).toHaveAttribute(
     'href',
-    '/artigos/pedido#conversa',
+    '/artigos/pedido#comentarios',
   );
 });
 
 test('a conta em inglês sai e apaga, e volta ao início em inglês', async ({ page, context }, info) => {
   await entrarComo('saiEmIngles', context, info);
   await page.goto('/en/account');
-  await expect(page.getByRole('main')).toContainText('You are signed in as Teo Sai.');
+  await expect(page.getByRole('main')).toContainText(`You are signed in as ${nome('saiEmIngles', info.project.name)}.`);
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/en/sign-in?volta=/en/account');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/en/sign-in?volta=/en/account');
 
   await entrarComo('apagaEmIngles', context, info);
   await page.goto('/en/account');
@@ -245,4 +245,50 @@ test('a privacidade em inglês leva à conta em inglês', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('How I take care of your data');
   await expect(page.getByRole('main').getByRole('link', { name: 'your account' })).toHaveAttribute('href', '/en/account');
   await expect(page.getByText('Updated on December 27, 2026.')).toBeVisible();
+});
+
+test('as duas versões do artigo mostram os mesmos comentários, cada uma na sua língua', async ({ page, context }, info) => {
+  await context.route('https://challenges.cloudflare.com/**', (rota) =>
+    rota.fulfill({
+      contentType: 'text/javascript',
+      body: `window.turnstile = { render: (_, o) => { setTimeout(() => o.callback('ficha-de-teste')); return '1'; }, remove() {} };`,
+    }),
+  );
+  await page.goto('/en/articles/order#comentarios');
+  const secao = page.getByRole('region', { name: 'Comments' });
+  await expect(secao.getByRole('link', { name: 'Sign in to comment' })).toHaveAttribute(
+    'href',
+    '/en/sign-in?volta=%2Fen%2Farticles%2Forder%23comentarios',
+  );
+
+  await entrarComo('emIngles', context, info);
+  await page.reload();
+  const texto = `From the English page (${info.project.name})`;
+  await secao.getByRole('button', { name: 'Post comment' }).click();
+  await expect(secao.getByRole('alert')).toHaveText('Write something before sending.');
+  await secao.getByRole('textbox', { name: 'Has this ever got in your way?' }).fill(texto);
+  await secao.getByRole('button', { name: 'Post comment' }).click();
+  await expect(secao.getByRole('status')).toHaveText('Comment posted.');
+  await expect(secao.getByRole('article').filter({ hasText: texto }).getByRole('button', { name: 'Reply' })).toBeVisible();
+  await expect(secao.getByRole('link', { name: 'Your account' })).toHaveAttribute('href', '/en/account');
+
+  await page.goto('/artigos/pedido#comentarios');
+  await expect(page.getByRole('region', { name: 'Comentários' }).getByRole('article').filter({ hasText: texto })).toBeVisible();
+});
+
+test('o topo em inglês cabe em uma linha e mostra a entrada e a conta em inglês', async ({ page, context }, info) => {
+  await page.goto('/en/articles/order');
+  const topo = page.getByRole('banner');
+  const mesmaLinha = async () => {
+    const [logo, conta] = [await topo.locator('a').first().boundingBox(), await topo.locator('#conta-no-topo').boundingBox()];
+    const lingua = (await topo.locator('.lingua').boundingBox())!;
+    expect(conta!.x).toBeGreaterThanOrEqual(lingua.x + lingua.width);
+    expect(Math.abs(logo!.y + logo!.height / 2 - (conta!.y + conta!.height / 2))).toBeLessThan(8);
+  };
+  await expect(topo.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/en/sign-in?volta=%2Fen%2Farticles%2Forder');
+  await mesmaLinha();
+  await entrarComo('nomeLongo', context, info);
+  await page.reload();
+  await expect(topo.getByRole('link', { name: /^Your account: Maximiliano/ })).toHaveAttribute('href', '/en/account');
+  await mesmaLinha();
 });

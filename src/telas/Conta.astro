@@ -2,7 +2,7 @@
 import Aviso from '../componentes/Aviso.astro';
 import Botao from '../componentes/Botao.astro';
 import { frases } from '../idiomas/frases';
-import { idiomaDoCaminho } from '../idiomas/idioma';
+import { CODIGOS, idiomaDoCaminho } from '../idiomas/idioma';
 import { rota } from '../idiomas/rotas';
 import Base from '../layouts/Base.astro';
 
@@ -22,7 +22,7 @@ const t = frases(idioma);
         <p><Botao href={`${rota(idioma, 'entrar')}?volta=${rota(idioma, 'conta')}`}>{t.entrar}</Botao></p>
       </div>
       <div class="estreita" id="dentro" hidden>
-        <p>{t.entrouComo} <strong id="nome"></strong>.</p>
+        <div class="quem"><span class="foto" id="foto" aria-hidden="true"></span><p>{t.entrouComo} <strong id="nome"></strong>.</p></div>
         <div id="banida" hidden>
           <Aviso tipo="atencao">{t.contaBanida}</Aviso>
         </div>
@@ -30,6 +30,8 @@ const t = frases(idioma);
           <button class="vm-button quiet" type="button" id="sair">{t.sair}</button>
           <button class="vm-button danger" type="button" id="apagar">{t.apagarMinhaConta}</button>
         </div>
+        {/* Só o dono vê, e ela existe só em português. */}
+        <p id="moderacao" hidden><a class="toque" href="/banidos" lang={CODIGOS.pt} hreflang={CODIGOS.pt}>Contas banidas</a></p>
         <p><a class="toque" href={rota(idioma, 'privacidade')}>{t.comoCuidoDosDados}</a></p>
       </div>
       <noscript><p>{t.precisaDeJavaScript}</p></noscript>
@@ -49,3 +51,7 @@ const t = frases(idioma);
 <script>
   import '../navegador/conta';
 </script>
+
+<style>
+  .quem { display: flex; align-items: center; gap: 14px; }
+</style>

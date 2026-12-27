@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import { site } from '../../src/site';
 
 const completo = {
   titulo: 'Um artigo',
@@ -72,7 +73,18 @@ test('na main, o site pode ser indexado e o menu esconde tipos vazios', { timeou
   expect(inicio).not.toContain('href="/notas"');
   expect(inicio).not.toContain('href="/projetos"');
   expect(existsSync(join(pasta, 'dist/pecas.html'))).toBe(false);
+  // Sem a chave do Turnstile, ninguém conseguiria enviar. Com ela, o e-mail dá lugar aos comentários.
+  const artigo = readFileSync(join(pasta, 'dist/artigos/bom.html'), 'utf8');
+  expect(artigo.includes('id="comentarios"')).toBe(site.turnstile !== undefined);
   expect(inicio).not.toMatch(/<h2[^>]*>(Notas|Projetos)</);
+});
+
+test('no endereço de teste, o artigo avisa que os comentários estão desligados', { timeout: 60_000 }, () => {
+  expect(construir('artigos/bom.md', completo, 'uma-branch').status).toBe(0);
+  const artigo = readFileSync(join(pasta, 'dist/artigos/bom.html'), 'utf8');
+  expect(artigo).toContain('Os comentários ficam desligados neste endereço de teste.');
+  expect(artigo).not.toContain('id="comentarios"');
+  expect(artigo).not.toContain('id="conta-no-topo"');
 });
 
 test('as páginas fixas não têm trechos entre colchetes esquecidos', { timeout: 60_000 }, () => {

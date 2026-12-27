@@ -11,6 +11,8 @@ const pt = {
   umTexto: '1 texto encontrado',
   variosTextos: (quantos: number) => `${quantos} textos encontrados`,
   voltarAoArtigo: 'Voltar para o artigo sem entrar',
+  entrar: 'Entrar',
+  suaConta: 'Sua conta',
 };
 
 const en: typeof pt = {
@@ -23,6 +25,8 @@ const en: typeof pt = {
   umTexto: '1 text found',
   variosTextos: (quantos) => `${quantos} texts found`,
   voltarAoArtigo: 'Back to the article without signing in',
+  entrar: 'Sign in',
+  suaConta: 'Your account',
 };
 
 export const idiomaDaPagina = (): Idioma => idiomaDoCaminho(location.pathname);

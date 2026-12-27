@@ -22,15 +22,18 @@ type LinhaDeComentario = {
 const COMENTARIO = `
   SELECT c.id, c.pai_id, c.texto, c.criado_em, c.conta_id, a.nome, a.foto, a.provedor, a.externo
   FROM comentarios c
-  LEFT JOIN contas a ON a.id = c.conta_id
-  LEFT JOIN comentarios p ON p.id = c.pai_id`;
+  LEFT JOIN contas a ON a.id = c.conta_id`;
 
-/** Um lugar vazio só existe para segurar respostas. Primeiro saem as respostas, depois os pais que ficaram sem nenhuma. */
-const LIMPAR = [
-  'DELETE FROM comentarios WHERE removido_em IS NOT NULL AND pai_id IS NOT NULL',
-  `DELETE FROM comentarios WHERE removido_em IS NOT NULL
-   AND NOT EXISTS (SELECT 1 FROM comentarios r WHERE r.pai_id = comentarios.id)`,
-];
+/** Um lugar vazio só existe para segurar respostas. Fica se houver algum comentário no ar abaixo dele, em qualquer nível. */
+const LIMPAR = `
+  DELETE FROM comentarios WHERE removido_em IS NOT NULL AND id NOT IN (
+    WITH RECURSIVE ficam (id, pai_id) AS (
+      SELECT id, pai_id FROM comentarios WHERE removido_em IS NULL
+      UNION
+      SELECT c.id, c.pai_id FROM comentarios c JOIN ficam f ON c.id = f.pai_id
+    )
+    SELECT id FROM ficam
+  )`;
 
 export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: Opcoes) {
   const instante = (minutos = 0) => new Date(agora().getTime() + minutos * 60_000).toISOString();
@@ -40,7 +43,7 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
   const removerDaConta = (contaId: string) => [
     sql('DELETE FROM denuncias WHERE comentario_id IN (SELECT id FROM comentarios WHERE conta_id = ?)', contaId),
     sql('UPDATE comentarios SET texto = NULL, conta_id = NULL, removido_em = ? WHERE conta_id = ?', instante(), contaId),
-    ...LIMPAR.map((texto) => sql(texto)),
+    sql(LIMPAR),
   ];
 
   const montar = (linha: LinhaDeComentario, contaId: string | null): Comentario => {
@@ -106,16 +109,13 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
       await d1.batch([...removerDaConta(contaId), sql('DELETE FROM contas WHERE id = ?', contaId)]);
     },
 
+    /** Do mais antigo ao mais novo. */
     async listar(artigo: string, contaId: string | null): Promise<Comentario[]> {
-      const { results } = await sql(
-        `${COMENTARIO} WHERE c.artigo = ?
-         ORDER BY COALESCE(p.criado_em, c.criado_em), COALESCE(p.rowid, c.rowid), c.pai_id IS NOT NULL, c.criado_em, c.rowid`,
-        artigo,
-      ).all<LinhaDeComentario>();
+      const { results } = await sql(`${COMENTARIO} WHERE c.artigo = ? ORDER BY c.criado_em, c.rowid`, artigo).all<LinhaDeComentario>();
       return results.map((linha) => montar(linha, contaId));
     },
 
-    /** Devolve nulo se não dá mais para responder ao comentário escolhido. A checagem vai junto com a gravação. */
+    /** Devolve nulo se o comentário respondido saiu ou se a conta foi banida. A checagem vai junto com a gravação. */
     async comentar(novo: { artigo: string; contaId: string; texto: string; paiId: string | null }): Promise<Comentario | null> {
       const id = crypto.randomUUID();
       const quando = instante();
@@ -123,8 +123,10 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
         sql(
           `INSERT INTO comentarios (id, artigo, pai_id, conta_id, texto, criado_em)
            SELECT ?1, ?2, ?3, ?4, ?5, ?6
-           WHERE ?3 IS NULL OR EXISTS (
-             SELECT 1 FROM comentarios WHERE id = ?3 AND artigo = ?2 AND pai_id IS NULL AND removido_em IS NULL
+           WHERE (?3 IS NULL OR EXISTS (
+             SELECT 1 FROM comentarios WHERE id = ?3 AND artigo = ?2 AND removido_em IS NULL
+           )) AND NOT EXISTS (
+             SELECT 1 FROM contas a JOIN banidos b ON b.provedor = a.provedor AND b.externo = a.externo WHERE a.id = ?4
            )`,
           id,
           novo.artigo,
@@ -165,7 +167,7 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
       await d1.batch([
         sql('DELETE FROM denuncias WHERE comentario_id = ?', id),
         sql('UPDATE comentarios SET texto = NULL, conta_id = NULL, removido_em = ? WHERE id = ? AND removido_em IS NULL', instante(), id),
-        ...LIMPAR.map((texto) => sql(texto)),
+        sql(LIMPAR),
       ]);
     },
 

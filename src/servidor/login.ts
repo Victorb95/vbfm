@@ -5,7 +5,7 @@ import { idiomaDoCaminho } from '../idiomas/idioma';
 import { rota } from '../idiomas/rotas';
 import { naoEncontrei } from './respostas';
 import type { Ambiente, Contexto } from './rotas';
-import { cookieDaSessao, escreverCookie, lerCookie } from './sessao';
+import { cookiesDaSessao, escreverCookie, lerCookie } from './sessao';
 
 const ENTRADA = '__Host-entrada';
 const DEZ_MINUTOS = 600;
@@ -105,7 +105,7 @@ export async function voltarDoProvedor({ ambiente, banco, parametros, pedido, ur
     return falhou();
   }
   const token = await banco.entrar({ provedor: provedor as Provedor, ...perfil });
-  return redirecionar(entrada.volta, [limpar, cookieDaSessao(token)]);
+  return redirecionar(entrada.volta, [limpar, ...cookiesDaSessao(token)]);
 }
 
 function lerEntrada(pedido: Request): Entrada | null {
