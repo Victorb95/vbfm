@@ -1,8 +1,26 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "vbfm",
+  "main": "src/servidor/index.ts",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  // As páginas são arquivos prontos. O servidor só atende /api, então uma falha nele não tira os textos do ar.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vbfm",
+      "database_id": "cc69c161-04c4-41d2-98e8-44094e82e5d0",
+      "migrations_dir": "migracoes"
+    }
+  ],
+  // Número da conta do GitHub do Victor. É público e diz quem pode excluir e banir.
+  "vars": { "DONO_GITHUB": "83788097" },
   // Obrigatório para a Cloudflare criar o endereço de teste de cada pull request, mesmo vazio.
+  // Fica sem banco, então os comentários ficam desligados nele.
   "previews": {}
 }

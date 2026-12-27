@@ -9,9 +9,11 @@
     "dev": "astro dev",
     "build": "astro build --force && pagefind --site dist --force-language pt",
     "check": "astro check",
-    "test": "vitest run",
+    "test": "vitest run && npm run test:servidor",
+    "test:servidor": "vitest run -c vitest.servidor.config.ts",
     "build:teste": "CONTEUDO=tests/conteudo astro build --force --outDir dist-teste && pagefind --site dist-teste --force-language pt",
-    "test:navegador": "playwright test"
+    "test:navegador": "playwright test",
+    "publicar": "wrangler d1 migrations apply DB --remote && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.1",
@@ -19,12 +21,15 @@
     "@fontsource-variable/archivo": "6.0.1",
     "@fontsource-variable/figtree": "6.0.0",
     "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "arctic": "3.7.0",
     "astro": "7.5.3",
     "satteri": "0.11.7"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@axe-core/playwright": "4.14.1",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@cloudflare/workers-types": "5.20261223.1",
     "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "pagefind": "1.6.0",

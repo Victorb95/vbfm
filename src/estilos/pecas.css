@@ -85,3 +85,18 @@
 .vm-alert.warning .vm-icon { color: var(--warning); }
 .vm-alert.success { background: var(--success-soft); }
 .vm-alert.success .vm-icon { color: var(--success); }
+
+.vm-button.danger { background: var(--danger-soft); color: var(--danger); }
+
+.vm-dialog {
+  width: min(480px, calc(100vw - 40px));
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+}
+.vm-dialog::backdrop { background: rgb(0 0 0 / .6); }
+.vm-dialog > * + * { margin-top: var(--space-3); }
+
+.acoes { display: flex; flex-wrap: wrap; gap: 14px; }

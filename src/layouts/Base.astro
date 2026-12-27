@@ -15,9 +15,11 @@ interface Props {
   descricao?: string;
   rodape?: 'pergunta' | 'links';
   tipo?: 'website' | 'article';
+  /** Páginas que só servem para quem já está no site. */
+  foraDaBusca?: boolean;
 }
 
-const { titulo, descricao = site.descricao, rodape = 'pergunta', tipo = 'website' } = Astro.props;
+const { titulo, descricao = site.descricao, rodape = 'pergunta', tipo = 'website', foraDaBusca = false } = Astro.props;
 const tituloDaAba = titulo === site.autor ? titulo : `${titulo} | ${site.autor}`;
 const caminho = Astro.url.pathname.replace(/\.html$/, '');
 const enderecoOficial = new URL(caminho, Astro.site).href;
@@ -40,7 +42,7 @@ const enderecoOficial = new URL(caminho, Astro.site).href;
     <meta property="og:locale" content="pt_BR" />
     <link rel="alternate" type="application/rss+xml" title={site.autor} href="/rss.xml" />
     <link rel="icon" type="image/svg+xml" href="/icone.svg" />
-    {!ehProducao(process.env.WORKERS_CI_BRANCH) && <meta name="robots" content="noindex" />}
+    {(foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH)) && <meta name="robots" content="noindex" />}
   </head>
   <body>
     <a class="pular" href="#conteudo">Pular para o texto</a>

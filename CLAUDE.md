@@ -23,8 +23,10 @@ Para corrigir um texto publicado, siga os mesmos passos. Se a opinião mudou, pr
 
 - `npm run dev`: abre o site no computador. A busca não funciona nele, porque o índice nasce no build.
 - `npm run check`: confere os tipos.
-- `npm test`: testes das regras de conteúdo.
+- `npm test`: testes das regras de conteúdo e do servidor.
 - `npm run test:navegador`: testes no navegador, em 360 e 1280 px. Usa os textos de `tests/conteudo`, não os do site.
+
+Não rode `npm run publicar`: ele publica de verdade. Quem roda é a Cloudflare.
 
 Não rode `npm test` ao mesmo tempo que outro build.
 

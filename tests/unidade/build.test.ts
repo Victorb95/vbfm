@@ -38,6 +38,8 @@ const projeto = { titulo: 'P', resumo: 'R', pensadoEm: '2026-12-27', pergunta: '
 test('publica um artigo completo', { timeout: 60_000 }, () => {
   expect(construir('artigos/bom.md', completo)).toMatchObject({ status: 0 });
   expect(existsSync(join(pasta, 'dist/pecas.html'))).toBe(true);
+  // O servidor usa esta lista para saber quais artigos aceitam comentários.
+  expect(JSON.parse(readFileSync(join(pasta, 'dist/artigos/titulos.json'), 'utf8'))).toEqual({ bom: 'Um artigo' });
 });
 
 test('campo opcional deixado em branco é como se não existisse', { timeout: 60_000 }, () => {

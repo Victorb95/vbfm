@@ -65,3 +65,22 @@ npm test
 npx playwright install chromium   # só na primeira vez
 npm run test:navegador
 ```
+
+## Conversa
+
+As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare.
+
+O banco é um D1 chamado `vbfm`. Cada mudança nas tabelas é um arquivo novo em `migracoes`; os antigos não mudam.
+
+`npm run publicar` atualiza o banco e depois publica o site. Quem roda é a Cloudflare, quando algo entra na `main`. Se o banco falhar, o site antigo continua no ar.
+
+Os segredos ficam na Cloudflare, em **Settings > Variables and Secrets**, e nunca aqui:
+
+| Segredo | Para que serve |
+| --- | --- |
+| `GITHUB_CLIENTE`, `GITHUB_SEGREDO` | Entrar com o GitHub |
+| `GOOGLE_CLIENTE`, `GOOGLE_SEGREDO` | Entrar com o Google |
+
+Sem o par de um provedor, só o login com ele fica desligado.
+
+Os endereços de teste não têm banco, então neles a conversa fica desligada. Para ver funcionando, rode os testes no navegador, que usam um banco local com contas de mentira.
