@@ -1,11 +1,14 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { defineConfig } from '@playwright/test';
+import { sqlDasContas } from './tests/navegador/contas';
 
 const porta = 4399;
 // Banco novo a cada execução. A variável faz os processos do Playwright usarem o mesmo.
 const estado = (process.env.ESTADO_DOS_TESTES ??= mkdtempSync(join(tmpdir(), 'vbfm-banco-')));
+const contas = join(estado, 'contas.sql');
+writeFileSync(contas, sqlDasContas());
 
 export default defineConfig({
   testDir: 'tests/navegador',
@@ -28,6 +31,7 @@ export default defineConfig({
     command: [
       'npm run build:teste',
       `wrangler d1 migrations apply DB --local --persist-to ${estado}`,
+      `wrangler d1 execute DB --local --persist-to ${estado} --file ${contas}`,
       `wrangler dev --assets dist-teste --port ${porta} --persist-to ${estado}`,
     ].join(' && '),
     url: `http://localhost:${porta}/404`,

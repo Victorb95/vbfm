@@ -83,3 +83,6 @@ img { max-width: 100%; height: auto; }
 .pagina { padding-block: clamp(32px, 5vw, 64px) 88px; }
 .introducao { max-width: 700px; padding-top: 16px; }
 .vazio { padding-top: 40px; }
+.estreita { display: flex; flex-direction: column; gap: 24px; max-width: 560px; }
+/* Sem isto, o display acima mostraria o que está escondido. */
+[hidden] { display: none !important; }

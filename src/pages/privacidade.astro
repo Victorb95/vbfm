@@ -1,0 +1,67 @@
+---
+import '../estilos/texto.css';
+import { formatarData } from '../conteudo/datas';
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+
+const atualizadaEm = new Date('2026-12-27');
+---
+
+<Base titulo="Como cuido dos seus dados" descricao="O que este site guarda de quem comenta, por quê e como apagar." rodape="links">
+  <section class="w pagina">
+    <div class="texto privacidade">
+      <h1 class="titulo">Como cuido dos seus dados</h1>
+      <p class="lead">Para ler, você não precisa se identificar. Só guardo dados de quem entra para comentar.</p>
+
+      <h2>O que eu guardo</h2>
+      <ul>
+        <li>Seu nome, o endereço da sua foto e o número da sua conta no GitHub ou no Google.</li>
+        <li>Seus comentários, com data e hora, e as denúncias que você fizer.</li>
+        <li>A hora em que você enviou cada comentário ou denúncia, para o limite por hora.</li>
+      </ul>
+      <p>
+        Não recebo a sua senha e não peço o seu e-mail. O acesso que o GitHub ou o Google me dá serve só
+        para ler esses dados na entrada, e não é guardado.
+      </p>
+
+      <h2>Para que eu uso</h2>
+      <p>
+        Para mostrar quem escreveu cada comentário e para cuidar da conversa. Não vendo, não faço
+        propaganda e não acompanho o que você lê.
+      </p>
+
+      <h2>O que fica no seu navegador</h2>
+      <p>
+        Um cookie que lembra que você entrou, por 30 dias ou até você sair. Durante a entrada existe
+        outro, que dura 10 minutos.
+      </p>
+
+      <h2>Quem mais participa</h2>
+      <ul>
+        <li>A Cloudflare hospeda o site e o banco de dados, e pode usar servidores fora do Brasil.</li>
+        <li>O GitHub e o Google sabem que você entrou aqui com a conta deles.</li>
+        <li>
+          As fotos dos comentários vêm do GitHub e do Google. Ao abrir uma conversa, o seu navegador
+          busca as fotos direto neles.
+        </li>
+      </ul>
+
+      <h2>Como apagar</h2>
+      <p>
+        Você pode excluir cada comentário ou apagar tudo de uma vez na página da <a href="/conta">sua conta</a>.
+        Os dados saem do site na hora. Cópias de recuperação do banco podem levar até 7 dias para sumir.
+      </p>
+      <p>
+        Se a sua conta tiver sido impedida de comentar, guardo só o número dela no GitHub ou no Google,
+        para o impedimento continuar valendo.
+      </p>
+
+      <h2>Falar comigo</h2>
+      <p>
+        O responsável por este site é o {site.autor}. Para perguntar, corrigir ou pedir uma cópia dos seus
+        dados, escreva para <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+      <p class="muted">Atualizada em {formatarData(atualizadaEm)}.</p>
+    </div>
+  </section>
+</Base>
