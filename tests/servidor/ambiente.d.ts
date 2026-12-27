@@ -6,3 +6,7 @@ declare namespace Cloudflare {
     MIGRACOES: import('cloudflare:test').D1Migration[];
   }
 }
+
+declare module 'cloudflare:workers' {
+  export const env: Cloudflare.Env;
+}

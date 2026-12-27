@@ -12,7 +12,8 @@
     "test": "vitest run && npm run test:servidor",
     "test:servidor": "vitest run -c vitest.servidor.config.ts",
     "build:teste": "CONTEUDO=tests/conteudo astro build --force --outDir dist-teste && pagefind --site dist-teste --force-language pt",
-    "test:navegador": "playwright test"
+    "test:navegador": "playwright test",
+    "publicar": "wrangler d1 migrations apply DB --remote && wrangler deploy"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.5.1",
