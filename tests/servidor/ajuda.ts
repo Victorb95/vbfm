@@ -31,7 +31,7 @@ export function ambiente(mudancas: Partial<Ambiente> = {}): Ambiente {
   };
 }
 
-type Opcoes = { token?: string; corpo?: unknown; origem?: string | null; cookie?: string; ambiente?: Ambiente };
+type Opcoes = { token?: string; corpo?: unknown; origem?: string | null; cookie?: string; ambiente?: Ambiente; idioma?: string };
 
 /** Chama uma rota como o navegador faria e espera o que ficou para depois da resposta. */
 export async function pedir(metodo: string, caminho: string, opcoes: Opcoes = {}): Promise<Response> {
@@ -39,6 +39,7 @@ export async function pedir(metodo: string, caminho: string, opcoes: Opcoes = {}
   const cookies = [opcoes.cookie, opcoes.token && `__Host-sessao=${opcoes.token}`].filter(Boolean);
   if (cookies.length) cabecalhos.set('Cookie', cookies.join('; '));
   const origem = opcoes.origem === undefined && metodo !== 'GET' ? ORIGEM : opcoes.origem;
+  if (opcoes.idioma) cabecalhos.set('Accept-Language', opcoes.idioma);
   if (origem) cabecalhos.set('Origin', origem);
   const depois: Promise<unknown>[] = [];
   const resposta = await atender(

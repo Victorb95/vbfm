@@ -19,6 +19,11 @@ test.each(['2026-02-31', '"2026-02-31"', "'12/05/2026'", '2026-02-31 # comentár
   expect(() => conferirTexto('artigos', 'a.md', texto)).toThrow('artigos/a.md: data inválida em pensadoEm');
 });
 
+test('confere também a data da tradução', () => {
+  const texto = bom.replace('pensadoEm: 2026-12-27', 'traduzidoEm: 2026-02-31');
+  expect(() => conferirTexto('en/artigos', 'a.md', texto)).toThrow('en/artigos/a.md: data inválida em traduzidoEm');
+});
+
 test('não olha datas fora do cabeçalho', () => {
   expect(() => conferirTexto('artigos', 'a.md', `${bom}\n\npensadoEm: 2026-02-31`)).not.toThrow();
 });

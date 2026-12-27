@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { emOrdem } from '../../comentarios/arvore';
 import { pode } from '../../comentarios/regras';
 import type { Comentario, Conta } from '../../comentarios/tipos';
+import { frasesDosComentarios } from '../../idiomas/frases-dos-comentarios';
+import type { Idioma } from '../../idiomas/idioma';
 import { mostrarNoTopo } from '../../navegador/topo';
 import { pedir } from './api';
 import { Aviso, type TipoDeAviso } from './Aviso';
@@ -10,13 +12,21 @@ import { Formulario } from './Formulario';
 import { Item } from './Item';
 import { lerRascunho, resgatarRascunhos } from './rascunho';
 
-type Props = { artigo: string; pergunta: string; chave: string };
+type Props = {
+  /** Nome do arquivo em português, o mesmo nas duas línguas. */
+  artigo: string;
+  pergunta: string;
+  chave: string;
+  idioma: Idioma;
+  enderecos: { entrar: string; conta: string; artigo: string };
+};
 type Lista = { conta: Conta | null; comentarios: Comentario[] };
 type Janela = { acao: 'excluir' | 'banir'; comentario: Comentario };
 
 const TITULO = 'comentarios-titulo';
 
-export default function Comentarios({ artigo, pergunta, chave }: Props) {
+export default function Comentarios({ artigo, pergunta, chave, idioma, enderecos }: Props) {
+  const t = frasesDosComentarios(idioma);
   // Antes de o navegador assumir, a página não diz que está carregando: sem JavaScript, nunca carregaria.
   const [situacao, setSituacao] = useState<'parada' | 'carregando' | 'pronta' | 'falhou'>('parada');
   const [conta, setConta] = useState<Conta | null>(null);
@@ -32,7 +42,7 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
   /** Muda quando o texto guardado do campo principal muda por fora dele. */
   const [vezes, setVezes] = useState(0);
 
-  const entrar = `/entrar?volta=${encodeURIComponent(`/artigos/${artigo}#comentarios`)}`;
+  const entrar = `${enderecos.entrar}?volta=${encodeURIComponent(`${enderecos.artigo}#comentarios`)}`;
   const buscar = () => pedir<Lista>('GET', `/api/artigos/${artigo}/comentarios`);
 
   function receber({ conta, comentarios }: Lista) {
@@ -42,7 +52,7 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
     const noAr = new Set(comentarios.filter(({ autor }) => autor).map(({ id }) => id));
     if (!resgatarRascunhos(artigo, noAr)) return;
     setVezes((antes) => antes + 1);
-    setAviso({ tipo: 'atencao', texto: 'O comentário que você ia responder foi excluído. Seu texto está no campo do artigo.' });
+    setAviso({ tipo: 'atencao', texto: t.respondidoSaiu });
   }
 
   async function carregar() {
@@ -69,12 +79,12 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
   function publicado(novo: Comentario) {
     setComentarios((atuais) => [...atuais, novo]);
     setRespondendo((atual) => (atual === novo.paiId ? null : atual));
-    setAviso({ tipo: 'certo', texto: 'Comentário publicado.' });
+    setAviso({ tipo: 'certo', texto: t.publicado });
     setFoco(`c-${novo.id}`);
   }
 
   function falhou(status: number) {
-    const texto = status === 401 ? 'Sua entrada venceu. Entre de novo.' : 'Não consegui fazer isso. Tente de novo.';
+    const texto = status === 401 ? t.entradaVenceu : t.naoConseguiu;
     setAviso({ tipo: 'erro', texto });
   }
 
@@ -90,7 +100,7 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
   const denunciar = ({ id }: Comentario) =>
     agir(async () => {
       const resultado = await pedir('POST', `/api/comentarios/${id}/denuncia`);
-      if (resultado.ok) setAviso({ tipo: 'certo', texto: 'Obrigado. Vou ler esse comentário.' });
+      if (resultado.ok) setAviso({ tipo: 'certo', texto: t.obrigado });
       else if (resultado.erro && resultado.status !== 401) setAviso({ tipo: 'erro', texto: resultado.erro });
       else falhou(resultado.status);
     });
@@ -106,7 +116,7 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
           : await pedir('POST', `${caminho}/banir`, { apagar: valor === 'apagar' });
       // Se outra pessoa excluiu antes, o resultado é o mesmo.
       if (!resultado.ok && !(acao === 'excluir' && resultado.status === 404)) return falhou(resultado.status);
-      setAviso({ tipo: 'certo', texto: acao === 'excluir' ? 'Comentário excluído.' : 'Conta banida.' });
+      setAviso({ tipo: 'certo', texto: acao === 'excluir' ? t.excluido : t.banida });
       const novos = await buscar();
       if (!novos.ok) return setSituacao('falhou');
       receber(novos.valor);
@@ -124,7 +134,7 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
   }
 
   const papel = conta?.papel ?? 'visitante';
-  const formulario = conta && pode(papel, 'comentar') ? { artigo, chave, entrar, nome: conta.nome, aoPublicar: publicado } : null;
+  const formulario = conta && pode(papel, 'comentar') ? { artigo, chave, idioma, entrar, enderecoDaConta: enderecos.conta, nome: conta.nome, aoPublicar: publicado } : null;
 
   return (
     <>
@@ -132,13 +142,13 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
         <div className="pontos" aria-hidden="true"><i /><i /></div>
         <div>
           {formulario ? (
-            <Formulario {...formulario} key={vezes} paiId={null} rotulo={pergunta} botao="Enviar comentário" />
+            <Formulario {...formulario} key={vezes} paiId={null} rotulo={pergunta} botao={t.enviarComentario} />
           ) : (
             <>
               <p>{pergunta}</p>
-              {situacao === 'pronta' && papel === 'visitante' && <a className="vm-button" href={entrar}>Entrar para comentar</a>}
+              {situacao === 'pronta' && papel === 'visitante' && <a className="vm-button" href={entrar}>{t.entrarParaComentar}</a>}
               {papel === 'banido' && (
-                <div className="banida"><Aviso tipo="atencao">Sua conta não pode mais comentar neste site.</Aviso></div>
+                <div className="banida"><Aviso tipo="atencao">{t.contaBanida}</Aviso></div>
               )}
             </>
           )}
@@ -146,15 +156,15 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
       </div>
 
       <div>
-        <h2 className="h2" id={TITULO} tabIndex={-1}>Comentários</h2>
-        {situacao === 'carregando' && <p className="muted recado">Carregando…</p>}
+        <h2 className="h2" id={TITULO} tabIndex={-1}>{t.comentarios}</h2>
+        {situacao === 'carregando' && <p className="muted recado">{t.carregando}</p>}
         {situacao === 'falhou' && (
           <div className="recado" role="alert">
-            <Aviso tipo="erro">Não consegui carregar os comentários. O artigo continua completo.</Aviso>
-            <button className="vm-button quiet" type="button" onClick={() => void carregar()}>Tentar de novo</button>
+            <Aviso tipo="erro">{t.naoCarregou}</Aviso>
+            <button className="vm-button quiet" type="button" onClick={() => void carregar()}>{t.tentarDeNovo}</button>
           </div>
         )}
-        {situacao === 'pronta' && comentarios.length === 0 && <p className="recado">Ninguém comentou ainda.</p>}
+        {situacao === 'pronta' && comentarios.length === 0 && <p className="recado">{t.ninguemComentou}</p>}
         {situacao === 'pronta' && comentarios.length > 0 && (
           <ol className="lista-de-comentarios">
             {emOrdem(comentarios).map((item) => {
@@ -164,6 +174,7 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
                   <Item
                     {...item}
                     papel={papel}
+                    idioma={idioma}
                     aoResponder={() => {
                       pediu.current = true;
                       setAviso(null);
@@ -178,8 +189,8 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
                         {...formulario}
                         paiId={comentario.id}
                         focar={pediu.current}
-                        rotulo="Sua resposta"
-                        botao="Enviar resposta"
+                        rotulo={t.suaResposta}
+                        botao={t.enviarResposta}
                         aoCancelar={() => {
                           setRespondendo(null);
                           setFoco(`responder-${comentario.id}`);
@@ -198,19 +209,21 @@ export default function Comentarios({ artigo, pergunta, chave }: Props) {
 
       {janela?.acao === 'excluir' && (
         <Dialogo
-          titulo="Excluir este comentário?"
-          texto="Não dá para desfazer."
-          botoes={[{ valor: 'excluir', nome: 'Excluir' }]}
+          titulo={t.excluirEste}
+          cancelar={t.cancelar}
+          texto={t.naoDaParaDesfazer}
+          botoes={[{ valor: 'excluir', nome: t.excluir }]}
           aoFechar={(valor) => confirmar(janela, valor)}
         />
       )}
       {janela?.acao === 'banir' && (
         <Dialogo
-          titulo={`Banir ${janela.comentario.autor?.nome}?`}
-          texto={`${janela.comentario.autor?.nome} não vai mais poder comentar. Você pode desfazer em Contas banidas.`}
+          titulo={`${t.banirQuem(janela.comentario.autor!.nome)}?`}
+          cancelar={t.cancelar}
+          texto={t.oQueBanirFaz(janela.comentario.autor!.nome)}
           botoes={[
-            { valor: 'manter', nome: 'Banir e manter os comentários' },
-            { valor: 'apagar', nome: 'Banir e apagar os comentários' },
+            { valor: 'manter', nome: t.banirEManter },
+            { valor: 'apagar', nome: t.banirEApagar },
           ]}
           aoFechar={(valor) => confirmar(janela, valor)}
         />

@@ -1,3 +1,5 @@
+import { CODIGOS } from '../../idiomas/idioma';
+import { idiomaDaPagina } from '../../idiomas/frases-do-navegador';
 import { comPrazo } from './prazo';
 
 type Turnstile = {
@@ -43,7 +45,7 @@ export async function pedirFicha(lugar: HTMLElement, chave: string): Promise<str
         theme: 'dark',
         // O tamanho normal tem 300 px e não cabe numa resposta no celular.
         size: lugar.clientWidth < 300 ? 'compact' : 'normal',
-        language: 'pt-br',
+        language: CODIGOS[idiomaDaPagina()].toLowerCase(),
         retry: 'never',
         callback: pronto,
         'error-callback': desistir,

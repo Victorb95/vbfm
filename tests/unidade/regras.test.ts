@@ -72,7 +72,17 @@ describe('limite por hora', () => {
 });
 
 describe('para onde voltar depois de entrar', () => {
-  test.each(['/', '/conta', '/banidos', '/artigos/entidade-rica', '/artigos/entidade-rica#comentarios'])('aceita %s', (volta) => {
+  test.each([
+    '/',
+    '/conta',
+    '/banidos',
+    '/artigos/entidade-rica',
+    '/artigos/entidade-rica#comentarios',
+    '/en',
+    '/en/account',
+    '/en/articles/rich-entity',
+    '/en/articles/rich-entity#comentarios',
+  ])('aceita %s', (volta) => {
     expect(voltaSegura(volta)).toBe(volta);
   });
 
@@ -86,6 +96,10 @@ describe('para onde voltar depois de entrar', () => {
     '/artigos/../\\outro.com',
     '/api/sair',
     'javascript:alert(1)',
+    '/en//outro.com',
+    '/en/../x',
+    '/en/articles/../../api/sair',
+    '/enx',
   ])('troca %j pelo Início', (volta) => {
     expect(voltaSegura(volta)).toBe('/');
   });

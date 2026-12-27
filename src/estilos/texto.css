@@ -87,3 +87,8 @@
   .lado p { padding-bottom: 8px; color: var(--text-muted); }
   .lado a { padding-block: 10px; line-height: 1.4; }
 }
+
+/* Página Sobre, nas duas línguas. */
+.sobre { max-width: 700px; }
+.esperar { display: grid; gap: 22px; }
+.esperar h3 { padding-top: 0; }

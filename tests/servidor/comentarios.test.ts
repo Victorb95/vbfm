@@ -52,6 +52,12 @@ async function banida() {
 }
 
 describe('comentar', () => {
+  test('a recusa vem na língua da página', async () => {
+    const token = await banida();
+    const resposta = await pedir('POST', CONVERSA, { token, corpo: oi, ambiente: ligado, idioma: 'en' });
+    expect(await resposta.json()).toEqual({ erro: 'Your account can no longer comment on this site.' });
+  });
+
   test('quem é banido enquanto envia não publica', async () => {
     const token = await banco.entrar(ana);
     const { id } = (await banco.contaPorSessao(token))!;

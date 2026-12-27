@@ -46,9 +46,9 @@ img { max-width: 100%; height: auto; }
 }
 .pular:focus { top: 12px; }
 
-.topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 40px; padding-block: 20px 12px; }
+.topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 20px 12px; }
 .topo > a { padding-block: 2px; }
-.topo nav { order: 3; width: 100%; display: flex; flex-wrap: wrap; gap: 0 20px; }
+.topo nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .topo nav a { display: flex; align-items: center; min-height: 44px; font-size: 17px; color: var(--text-muted); text-decoration: none; }
 .topo nav a:hover { color: var(--text); text-decoration: underline; }
 .topo nav a[aria-current] { color: var(--text); font-weight: 600; box-shadow: inset 0 -4px var(--base); }
@@ -58,17 +58,23 @@ img { max-width: 100%; height: auto; }
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  max-width: 200px;
+  max-width: 126px;
   margin-left: auto;
   color: var(--text);
   font-size: 17px;
   font-weight: 600;
   text-decoration: none;
 }
+.lingua + .conta-no-topo { margin-left: 0; }
 .conta-no-topo:hover { text-decoration: underline; }
 .conta-no-topo:not(.dentro) { padding: 0 var(--space-3); border: 1px solid var(--field); border-radius: var(--radius-md); }
 .conta-no-topo .foto { width: 32px; height: 32px; font-size: 16px; }
 .conta-no-topo .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.topo .lingua { align-items: center; margin-left: auto; gap: 0 4px; color: var(--text-muted); }
+.topo .lingua .vm-icon { display: none; margin-right: 4px; }
+.lingua :is(a, span) { display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-size: 17px; }
+.lingua [aria-current] { color: var(--text); font-weight: 600; box-shadow: inset 0 -4px var(--base); }
 
 .vm-logo { display: block; width: 78px; height: 40px; }
 .vm-logo path { fill: none; stroke: var(--text); }
@@ -84,10 +90,18 @@ img { max-width: 100%; height: auto; }
 .pontos { display: flex; flex-direction: column; gap: 16px; padding-top: 6px; }
 .pontos i { width: 22px; height: 22px; border-radius: 50%; background: var(--talk); }
 
+/* No celular, a língua e a conta ficam ao lado do logo e o menu desce inteiro. */
+@media (max-width: 799px) {
+  .topo :is(.lingua, .conta-no-topo) { order: 1; }
+  .topo .menu { order: 2; width: 100%; }
+}
+
 @media (min-width: 800px) {
   .w { padding-inline: 48px; }
-  .topo { padding-block: 32px 24px; }
-  .topo nav { order: 0; width: auto; }
+  .topo { column-gap: 40px; padding-block: 32px 24px; }
+  .topo .lingua + .conta-no-topo { margin-left: -16px; }
+  .topo .lingua .vm-icon { display: block; }
+  .conta-no-topo { max-width: 200px; }
 }
 
 .so-leitor {

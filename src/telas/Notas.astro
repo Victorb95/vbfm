@@ -1,0 +1,40 @@
+---
+import Lista from '../componentes/Lista.astro';
+import SemTraducao from '../componentes/SemTraducao.astro';
+import { notasPublicadas } from '../conteudo/textos';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota } from '../idiomas/rotas';
+import Base from '../layouts/Base.astro';
+
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+const notas = await notasPublicadas(idioma);
+---
+
+<Base titulo={t.notas} descricao={t.descricaoDasNotas}>
+  <section class="w pagina">
+    <h1 class="titulo">{t.notas}</h1>
+    <SemTraducao />
+    <p class="lead introducao">{t.descricaoDasNotas}</p>
+    {
+      notas.length === 0 ? (
+        <p class="vazio">{t.nenhumaNota}</p>
+      ) : (
+        <Lista
+          tipo="nota"
+          rotulo={t.buscarNasNotas}
+          exemplo={t.exemploNasNotas}
+          textoVazio={t.nadaNasNotas}
+          itens={notas.map(({ id, data }) => ({
+            url: rota(idioma, 'notas', id),
+            titulo: data.titulo,
+            resumo: data.resumo,
+            assuntos: data.assuntos,
+            data: data.pensadoEm,
+          }))}
+        />
+      )
+    }
+  </section>
+</Base>

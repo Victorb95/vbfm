@@ -1,9 +1,10 @@
 import type { Provedor } from './comentarios/tipos';
+import type { Idioma } from './idiomas/idioma';
 
 type Site = {
   autor: string;
-  frase: string;
-  descricao: string;
+  frase: Record<Idioma, string>;
+  descricao: Record<Idioma, string>;
   /** Sem valor, o link ou botão correspondente não aparece. */
   email?: string;
   github?: string;
@@ -16,9 +17,14 @@ type Site = {
 
 export const site: Site = {
   autor: 'Victor Machado',
-  frase: 'É assim que penso hoje. Até encontrar um jeito melhor.',
-  descricao:
-    'Sou o Victor Machado e trabalho com tecnologia. Escrevo aqui para organizar o que penso, consultar depois e ouvir quem pensa diferente.',
+  frase: {
+    pt: 'É assim que penso hoje. Até encontrar um jeito melhor.',
+    en: 'This is how I think today. Until I find a better way.',
+  },
+  descricao: {
+    pt: 'Sou o Victor Machado e trabalho com tecnologia. Escrevo aqui para organizar o que penso, consultar depois e ouvir quem pensa diferente.',
+    en: 'I’m Victor Machado and I work in technology. I write here to organize what I think, to come back to it later, and to hear from people who think differently.',
+  },
   email: 'contato@vbfm.dev',
   github: 'https://github.com/Victorb95',
   entrarCom: [{ provedor: 'github', nome: 'GitHub' }],

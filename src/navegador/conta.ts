@@ -1,4 +1,6 @@
 import type { Conta } from '../comentarios/tipos';
+import { idiomaDaPagina } from '../idiomas/frases-do-navegador';
+import { rota } from '../idiomas/rotas';
 import { preencherFoto } from './foto';
 import { mostrarNoTopo } from './topo';
 
@@ -38,7 +40,7 @@ parte('apagar').addEventListener('click', () => {
   confirmar.showModal();
 });
 confirmar.addEventListener('close', async () => {
-  if (confirmar.returnValue === 'apagar' && (await tentar('/api/eu', 'DELETE'))) location.assign('/');
+  if (confirmar.returnValue === 'apagar' && (await tentar('/api/eu', 'DELETE'))) location.assign(rota(idiomaDaPagina(), 'inicio'));
 });
 
 const resposta = await tentar('/api/eu', 'GET');

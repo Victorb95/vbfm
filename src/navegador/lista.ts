@@ -1,4 +1,5 @@
 import { combina, urlsVisiveis, variantes, type ItemDaLista } from '../conteudo/lista';
+import { frasesDoNavegador, idiomaDaPagina } from '../idiomas/frases-do-navegador';
 
 type Resultado = { id: string; data(): Promise<{ url: string; content: string }> };
 type Pagefind = {
@@ -6,6 +7,8 @@ type Pagefind = {
 };
 
 const ESPERA = 200;
+const idioma = idiomaDaPagina();
+const t = frasesDoNavegador();
 
 function iniciar(lista: HTMLElement) {
   const { tipo, vazio } = lista.dataset as { tipo: string; vazio: string };
@@ -28,13 +31,13 @@ function iniciar(lista: HTMLElement) {
     for (const botao of botoes) {
       botao.setAttribute('aria-pressed', String(botao.dataset.assunto === (assunto ?? '')));
     }
-    if (falhou) return avisar('A busca não carregou. A lista completa continua aqui.', true);
+    if (falhou) return avisar(t.buscaNaoCarregou, true);
     const filtrando = assunto !== undefined || encontradas !== undefined;
     avisar(
       !filtrando ? ''
       : visiveis.size === 0 ? vazio
-      : visiveis.size === 1 ? '1 texto encontrado'
-      : `${visiveis.size} textos encontrados`,
+      : visiveis.size === 1 ? t.umTexto
+      : t.variosTextos(visiveis.size),
       visiveis.size === 0,
     );
   }
@@ -83,7 +86,7 @@ function iniciar(lista: HTMLElement) {
     const porPalavra = await Promise.all(
       termo.split(/\s+/).map(async (palavra) => {
         const respostas = await Promise.all(
-          variantes(palavra).map((forma) => search(forma, { filters: { tipo } })),
+          variantes(palavra, idioma).map((forma) => search(forma, { filters: { tipo } })),
         );
         return new Map(respostas.flatMap(({ results }) => results.map((r) => [r.id, r] as const)));
       }),

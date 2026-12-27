@@ -1,0 +1,21 @@
+---
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota } from '../idiomas/rotas';
+import Base from '../layouts/Base.astro';
+
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+---
+
+<Base titulo={t.paginaNaoEncontrada}>
+  <div class="w erro">
+    <h1 class="titulo">{t.naoAchei}</h1>
+    <p class="lead">{t.enderecoErrado}</p>
+    <p><a class="toque" href={rota(idioma, 'inicio')}>{t.voltarParaOInicio}</a></p>
+  </div>
+</Base>
+
+<style>
+  .erro { display: flex; flex-direction: column; gap: 24px; padding-block: 40px 88px; }
+</style>

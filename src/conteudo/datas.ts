@@ -1,3 +1,5 @@
+import { CODIGOS, type Idioma } from '../idiomas/idioma';
+
 const FORMATO = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Aceita a data que o YAML já converteu ou um texto AAAA-MM-DD. */
@@ -14,8 +16,6 @@ export function lerData(valor: unknown): Date {
 }
 
 // Em UTC, porque o YAML lê a data como meia-noite UTC. No fuso do Brasil, ela viraria o dia anterior.
-const formato = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'long', timeZone: 'UTC' });
-
-export function formatarData(data: Date): string {
-  return formato.format(data);
+export function formatarData(data: Date, idioma: Idioma = 'pt'): string {
+  return new Intl.DateTimeFormat(CODIGOS[idioma], { dateStyle: 'long', timeZone: 'UTC' }).format(data);
 }

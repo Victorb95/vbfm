@@ -1,5 +1,7 @@
 import { MAXIMO_POR_HORA, passouDoLimite, pode, validarTexto } from '../comentarios/regras';
 import type { Conta } from '../comentarios/tipos';
+import { frasesDosComentarios } from '../idiomas/frases-dos-comentarios';
+import type { Idioma } from '../idiomas/idioma';
 import { avisar } from './aviso';
 import { erro, json, naoEncontrei, semLogin, semPermissao, vazio } from './respostas';
 import { ehPessoa } from './robos';
@@ -17,27 +19,29 @@ export async function listar(contexto: Contexto): Promise<Response> {
 
 export async function comentar(contexto: Contexto): Promise<Response> {
   const { ambiente, banco, conta, depois, parametros, pedido, url } = contexto;
+  const idioma = idiomaDoPedido(pedido);
+  const t = frasesDosComentarios(idioma);
   if (!conta) return semLogin();
-  if (!pode(conta.papel, 'comentar')) return contaBanida();
+  if (!pode(conta.papel, 'comentar')) return erro(403, t.contaBanida);
 
   const corpo = await lerCorpo(pedido);
-  const validado = validarTexto(corpo.texto);
+  const validado = validarTexto(corpo.texto, idioma);
   if ('erro' in validado) return erro(400, validado.erro);
 
   const artigo = parametros.artigo!;
   const titulo = await tituloDoArtigo(contexto, artigo);
   if (!titulo) return naoEncontrei();
   if (passouDoLimite(conta.papel, await banco.contarNaUltimaHora(conta.id, 'comentar'))) {
-    return erro(429, `Você já enviou ${MAXIMO_POR_HORA} comentários nesta hora. Tente de novo mais tarde.`);
+    return erro(429, t.muitosComentarios(MAXIMO_POR_HORA));
   }
   if (!(await ehPessoa(corpo.robo, ambiente.TURNSTILE_SECRET_KEY))) {
-    return erro(400, 'Não consegui confirmar que você não é um robô. Tente de novo.');
+    return erro(400, t.talvezRobo);
   }
 
   const paiId = corpo.paiId === undefined || corpo.paiId === null ? null : String(corpo.paiId);
   const novo = await banco.comentar({ artigo, contaId: conta.id, texto: validado.texto, paiId });
   // Sem comentário para responder, a única recusa possível é a conta ter sido banida durante o envio.
-  if (!novo) return paiId ? erro(400, 'Não dá mais para responder a este comentário.') : contaBanida();
+  if (!novo) return paiId ? erro(400, t.semQuemResponder) : erro(403, t.contaBanida);
   if (conta.papel !== 'dono') {
     depois(avisar(ambiente, { tipo: 'comentario', artigo, titulo, comentarioId: novo.id, origem: url.origin }));
   }
@@ -53,14 +57,15 @@ export async function excluir(contexto: Contexto): Promise<Response> {
 }
 
 export async function denunciar(contexto: Contexto): Promise<Response> {
-  const { ambiente, banco, depois, url } = contexto;
+  const { ambiente, banco, depois, pedido, url } = contexto;
+  const t = frasesDosComentarios(idiomaDoPedido(pedido));
   const comentarioId = contexto.parametros.id!;
   const alvo = await buscarAlvo(contexto);
   if (alvo instanceof Response) return alvo;
   const { artigo, conta } = alvo;
-  if (!pode(conta.papel, 'denunciar', alvo)) return conta.papel === 'banido' ? contaBanida() : semPermissao();
+  if (!pode(conta.papel, 'denunciar', alvo)) return conta.papel === 'banido' ? erro(403, t.contaBanida) : semPermissao();
   if (passouDoLimite(conta.papel, await banco.contarNaUltimaHora(conta.id, 'denunciar'))) {
-    return erro(429, `Você já fez ${MAXIMO_POR_HORA} denúncias nesta hora. Tente de novo mais tarde.`);
+    return erro(429, t.muitasDenuncias(MAXIMO_POR_HORA));
   }
   const nova = await banco.denunciar(comentarioId, conta.id);
   if (nova && conta.papel !== 'dono') {
@@ -77,7 +82,8 @@ export async function buscarAlvo({ banco, conta, parametros }: Contexto) {
   return alvo ? { ...alvo, conta: conta as Conta } : naoEncontrei();
 }
 
-const contaBanida = () => erro(403, 'Sua conta não pode mais comentar neste site.');
+/** A tela pede as mensagens na língua da página, que pode não ser a do navegador. */
+const idiomaDoPedido = (pedido: Request): Idioma => (pedido.headers.get('Accept-Language')?.startsWith('en') ? 'en' : 'pt');
 
 /** Corpo que não dá para ler é como um corpo sem nenhum campo. */
 export async function lerCorpo(pedido: Request): Promise<Record<string, unknown>> {

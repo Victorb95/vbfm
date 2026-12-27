@@ -1,3 +1,5 @@
+import { frasesDosComentarios } from '../idiomas/frases-dos-comentarios';
+import type { Idioma } from '../idiomas/idioma';
 import type { Acao, Papel } from './tipos';
 
 export const MAXIMO_DE_CARACTERES = 5000;
@@ -24,10 +26,10 @@ export function pode(papel: Papel, acao: Acao, alvo: Alvo = { meu: false, doDono
   }
 }
 
-export function validarTexto(valor: unknown): { texto: string } | { erro: string } {
+export function validarTexto(valor: unknown, idioma: Idioma = 'pt'): { texto: string } | { erro: string } {
   const texto = typeof valor === 'string' ? valor.trim() : '';
-  if (!texto) return { erro: 'Escreva alguma coisa antes de enviar.' };
-  if ([...texto].length > MAXIMO_DE_CARACTERES) return { erro: 'O comentário pode ter até 5.000 caracteres.' };
+  if (!texto) return { erro: frasesDosComentarios(idioma).textoVazio };
+  if ([...texto].length > MAXIMO_DE_CARACTERES) return { erro: frasesDosComentarios(idioma).textoLongo };
   return { texto };
 }
 
@@ -36,7 +38,7 @@ export function passouDoLimite(papel: Papel, naUltimaHora: number): boolean {
   return papel !== 'dono' && naUltimaHora >= MAXIMO_POR_HORA;
 }
 
-const VOLTAS = /^\/(conta|banidos|artigos\/[a-z0-9-]+(#comentarios)?)?$/;
+const VOLTAS = /^\/(conta|banidos|artigos\/[a-z0-9-]+(#comentarios)?|en|en\/account|en\/articles\/[a-z0-9-]+(#comentarios)?)?$/;
 
 /** Só aceita páginas deste site, para o login não servir de atalho para outro endereço. */
 export function voltaSegura(valor: string | null): string {

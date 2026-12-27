@@ -16,3 +16,19 @@ test.each([
   expect(variantes(palavra)).toContain(palavra);
   expect(variantes(palavra)).toContain(outra);
 });
+
+test.each([
+  ['queries', 'query'],
+  ['query', 'queries'],
+  ['classes', 'class'],
+  ['class', 'classes'],
+  ['orders', 'order'],
+  ['order', 'orders'],
+])('em inglês, para "%s" também procura "%s"', (palavra, outra) => {
+  expect(variantes(palavra, 'en')).toContain(palavra);
+  expect(variantes(palavra, 'en')).toContain(outra);
+});
+
+test('em inglês, não usa os plurais do português', () => {
+  expect(variantes('canal', 'en')).not.toContain('canais');
+});

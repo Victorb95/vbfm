@@ -11,6 +11,9 @@ import Pergunta from '../componentes/Pergunta.astro';
 import { enderecoDeEmail } from '../conteudo/contato';
 import { formatarData } from '../conteudo/datas';
 import type { Nivel } from '../conteudo/niveis';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota, type Pasta } from '../idiomas/rotas';
 import { site } from '../site';
 import Base from './Base.astro';
 
@@ -18,6 +21,8 @@ interface Props {
   titulo: string;
   /** Com tipo, a página entra na busca. */
   tipo?: 'artigo' | 'nota';
+  /** Liga as versões do texto nas duas línguas. */
+  texto: { pasta: Pasta; original: string };
   descricao?: string;
   assuntos?: string[];
   pensadoEm: Date;
@@ -28,14 +33,15 @@ interface Props {
   /** Subtítulos do texto. Os de nível 2 formam o índice "Neste texto". */
   indice?: MarkdownHeading[];
   pergunta?: string;
-  /** Nome do arquivo do artigo. Com ele, a pergunta abre os comentários. */
-  artigo?: string;
-  botao?: string;
 }
+
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
 
 const {
   titulo,
   tipo,
+  texto,
   descricao,
   assuntos = [],
   pensadoEm,
@@ -44,15 +50,15 @@ const {
   minutos,
   indice = [],
   pergunta,
-  artigo,
-  botao = 'Me conte como foi',
 } = Astro.props;
 const branch = process.env.WORKERS_CI_BRANCH;
 const chave = chaveDoRobo(branch);
+// As versões de um artigo dividem os mesmos comentários.
+const artigo = texto?.pasta === 'artigos' ? texto.original : undefined;
 const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footnote-label');
 ---
 
-<Base tipo="article" titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>
+<Base tipo="article" texto={texto} titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>
   <article class="w leitura">
     {
       tipo && (
@@ -74,8 +80,8 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
       {nivel && minutos && <Leitura nivel={nivel} minutos={minutos} />}
       <p class="meta">
         <span>{site.autor}</span>
-        <span>Pensado em {formatarData(pensadoEm)}</span>
-        {revistoEm && <span>Revisto em {formatarData(revistoEm)}</span>}
+        <span>{t.pensadoEm(formatarData(pensadoEm, idioma))}</span>
+        {revistoEm && <span>{t.revistoEm(formatarData(revistoEm, idioma))}</span>}
       </p>
       <slot name="aviso" />
     </div>
@@ -85,23 +91,30 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
         {
           pergunta && artigo && chave ? (
             <section id="comentarios" aria-labelledby="comentarios-titulo">
-              <Comentarios client:visible={{ rootMargin: '400px' }} artigo={artigo} pergunta={pergunta} chave={chave} />
+              <Comentarios
+                client:visible={{ rootMargin: '400px' }}
+                artigo={artigo}
+                pergunta={pergunta}
+                chave={chave}
+                idioma={idioma}
+                enderecos={{ entrar: rota(idioma, 'entrar'), conta: rota(idioma, 'conta'), artigo: Astro.url.pathname.replace(/\.html$/, '') }}
+              />
               {site.email && (
                 <noscript>
-                  <p>Os comentários precisam de JavaScript. Se preferir, escreva para <a href={enderecoDeEmail(site.email, titulo)}>{site.email}</a>.</p>
+                  <p>{t.comentariosPrecisamDeJavaScript} <a href={enderecoDeEmail(site.email, titulo)}>{site.email}</a>.</p>
                 </noscript>
               )}
             </section>
           ) : (
-            pergunta && <Pergunta texto={pergunta} assunto={titulo} botao={botao} />
+            pergunta && <Pergunta texto={pergunta} assunto={titulo} botao={t.meConteComoFoi} />
           )
         }
-        {artigo && !chave && !ehProducao(branch) && <Aviso tipo="atencao">Os comentários ficam desligados neste endereço de teste.</Aviso>}
+        {artigo && !chave && !ehProducao(branch) && <Aviso tipo="atencao">{t.comentariosDesligados}</Aviso>}
       </div>
       {
         secoes.length > 0 && (
           <nav class="lado" aria-labelledby="neste-texto">
-            <p id="neste-texto">Neste texto</p>
+            <p id="neste-texto">{t.nesteTexto}</p>
             {secoes.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
           </nav>
         )
