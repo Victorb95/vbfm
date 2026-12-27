@@ -51,6 +51,24 @@ Os subtítulos formam o índice "Neste texto".
 
 Se faltar um campo, ou se uma data ou um nome de arquivo estiver errado, o build para e diz qual arquivo corrigir.
 
+## Traduzir um texto
+
+O site existe em português e em inglês. Cada texto é traduzido só quando fizer sentido. A tradução é outro arquivo, em `src/content/en/artigos`, `src/content/en/notas` ou `src/content/en/projetos`. O nome do arquivo, em inglês, vira o endereço: `src/content/en/artigos/rich-entity.md` abre em `/en/articles/rich-entity`.
+
+| Pasta | Campos obrigatórios | Campos opcionais |
+| --- | --- | --- |
+| `en/artigos` | `traducaoDe`, `traduzidoEm`, `titulo`, `resumo`, `assuntos`, `pergunta` | |
+| `en/notas` | `traducaoDe`, `traduzidoEm`, `titulo` | `resumo`, `assuntos` |
+| `en/projetos` | `traducaoDe`, `traduzidoEm`, `titulo`, `resumo`, `pergunta` | `ondeRoda`, `imagemDescricao` |
+
+- `traducaoDe` é o nome do arquivo em português, sem `.md`. Nível, datas, imagem e links vêm dele.
+- `ondeRoda` e `imagemDescricao` são obrigatórios quando o original tem.
+- Se o original for revisto depois de `traduzidoEm`, a página em inglês avisa que está atrasada. Atualize o texto e a data.
+- O destaque se escreve `> **Principle:** ...`.
+- Sem nenhum texto traduzido, o botão de língua não aparece e o Google não vê as páginas em inglês.
+
+As frases do site ficam em `src/idiomas`. Sobre e Privacidade têm um arquivo em cada língua: ao mudar um, mude o outro.
+
 ## Publicar
 
 1. Abra um pull request com o texto.

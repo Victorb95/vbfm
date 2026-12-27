@@ -19,6 +19,16 @@ O rascunho fica em um documento do Claude. Só o texto pronto entra no repositó
 
 Para corrigir um texto publicado, siga os mesmos passos. Se a opinião mudou, preencha `revistoEm`. Se virou outro artigo, preencha `substituidoPor` no antigo.
 
+## Quando o Victor disser "traduz este texto"
+
+1. O texto em português precisa estar publicado.
+2. Escreva o rascunho em inglês em um documento do Claude, fora do repositório.
+3. Espere o Victor revisar e aprovar as palavras, os assuntos e o nome do arquivo.
+4. Grave em `src/content/en`, com os campos da seção "Traduzir um texto" do `README.md`.
+5. Siga os passos 2 e 6 a 8 de "publica este texto".
+
+Ao corrigir um texto que já tem tradução, diga ao Victor que a versão em inglês vai ficar atrasada e ofereça atualizar.
+
 ## Comandos
 
 - `npm run dev`: abre o site no computador. A busca não funciona nele, porque o índice nasce no build.
@@ -33,5 +43,6 @@ Não rode `npm test` ao mesmo tempo que outro build.
 ## Regras do visual
 
 - Cores só pelas variáveis de `src/estilos/tokens.css`. Azul e as cores de estado também podem dar destaque ao que não é clicável.
+- Toda frase nova do site entra nas duas línguas, em `src/idiomas`.
 - Nenhuma letra menor que 16 px. Botões e links de menu com pelo menos 44 px de altura.
 - `/pecas` mostra todas as peças e não existe na `main`.
