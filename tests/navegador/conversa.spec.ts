@@ -1,0 +1,316 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import type { Comentario, Conta } from '../../src/comentarios/tipos';
+import { entrarComo, nome } from './contas';
+
+const ARTIGO = '/artigos/pedido#conversa';
+const FALHOU = 'Não consegui enviar. Seu texto continua aqui; tente de novo.';
+
+/** No lugar do Turnstile: entrega uma ficha logo que aparece. */
+const ROBO = `window.turnstile = { render: (_, o) => { setTimeout(() => o.callback('ficha-de-teste')); return '1'; }, remove() {} };`;
+
+const conversa = (page: Page) => page.getByRole('region', { name: 'Conversa' });
+const comentario = (page: Page, texto: string) =>
+  conversa(page).getByRole('article').filter({ hasText: texto });
+const campo = (page: Page) => conversa(page).getByRole('textbox', { name: 'Seu comentário' });
+const enviar = (page: Page) => conversa(page).getByRole('button', { name: 'Enviar comentário' });
+/** Os testes dividem o mesmo banco, então cada um escreve um texto só dele. */
+const unico = (texto: string, info: TestInfo) => `${texto} (${info.project.name})`;
+
+test.beforeEach(({ context }) =>
+  context.route('https://challenges.cloudflare.com/**', (rota) =>
+    rota.fulfill({ contentType: 'text/javascript', body: ROBO }),
+  ),
+);
+
+/** Troca o banco por uma conversa pronta, para testar só a tela. */
+async function conversaDe(page: Page, comentarios: Partial<Comentario>[], conta: Partial<Conta> | null = null) {
+  await page.route('**/api/artigos/*/comentarios', (rota) =>
+    rota.request().method() === 'GET'
+      ? rota.fulfill({
+          json: {
+            conta: conta && { id: 'eu', nome: 'Eu', foto: null, papel: 'leitor', ...conta },
+            comentarios: comentarios.map((dados, i) => ({
+              id: `c${i}`,
+              paiId: null,
+              texto: `Texto ${i}`,
+              criadoEm: '2027-01-01T12:00:00.000Z',
+              autor: { nome: 'Outra pessoa', foto: null, dono: false },
+              meu: false,
+              ...dados,
+            })),
+          },
+        })
+      : rota.fallback(),
+  );
+}
+
+test('duas pessoas debatem', async ({ page, context, browser }, info) => {
+  const [ideia, resposta] = [unico('Discordo do pedido', info), unico('No meu caso funcionou', info)];
+  await entrarComo('escreve', context, info);
+  await page.goto('/artigos/pedido');
+  await page.getByRole('link', { name: 'Me conte como foi' }).click();
+  await campo(page).fill(`${ideia}\n\nsegunda linha`);
+  await enviar(page).click();
+  await expect(conversa(page).getByRole('status')).toHaveText('Comentário publicado.');
+  await expect(comentario(page, ideia)).toBeFocused();
+  await expect(comentario(page, ideia)).toContainText(nome('escreve', info.project.name));
+  await expect(campo(page)).toHaveValue('');
+
+  const outro = await browser.newContext({ ...info.project.use });
+  await outro.route('https://challenges.cloudflare.com/**', (rota) => rota.fulfill({ contentType: 'text/javascript', body: ROBO }));
+  await entrarComo('responde', outro, info);
+  const pagina = await outro.newPage();
+  await pagina.goto(ARTIGO);
+  const alvo = comentario(pagina, ideia);
+  await expect(alvo.getByText('segunda linha')).toHaveCSS('white-space', 'pre-wrap');
+  await alvo.getByRole('button', { name: 'Responder' }).click();
+  const texto = conversa(pagina).getByRole('textbox', { name: 'Sua resposta' });
+  await expect(texto).toBeFocused();
+  await texto.fill(resposta);
+  await conversa(pagina).getByRole('button', { name: 'Enviar resposta' }).click();
+  await expect(comentario(pagina, resposta)).toBeFocused();
+  await expect(texto).toHaveCount(0);
+  // Só dá para responder ao comentário, não à resposta.
+  await expect(comentario(pagina, resposta).getByRole('button', { name: 'Responder' })).toHaveCount(0);
+  await outro.close();
+
+  await page.reload();
+  await expect(comentario(page, ideia)).toBeVisible();
+  await expect(comentario(page, resposta)).toBeVisible();
+
+  // Excluir o que tem resposta deixa o lugar, e a conversa do outro continua.
+  await comentario(page, ideia).getByRole('button', { name: 'Excluir' }).click();
+  await page.getByRole('dialog', { name: 'Excluir este comentário?' }).getByRole('button', { name: 'Excluir' }).click();
+  await expect(comentario(page, ideia)).toHaveCount(0);
+  await expect(conversa(page).getByRole('status')).toHaveText('Comentário excluído.');
+  await expect(comentario(page, 'Este comentário foi excluído.').first()).toBeVisible();
+  await expect(comentario(page, resposta)).toBeVisible();
+});
+
+test('quem não entrou lê a conversa e encontra o caminho para entrar', async ({ page }) => {
+  await conversaDe(page, [{ texto: 'Oi' }]);
+  await page.goto(ARTIGO);
+  await expect(comentario(page, 'Oi')).toBeVisible();
+  await expect(conversa(page).getByRole('link', { name: 'Entrar para comentar' })).toHaveAttribute(
+    'href',
+    '/entrar?volta=%2Fartigos%2Fpedido%23conversa',
+  );
+  await expect(campo(page)).toHaveCount(0);
+  await expect(conversa(page).getByRole('button')).toHaveCount(0);
+});
+
+test('conversa vazia convida a comentar', async ({ page }) => {
+  await conversaDe(page, []);
+  await page.goto(ARTIGO);
+  await expect(conversa(page)).toContainText('Ninguém comentou ainda.');
+});
+
+test('conta banida vê o aviso no lugar do campo', async ({ page, context }, info) => {
+  await entrarComo('banida', context, info);
+  await page.goto(ARTIGO);
+  await expect(conversa(page)).toContainText('Sua conta não pode mais comentar neste site.');
+  await expect(campo(page)).toHaveCount(0);
+});
+
+test('com o servidor fora do ar, o artigo continua completo', async ({ page }) => {
+  let fora = true;
+  await page.route('**/api/**', (rota) => (fora ? rota.fulfill({ status: 500, body: 'x' }) : rota.fallback()));
+  await page.goto(ARTIGO);
+  await expect(conversa(page).getByRole('alert')).toContainText('Não consegui carregar a conversa. O artigo continua completo.');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  fora = false;
+  await conversa(page).getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(conversa(page).getByRole('link', { name: 'Entrar para comentar' })).toBeVisible();
+});
+
+test('texto vazio avisa junto do campo', async ({ page }) => {
+  await conversaDe(page, [], {});
+  await page.goto(ARTIGO);
+  await enviar(page).click();
+  await expect(conversa(page).getByRole('alert')).toHaveText('Escreva alguma coisa antes de enviar.');
+  await expect(campo(page)).toBeFocused();
+  await expect(campo(page)).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('se o envio falhar, o texto continua no campo', async ({ page }) => {
+  await conversaDe(page, [], {});
+  await page.route('**/api/artigos/*/comentarios', (rota) =>
+    rota.request().method() === 'POST' ? rota.abort() : rota.fallback(),
+  );
+  await page.goto(ARTIGO);
+  await campo(page).fill('Meu texto');
+  await enviar(page).click();
+  await expect(conversa(page).getByRole('alert')).toHaveText(FALHOU);
+  await expect(campo(page)).toHaveValue('Meu texto');
+});
+
+test('se a verificação contra robôs não carregar, avisa e guarda o texto', async ({ page }) => {
+  await conversaDe(page, [], {});
+  await page.route('https://challenges.cloudflare.com/**', (rota) => rota.abort());
+  await page.goto(ARTIGO);
+  await campo(page).fill('Meu texto');
+  await enviar(page).click();
+  await expect(conversa(page).getByRole('alert')).toHaveText('Não consegui confirmar que você não é um robô. Tente de novo.');
+  await expect(campo(page)).toHaveValue('Meu texto');
+});
+
+test('a recusa do servidor aparece com o motivo', async ({ page }) => {
+  await conversaDe(page, [], {});
+  await page.route('**/api/artigos/*/comentarios', (rota) =>
+    rota.request().method() === 'POST' ? rota.fulfill({ status: 429, json: { erro: 'Espere um pouco.' } }) : rota.fallback(),
+  );
+  await page.goto(ARTIGO);
+  await campo(page).fill('Meu texto');
+  await enviar(page).click();
+  await expect(conversa(page).getByRole('alert')).toHaveText('Espere um pouco.');
+});
+
+test('se a sessão vencer, o texto sobrevive até entrar de novo', async ({ page, context }, info) => {
+  await entrarComo('demora', context, info);
+  await page.goto(ARTIGO);
+  await campo(page).fill('Um texto longo');
+  await context.clearCookies();
+  await enviar(page).click();
+  const aviso = conversa(page).getByRole('alert');
+  await expect(aviso).toContainText('Sua entrada venceu. Seu texto está guardado.');
+  await aviso.getByRole('link', { name: 'Entrar de novo' }).click();
+  await expect(page).toHaveURL(/\/entrar\?volta=/);
+  await entrarComo('demora', context, info);
+  await page.getByRole('link', { name: 'Voltar para o artigo sem entrar' }).click();
+  await expect(campo(page)).toHaveValue('Um texto longo');
+});
+
+test('a resposta que ficou guardada abre de novo', async ({ page }) => {
+  await conversaDe(page, [{ texto: 'Oi' }], {});
+  await page.goto(ARTIGO);
+  await comentario(page, 'Oi').getByRole('button', { name: 'Responder' }).click();
+  const resposta = conversa(page).getByRole('textbox', { name: 'Sua resposta' });
+  await resposta.fill('Quase pronta');
+  await page.reload();
+  await expect(resposta).toHaveValue('Quase pronta');
+  await conversa(page).getByRole('button', { name: 'Cancelar' }).click();
+  await expect(comentario(page, 'Oi').getByRole('button', { name: 'Responder' })).toBeFocused();
+  await page.reload();
+  await expect(comentario(page, 'Oi')).toBeVisible();
+  await expect(resposta).toHaveCount(0);
+});
+
+test('dois toques seguidos publicam um comentário só', async ({ page }) => {
+  let envios = 0;
+  await conversaDe(page, [], {});
+  await page.route('**/api/artigos/*/comentarios', async (rota) => {
+    if (rota.request().method() !== 'POST') return rota.fallback();
+    envios++;
+    await new Promise((pronto) => setTimeout(pronto, 200));
+    await rota.fulfill({
+      status: 201,
+      json: { id: 'novo', paiId: null, texto: 'Uma vez', criadoEm: '2027-01-01T12:00:00.000Z', autor: { nome: 'Eu', foto: null, dono: false }, meu: true },
+    });
+  });
+  await page.goto(ARTIGO);
+  await campo(page).fill('Uma vez');
+  await enviar(page).dblclick();
+  await expect(comentario(page, 'Uma vez')).toHaveCount(1);
+  expect(envios).toBe(1);
+});
+
+test('palavra enorme não alarga a página, HTML é só texto e foto quebrada vira a inicial', async ({ page }) => {
+  await page.route('https://foto.exemplo/**', (rota) => rota.abort());
+  await conversaDe(page, [
+    { texto: 'a'.repeat(300) },
+    { texto: '<img src=x onerror="document.title=1"> **oi**', autor: { nome: 'n'.repeat(120), foto: 'https://foto.exemplo/1', dono: false } },
+    { texto: 'Do autor', autor: { nome: 'Victor Machado', foto: null, dono: true } },
+  ]);
+  await page.goto(ARTIGO);
+  await expect(comentario(page, 'onerror')).toContainText('<img src=x onerror="document.title=1"> **oi**');
+  await expect(comentario(page, 'onerror').locator('.foto')).toHaveText('N');
+  await expect(comentario(page, 'onerror').getByRole('img')).toHaveCount(0);
+  await expect(comentario(page, 'Do autor')).toContainText('autor');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('denunciar agradece e não esconde o comentário', async ({ page, context }, info) => {
+  await entrarComo('escreve', context, info);
+  await conversaDe(page, [{ texto: 'Ruim' }, { texto: 'Meu', meu: true }], {});
+  await page.route('**/api/comentarios/c0/denuncia', (rota) => rota.fulfill({ status: 204 }));
+  await page.goto(ARTIGO);
+  await expect(comentario(page, 'Meu').getByRole('button', { name: 'Denunciar' })).toHaveCount(0);
+  await expect(comentario(page, 'Ruim').getByRole('button', { name: 'Banir' })).toHaveCount(0);
+  await comentario(page, 'Ruim').getByRole('button', { name: 'Denunciar' }).click();
+  await expect(conversa(page).getByRole('status')).toHaveText('Obrigado. Vou ler esse comentário.');
+  await expect(comentario(page, 'Ruim')).toBeVisible();
+});
+
+for (const { pessoa, botao, fica } of [
+  { pessoa: 'incomoda', botao: 'Banir e manter os comentários', fica: true },
+  { pessoa: 'provoca', botao: 'Banir e apagar os comentários', fica: false },
+] as const) {
+  test(`o dono bane só com o teclado: ${botao}`, async ({ page, context }, info) => {
+    const texto = unico(`Vim só para atrapalhar, ${pessoa}`, info);
+    await entrarComo(pessoa, context, info);
+    await page.goto(ARTIGO);
+    await campo(page).fill(texto);
+    await enviar(page).click();
+    await expect(comentario(page, texto)).toBeVisible();
+
+    await context.clearCookies();
+    await entrarComo('dono', context, info);
+    await page.reload();
+    const banir = comentario(page, texto).getByRole('button', { name: 'Banir' });
+    await banir.focus();
+    await page.keyboard.press('Enter');
+    const janela = page.getByRole('dialog', { name: `Banir ${nome(pessoa, info.project.name)}?` });
+    await expect(janela.getByRole('button', { name: 'Cancelar' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(janela).toHaveCount(0);
+    await expect(banir).toBeFocused();
+    await page.keyboard.press('Enter');
+    await janela.getByRole('button', { name: botao }).focus();
+    await page.keyboard.press('Enter');
+    await expect(conversa(page).getByRole('status')).toHaveText('Conta banida.');
+    await expect(comentario(page, texto)).toHaveCount(fica ? 1 : 0);
+    expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+
+    await context.clearCookies();
+    await entrarComo(pessoa, context, info);
+    await page.reload();
+    await expect(conversa(page)).toContainText('Sua conta não pode mais comentar neste site.');
+  });
+}
+
+test('o link do aviso por e-mail abre no comentário', async ({ page }) => {
+  await conversaDe(page, [...Array(12).fill({}), { id: 'alvo', texto: 'É este' }]);
+  await page.goto('/artigos/pedido#c-alvo');
+  await expect(comentario(page, 'É este')).toBeFocused();
+  await expect(comentario(page, 'É este')).toBeInViewport();
+});
+
+test('a conversa não tem problema de acessibilidade', async ({ page }) => {
+  await conversaDe(page, [{ texto: 'Oi' }, { texto: 'Olá', paiId: 'c0' }, { texto: null, autor: null }], { papel: 'dono' });
+  await page.goto(ARTIGO);
+  await comentario(page, 'Oi').getByRole('button', { name: 'Responder' }).click();
+  await enviar(page).click();
+  const { violations } = await new AxeBuilder({ page }).include('#conversa').analyze();
+  expect(violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(' ')}`)).toEqual([]);
+  for (const alvo of await conversa(page).locator('button, a').all()) {
+    expect((await alvo.boundingBox())!.height, await alvo.innerText()).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('o artigo mostra o e-mail no lugar da conversa', async ({ page }) => {
+    await page.goto('/artigos/pedido');
+    await expect(page.locator('#conversa').getByRole('link', { name: 'contato@vbfm.dev' })).toBeVisible();
+    await expect(page.locator('#conversa')).not.toContainText('Carregando');
+  });
+});
+
+test('notas e projetos continuam com o e-mail', async ({ page }) => {
+  for (const endereco of ['/notas/logs', '/projetos/exemplo']) {
+    await page.goto(endereco);
+    await expect(page.locator('#conversa')).toHaveCount(0);
+    await expect(page.locator('main a[href^="mailto:"], footer a[href^="mailto:"]').first()).toBeVisible();
+  }
+});

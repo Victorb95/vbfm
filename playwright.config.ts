@@ -32,7 +32,7 @@ export default defineConfig({
       'npm run build:teste',
       `wrangler d1 migrations apply DB --local --persist-to ${estado}`,
       `wrangler d1 execute DB --local --persist-to ${estado} --file ${contas}`,
-      `wrangler dev --assets dist-teste --port ${porta} --persist-to ${estado}`,
+      `wrangler dev tests/navegador/servidor.ts --assets dist-teste --port ${porta} --persist-to ${estado} --var TURNSTILE_SECRET_KEY:teste`,
     ].join(' && '),
     url: `http://localhost:${porta}/404`,
     ignoreHTTPSErrors: true,
