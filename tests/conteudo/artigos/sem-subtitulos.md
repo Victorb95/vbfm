@@ -2,6 +2,7 @@
 titulo: "Texto curto"
 resumo: "Um texto sobre programação."
 assuntos: [modelagem]
+nivel: iniciante
 pensadoEm: 2026-11-10
 pergunta: "E você?"
 ---

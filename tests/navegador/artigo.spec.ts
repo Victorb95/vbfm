@@ -13,6 +13,12 @@ test('mostra título, assuntos, autor e a data certa', async ({ page }) => {
   await expect(texto.getByText('Isso já atrapalhou você?')).toBeVisible();
 });
 
+test('mostra o nível e o tempo de leitura', async ({ page }) => {
+  const texto = page.getByRole('main');
+  await expect(texto.getByText('Nível intermediário')).toBeVisible();
+  await expect(texto.getByText('1 min de leitura')).toBeVisible();
+});
+
 test('o princípio aparece no ponto em que foi escrito', async ({ page }) => {
   const textos = await page.locator('.texto').innerText();
   const ordem = ['Antes do princípio.', 'O princípio por trás', 'Quem guarda o dado cuida da regra.', 'Depois do princípio.'];

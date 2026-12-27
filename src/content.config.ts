@@ -3,6 +3,7 @@ import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { conferirPasta } from './conteudo/arquivos';
 import { lerData } from './conteudo/datas';
+import { NIVEIS } from './conteudo/niveis';
 
 const raiz = process.env.CONTEUDO ?? './src/content';
 
@@ -44,6 +45,7 @@ const artigos = defineCollection({
       titulo: texto,
       resumo: texto,
       assuntos: z.array(texto).min(1),
+      nivel: z.enum(NIVEIS),
       pensadoEm: data,
       revistoEm: opcional(data),
       pergunta: texto,

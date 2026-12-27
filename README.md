@@ -19,7 +19,7 @@ Crie um arquivo `.md` em uma destas pastas. O nome do arquivo vira o endereço: 
 
 | Pasta | Campos obrigatórios | Campos opcionais |
 | --- | --- | --- |
-| `artigos` | `titulo`, `resumo`, `assuntos`, `pensadoEm`, `pergunta` | `revistoEm`, `substituidoPor` |
+| `artigos` | `titulo`, `resumo`, `assuntos`, `nivel`, `pensadoEm`, `pergunta` | `revistoEm`, `substituidoPor` |
 | `notas` | `titulo`, `pensadoEm` | `resumo`, `assuntos` |
 | `projetos` | `titulo`, `resumo`, `pensadoEm`, `pergunta` | `endereco`, `ondeRoda`, `codigo`, `imagem`, `imagemDescricao` |
 
@@ -28,6 +28,7 @@ Crie um arquivo `.md` em uma destas pastas. O nome do arquivo vira o endereço: 
 titulo: "Entidade rica: quem deve saber as regras de um pedido?"
 resumo: "Uma ou duas frases para a lista e para quem compartilhar."
 assuntos: [Modelagem]
+nivel: intermediario
 pensadoEm: 2026-12-27
 pergunta: "Você já passou por isso?"
 ---
@@ -42,6 +43,8 @@ Os subtítulos formam o índice "Neste texto".
 ```
 
 - As datas usam o formato `AAAA-MM-DD`.
+- `nivel` diz quanto o leitor já precisa saber: `iniciante`, `intermediario` ou `avancado`, sem acento.
+- O tempo de leitura é calculado do texto: 200 palavras por minuto, mais 2 segundos por linha de código.
 - Nos blocos de código, diga a linguagem depois das três crases, como `csharp` ou `ts`.
 - Imagens ficam na mesma pasta do texto e entram como `![descrição](./foto.png)`.
 - `substituidoPor` recebe o nome do arquivo novo, sem `.md`, e põe um aviso no texto antigo.
