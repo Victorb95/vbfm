@@ -7,9 +7,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
-  timeout: 15_000,
+  timeout: 10_000,
+  expect: { timeout: 3_000 },
   use: {
-    actionTimeout: 5_000,
+    actionTimeout: 3_000,
     baseURL: `http://localhost:${porta}`,
     // Para usar um Chromium já instalado, em vez do que o Playwright baixa.
     launchOptions: { executablePath: process.env.CHROMIUM },

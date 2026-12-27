@@ -31,7 +31,8 @@ public class Pedido
 {
     private readonly List<ItemPedido> _itens;
 
-    public IReadOnlyCollection<ItemPedido> Itens => _itens.AsReadOnly();
+    public IReadOnlyCollection<ItemPedido> Itens
+        => _itens.AsReadOnly();
     public StatusPedido Status { get; private set; }
 
     public Pedido(IEnumerable<ItemPedido> itens)
@@ -39,7 +40,8 @@ public class Pedido
         _itens = itens.ToList();
 
         if (_itens.Count == 0)
-            throw new RegraDeNegocioException("Um pedido precisa ter pelo menos um item.");
+            throw new RegraDeNegocioException(
+                "Um pedido precisa ter pelo menos um item.");
 
         Status = StatusPedido.Aberto;
     }
@@ -47,7 +49,8 @@ public class Pedido
     public void Cancelar()
     {
         if (Status == StatusPedido.Enviado)
-            throw new RegraDeNegocioException("Um pedido já enviado não pode ser cancelado.");
+            throw new RegraDeNegocioException(
+                "Um pedido já enviado não pode ser cancelado.");
 
         Status = StatusPedido.Cancelado;
     }

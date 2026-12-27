@@ -9,3 +9,5 @@ substituidoPor: pedido
 ---
 
 Opinião que mudou.
+
+> **Principio:** Vale também sem acento, com `codigo`.
