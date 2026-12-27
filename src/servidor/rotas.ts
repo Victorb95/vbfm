@@ -3,6 +3,7 @@ import { pode } from '../comentarios/regras';
 import type { Acao, Conta } from '../comentarios/tipos';
 import { site } from '../site';
 import { criarBanco, type Banco } from './banco';
+import { irParaProvedor, voltarDoProvedor } from './login';
 import { erro, json, naoEncontrei, semLogin, semPermissao, vazio } from './respostas';
 import { cookieDeSaida, tokenDaSessao } from './sessao';
 
@@ -11,6 +12,11 @@ export type Ambiente = {
   /** Só existe no endereço oficial. Sem ele, a API fica desligada. */
   DB?: D1Database;
   DONO_GITHUB: string;
+  // Segredos, gravados na Cloudflare. Sem o par de um provedor, o login com ele fica desligado.
+  GITHUB_CLIENTE?: string;
+  GITHUB_SEGREDO?: string;
+  GOOGLE_CLIENTE?: string;
+  GOOGLE_SEGREDO?: string;
 };
 
 export type Contexto = {
@@ -27,6 +33,8 @@ export type Contexto = {
 type Rota = [metodo: string, caminho: string, atender: (contexto: Contexto) => Promise<Response>];
 
 const rotas: Rota[] = [
+  ['GET', '/api/entrar/:provedor', irParaProvedor],
+  ['GET', '/api/voltar/:provedor', voltarDoProvedor],
   ['GET', '/api/eu', async ({ conta }) => json({ conta })],
   [
     'DELETE',
