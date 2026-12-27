@@ -72,7 +72,7 @@ describe('limite por hora', () => {
 });
 
 describe('para onde voltar depois de entrar', () => {
-  test.each(['/', '/conta', '/banidos', '/artigos/entidade-rica', '/artigos/entidade-rica#conversa'])('aceita %s', (volta) => {
+  test.each(['/', '/conta', '/banidos', '/artigos/entidade-rica', '/artigos/entidade-rica#comentarios'])('aceita %s', (volta) => {
     expect(voltaSegura(volta)).toBe(volta);
   });
 

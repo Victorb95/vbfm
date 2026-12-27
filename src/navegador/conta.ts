@@ -1,4 +1,6 @@
 import type { Conta } from '../comentarios/tipos';
+import { preencherFoto } from './foto';
+import { mostrarNoTopo } from './topo';
 
 const parte = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const [falhou, fora, dentro, confirmar] = [
@@ -11,6 +13,8 @@ const [falhou, fora, dentro, confirmar] = [
 function mostrar(conta: Conta | null) {
   fora.hidden = conta !== null;
   dentro.hidden = conta === null;
+  mostrarNoTopo(conta);
+  if (conta) preencherFoto(parte('foto'), conta);
   parte('nome').textContent = conta?.nome ?? '';
   parte('banida').hidden = conta?.papel !== 'banido';
   parte('moderacao').hidden = conta?.papel !== 'dono';

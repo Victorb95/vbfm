@@ -8,6 +8,8 @@ type Site = {
   email?: string;
   github?: string;
   linkedin?: string;
+  /** Chave pública do Turnstile, que confere se quem comenta é uma pessoa. Sem ela, o artigo mostra o e-mail. */
+  turnstile?: string;
   /** Botões da página Entrar. Cada um precisa das chaves do provedor na Cloudflare. */
   entrarCom: { provedor: Provedor; nome: string }[];
 };

@@ -13,5 +13,11 @@ export function escreverCookie(nome: string, valor: string, segundos: number): s
 }
 
 export const tokenDaSessao = (pedido: Request) => lerCookie(pedido, SESSAO);
-export const cookieDaSessao = (token: string) => escreverCookie(SESSAO, token, DIAS_DE_SESSAO * 24 * 60 * 60);
-export const cookieDeSaida = () => escreverCookie(SESSAO, '', 0);
+
+/** Vai junto uma marca que a página consegue ler. Ela só diz que alguém entrou, para o topo não consultar o servidor à toa. */
+const cookies = (token: string, marca: string, segundos: number) => [
+  escreverCookie(SESSAO, token, segundos),
+  `entrou=${marca}; Path=/; Max-Age=${segundos}; Secure; SameSite=Lax`,
+];
+export const cookiesDaSessao = (token: string) => cookies(token, '1', DIAS_DE_SESSAO * 24 * 60 * 60);
+export const cookiesDeSaida = () => cookies('', '', 0);

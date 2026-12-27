@@ -1,0 +1,70 @@
+#comentarios { display: flex; flex-direction: column; gap: 48px; max-width: 700px; scroll-margin-top: 24px; }
+#comentarios .banida, #comentarios .recado { margin-top: var(--space-3); }
+#comentarios .recado { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+
+.formulario { display: grid; gap: 14px; }
+/* Vazios continuam na página, para o leitor de tela perceber quando mudam. Só não ocupam espaço. */
+.formulario > div:empty { margin-top: -14px; }
+.formulario .pergunta { font: 700 26px/1.25 var(--titulo); font-stretch: 112%; text-wrap: balance; }
+.formulario .rotulo { font-weight: 600; }
+.formulario .envio { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 17px; }
+.formulario .envio p { font: inherit; }
+.formulario .envio .vm-button { margin: 0; }
+.formulario .erro-do-campo { color: var(--danger); font-size: 17px; }
+.formulario textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 14px 18px;
+  border: 1px solid var(--field);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 18px/1.5 var(--leitura);
+  resize: vertical;
+}
+.formulario textarea::placeholder { color: var(--text-muted); opacity: 1; }
+/* No celular, o campo usa a largura toda, embaixo dos pontos da pergunta. */
+@media (max-width: 799px) {
+  .vm-question > div:has(> .formulario) { display: contents; }
+  .vm-question .formulario { display: contents; }
+  .vm-question .formulario > * { grid-column: 1 / -1; }
+  .vm-question .formulario > .pergunta { grid-column: 2; }
+  .vm-question:has(.formulario) { row-gap: 14px; }
+}
+
+.lista-de-comentarios { margin: 20px 0 0; padding: 0; list-style: none; }
+.comentario {
+  /* O recuo para de crescer, para sobrar espaço para o texto. Dali em diante, "em resposta a" diz quem é quem. */
+  --recuo: 16px;
+  --maximo: 3;
+  display: flex;
+  gap: 14px;
+  margin-left: calc(min(var(--nivel), var(--maximo)) * var(--recuo));
+  padding-block: 22px 10px;
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 800px) { .comentario { --recuo: 28px; --maximo: 6; } }
+.comentario .corpo { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.comentario .meta { gap: 0 14px; }
+.comentario .nome { color: var(--text); font-weight: 600; }
+.comentario .autor { padding: 0 10px; background: var(--intermediario-soft); color: var(--intermediario); line-height: 1.5; }
+.comentario .escrito { white-space: pre-wrap; }
+.comentario .botoes { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.comentario .botoes button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: 600 16px/1.2 var(--leitura);
+  cursor: pointer;
+}
+.comentario .botoes button:hover { text-decoration: underline; }
+.comentario .botoes .responder { color: var(--talk); }
+.comentario .botoes .banir { color: var(--danger); }
+.comentario .formulario { padding-block: 6px 14px; }
+.comentario .formulario textarea { min-height: 110px; }
+
+/* Fica à vista mesmo quando a ação foi no começo de uma lista longa. */
+.aviso-dos-comentarios { position: sticky; bottom: 16px; }
+.aviso-dos-comentarios:empty { margin-top: -48px; }

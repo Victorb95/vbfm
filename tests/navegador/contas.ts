@@ -48,14 +48,9 @@ export function sqlDasContas(): string {
 }
 
 export async function entrarComo(pessoa: Pessoa, contexto: BrowserContext, info: TestInfo) {
+  const comum = { url: info.project.use.baseURL!.replace('http:', 'https:'), secure: true, sameSite: 'Lax' } as const;
   await contexto.addCookies([
-    {
-      name: '__Host-sessao',
-      value: token(pessoa, info.project.name),
-      url: info.project.use.baseURL!.replace('http:', 'https:'),
-      httpOnly: true,
-      secure: true,
-      sameSite: 'Lax',
-    },
+    { ...comum, name: '__Host-sessao', value: token(pessoa, info.project.name), httpOnly: true },
+    { ...comum, name: 'entrou', value: '1' },
   ]);
 }

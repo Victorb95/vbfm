@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { cookieDaSessao, cookieDeSaida } from '../../src/servidor/sessao';
+import { cookiesDaSessao, cookiesDeSaida } from '../../src/servidor/sessao';
 import { ambiente, ana, banco, bia, dono, pedir } from './ajuda';
 
 afterEach(() => void vi.restoreAllMocks());
@@ -24,7 +24,7 @@ test('rota que não existe responde 404 em JSON', async () => {
   }
 });
 
-describe('ler a conversa', () => {
+describe('ler os comentários', () => {
   test('qualquer pessoa lê, e o e-mail e o número da conta não saem', async () => {
     const autora = await banco.contaPorSessao(await banco.entrar(ana));
     await banco.comentar({ artigo: 'pedido', contaId: autora!.id, texto: 'oi', paiId: null });
@@ -70,7 +70,7 @@ describe('conta', () => {
   test('sair encerra a sessão e limpa o cookie', async () => {
     const token = await banco.entrar(ana);
     const resposta = await pedir('POST', '/api/sair', { token });
-    expect([resposta.status, resposta.headers.get('Set-Cookie')]).toEqual([204, cookieDeSaida()]);
+    expect([resposta.status, resposta.headers.getSetCookie()]).toEqual([204, cookiesDeSaida()]);
     expect(await banco.contaPorSessao(token)).toBeNull();
   });
 
@@ -79,14 +79,18 @@ describe('conta', () => {
     const token = await banco.entrar(bia);
     await banco.banir((await banco.contaPorSessao(token))!.id, { apagar: false });
     const resposta = await pedir('DELETE', '/api/eu', { token });
-    expect([resposta.status, resposta.headers.get('Set-Cookie')]).toEqual([204, cookieDeSaida()]);
+    expect([resposta.status, resposta.headers.getSetCookie()]).toEqual([204, cookiesDeSaida()]);
     expect(await banco.contaPorSessao(token)).toBeNull();
   });
 });
 
 test('o cookie só vai para este site, por conexão segura, e o JavaScript não lê', () => {
-  expect(cookieDaSessao('abc')).toBe('__Host-sessao=abc; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax');
-  expect(cookieDeSaida()).toBe('__Host-sessao=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax');
+  expect(cookiesDaSessao('abc')).toEqual([
+    '__Host-sessao=abc; Path=/; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax',
+    // Sem HttpOnly, para a página ler. Não identifica ninguém.
+    'entrou=1; Path=/; Max-Age=2592000; Secure; SameSite=Lax',
+  ]);
+  expect(cookiesDeSaida()).toEqual(['__Host-sessao=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax', 'entrou=; Path=/; Max-Age=0; Secure; SameSite=Lax']);
 });
 
 test('pedido que muda algo e vem de outro site é recusado', async () => {

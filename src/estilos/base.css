@@ -48,10 +48,27 @@ img { max-width: 100%; height: auto; }
 
 .topo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 40px; padding-block: 20px 12px; }
 .topo > a { padding-block: 2px; }
-.topo nav { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.topo nav { order: 3; width: 100%; display: flex; flex-wrap: wrap; gap: 0 20px; }
 .topo nav a { display: flex; align-items: center; min-height: 44px; font-size: 17px; color: var(--text-muted); text-decoration: none; }
 .topo nav a:hover { color: var(--text); text-decoration: underline; }
 .topo nav a[aria-current] { color: var(--text); font-weight: 600; box-shadow: inset 0 -4px var(--base); }
+
+.conta-no-topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  max-width: 200px;
+  margin-left: auto;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.conta-no-topo:hover { text-decoration: underline; }
+.conta-no-topo:not(.dentro) { padding: 0 var(--space-3); border: 1px solid var(--field); border-radius: var(--radius-md); }
+.conta-no-topo .foto { width: 32px; height: 32px; font-size: 16px; }
+.conta-no-topo .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .vm-logo { display: block; width: 78px; height: 40px; }
 .vm-logo path { fill: none; stroke: var(--text); }
@@ -70,6 +87,7 @@ img { max-width: 100%; height: auto; }
 @media (min-width: 800px) {
   .w { padding-inline: 48px; }
   .topo { padding-block: 32px 24px; }
+  .topo nav { order: 0; width: auto; }
 }
 
 .so-leitor {

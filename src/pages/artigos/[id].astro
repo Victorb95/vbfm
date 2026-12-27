@@ -32,6 +32,7 @@ const { Content, headings } = await render(artigo);
   minutos={minutosDeLeitura(artigo.body ?? '')}
   indice={headings}
   pergunta={pergunta}
+  artigo={artigo.id}
 >
   {
     substituto && (

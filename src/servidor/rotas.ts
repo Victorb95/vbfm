@@ -7,7 +7,7 @@ import { banir, desbanir, listarBanidos } from './banidos';
 import { comentar, denunciar, excluir, listar } from './comentarios';
 import { irParaProvedor, voltarDoProvedor } from './login';
 import { erro, json, naoEncontrei, semLogin, semPermissao, vazio } from './respostas';
-import { cookieDeSaida, tokenDaSessao } from './sessao';
+import { cookiesDeSaida, tokenDaSessao } from './sessao';
 
 export type Ambiente = {
   ASSETS: { fetch(pedido: Request | URL | string): Promise<Response> };
@@ -48,7 +48,7 @@ const rotas: Rota[] = [
     '/api/eu',
     comPermissao('apagarConta', async ({ banco, conta }) => {
       await banco.apagarConta(conta.id);
-      return vazio({ 'Set-Cookie': cookieDeSaida() });
+      return vazio(cookiesDeSaida());
     }),
   ],
   [
@@ -57,7 +57,7 @@ const rotas: Rota[] = [
     async ({ banco, pedido }) => {
       const token = tokenDaSessao(pedido);
       if (token) await banco.sair(token);
-      return vazio({ 'Set-Cookie': cookieDeSaida() });
+      return vazio(cookiesDeSaida());
     },
   ],
   ['GET', '/api/artigos/:artigo/comentarios', listar],

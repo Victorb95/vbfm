@@ -75,14 +75,14 @@ describe('contas e sessões', () => {
 });
 
 describe('comentários', () => {
-  test('lista do mais antigo ao mais novo, com as respostas depois do pai', async () => {
+  test('lista só os comentários do artigo, do mais antigo ao mais novo', async () => {
     const [a, b] = [await conta(ana), await conta(bia)];
     const primeiro = await comentar(a.id, 'primeiro');
     await comentar(b.id, 'segundo');
     await comentar(b.id, 'resposta 1', primeiro.id);
     await comentar(a.id, 'resposta 2', primeiro.id);
     await comentar(a.id, 'em outro artigo', null, 'outro');
-    expect((await conversa()).map(([texto]) => texto)).toEqual(['primeiro', 'resposta 1', 'resposta 2', 'segundo']);
+    expect((await conversa()).map(([texto]) => texto)).toEqual(['primeiro', 'segundo', 'resposta 1', 'resposta 2']);
   });
 
   test('mostra autor, data e o que é meu', async () => {
@@ -102,13 +102,13 @@ describe('comentários', () => {
     expect(ola).toMatchObject({ autor: { nome: 'Victor Machado', dono: true }, meu: true });
   });
 
-  test('não responde a uma resposta, a outro artigo, nem ao que foi excluído', async () => {
+  test('não responde a outro artigo, nem ao que foi excluído', async () => {
     const a = await conta(ana);
     const pai = await comentar(a.id, 'pai');
-    const resposta = await comentar(a.id, 'resposta', pai.id);
+    await comentar(a.id, 'resposta', pai.id);
     const outro = await comentar(a.id, 'outro', null, 'outro');
     await banco.excluir(pai.id);
-    for (const paiId of [resposta.id, outro.id, pai.id, 'inexistente']) {
+    for (const paiId of [outro.id, pai.id, 'inexistente']) {
       expect(await banco.comentar({ artigo: 'pedido', contaId: a.id, texto: 'x', paiId })).toBeNull();
     }
   });
@@ -128,6 +128,32 @@ describe('comentários', () => {
     expect(await banco.buscar(pai.id, a.id)).toBeNull();
     await banco.excluir(resposta.id);
     expect(await linhas('comentarios')).toBe(0);
+  });
+
+  test('responde em qualquer nível', async () => {
+    const a = await conta(ana);
+    let paiId: string | null = null;
+    for (let nivel = 0; nivel < 12; nivel++) {
+      const novo = await comentar(a.id, `nível ${nivel}`, paiId);
+      expect(novo.paiId).toBe(paiId);
+      paiId = novo.id;
+    }
+    expect(await banco.listar('pedido', null)).toHaveLength(12);
+  });
+
+  test('lugares vazios em sequência ficam só enquanto houver uma resposta no ar abaixo deles', async () => {
+    const a = await conta(ana);
+    const um = await comentar(a.id, '1');
+    const dois = await comentar(a.id, '2', um.id);
+    const tres = await comentar(a.id, '3', dois.id);
+    const lado = await comentar(a.id, 'ao lado', um.id);
+    await banco.excluir(dois.id);
+    await banco.excluir(um.id);
+    expect((await banco.listar('pedido', null)).map(({ texto }) => texto)).toEqual([null, null, '3', 'ao lado']);
+    await banco.excluir(tres.id);
+    expect((await banco.listar('pedido', null)).map(({ texto }) => texto)).toEqual([null, 'ao lado']);
+    await banco.excluir(lado.id);
+    expect(await banco.listar('pedido', null)).toEqual([]);
   });
 
   test('diz de quem é o comentário', async () => {

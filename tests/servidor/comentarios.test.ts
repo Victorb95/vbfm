@@ -77,14 +77,15 @@ describe('comentar', () => {
     expect((await comentar(await banco.entrar(ana), { texto, robo: 'ficha' })).corpo.texto).toBe(texto);
   });
 
-  test('responde a um comentário, mas não a uma resposta, a outro artigo nem ao que saiu', async () => {
+  test('responde a um comentário ou a uma resposta, mas não a outro artigo nem ao que saiu', async () => {
     const [a, b] = [await banco.entrar(ana), await banco.entrar(bia)];
     const pai = (await comentar(a, oi)).corpo;
     const resposta = await comentar(b, { ...oi, paiId: pai.id });
     expect(resposta).toMatchObject({ status: 201, corpo: { paiId: pai.id } });
+    expect(await comentar(a, { ...oi, paiId: resposta.corpo.id })).toMatchObject({ status: 201, corpo: { paiId: resposta.corpo.id } });
     const deOutro = (await comentar(a, oi, '/api/artigos/outro/comentarios')).corpo;
     await banco.excluir(pai.id);
-    for (const paiId of [resposta.corpo.id, deOutro.id, pai.id, 'x', 7]) {
+    for (const paiId of [deOutro.id, pai.id, 'x', 7]) {
       expect(await comentar(b, { ...oi, paiId })).toMatchObject({
         status: 400,
         corpo: { erro: 'Não dá mais para responder a este comentário.' },

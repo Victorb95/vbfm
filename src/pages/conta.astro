@@ -16,7 +16,7 @@ import Base from '../layouts/Base.astro';
         <p><Botao href="/entrar?volta=/conta">Entrar</Botao></p>
       </div>
       <div class="estreita" id="dentro" hidden>
-        <p>Você entrou como <strong id="nome"></strong>.</p>
+        <div class="quem"><span class="foto" id="foto" aria-hidden="true"></span><p>Você entrou como <strong id="nome"></strong>.</p></div>
         <div id="banida" hidden>
           <Aviso tipo="atencao">Sua conta não pode mais comentar neste site.</Aviso>
         </div>
@@ -44,3 +44,7 @@ import Base from '../layouts/Base.astro';
 <script>
   import '../navegador/conta';
 </script>
+
+<style>
+  .quem { display: flex; align-items: center; gap: 14px; }
+</style>

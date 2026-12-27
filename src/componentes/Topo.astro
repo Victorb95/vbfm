@@ -1,4 +1,6 @@
 ---
+import { temServidor } from '../ambiente';
+import { voltaSegura } from '../comentarios/regras';
 import { notasPublicadas, projetosPublicados } from '../conteudo/textos';
 import Logo from './Logo.astro';
 
@@ -13,6 +15,8 @@ const itens = [
 ];
 
 const atual = Astro.url.pathname.replace(/\.html$/, '');
+const volta = voltaSegura(atual);
+const entrar = volta === '/' ? '/entrar' : `/entrar?volta=${encodeURIComponent(volta)}`;
 const marca = (href: string) =>
   atual === href ? 'page' : atual.startsWith(`${href}/`) ? 'true' : undefined;
 ---
@@ -22,4 +26,14 @@ const marca = (href: string) =>
   <nav aria-label="Principal">
     {itens.map(({ nome, href }) => <a href={href} aria-current={marca(href)}>{nome}</a>)}
   </nav>
+  {
+    temServidor(process.env.WORKERS_CI_BRANCH) && (
+      <a class="conta-no-topo" id="conta-no-topo" href={entrar} data-entrar={entrar}>Entrar</a>
+    )
+  }
 </header>
+
+<script>
+  import { conferirConta } from '../navegador/topo';
+  conferirConta();
+</script>

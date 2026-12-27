@@ -6,8 +6,8 @@ export function erro(status: number, mensagem: string): Response {
   return json({ erro: mensagem }, status);
 }
 
-export function vazio(cabecalhos?: Record<string, string>): Response {
-  return new Response(null, { status: 204, headers: cabecalhos });
+export function vazio(cookies: string[] = []): Response {
+  return new Response(null, { status: 204, headers: cookies.map((cookie): [string, string] => ['Set-Cookie', cookie]) });
 }
 
 export const naoEncontrei = () => erro(404, 'Não encontrei.');

@@ -91,8 +91,8 @@ describe('ida ao provedor', () => {
 
 describe('volta do provedor', () => {
   test('entra com o GitHub e volta ao artigo', async () => {
-    const { resposta, para, conta } = await entrar('github', '/artigos/pedido#conversa');
-    expect([resposta.status, para]).toEqual([302, '/artigos/pedido#conversa']);
+    const { resposta, para, conta } = await entrar('github', '/artigos/pedido#comentarios');
+    expect([resposta.status, para]).toEqual([302, '/artigos/pedido#comentarios']);
     expect(conta).toMatchObject({ nome: 'Ana Lima', foto: 'https://avatars.exemplo/1', papel: 'leitor' });
     expect(cookieDe(resposta, '__Host-entrada')).toBe('__Host-entrada=');
   });
