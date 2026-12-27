@@ -7,11 +7,11 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build --force && pagefind --site dist --force-language pt",
+    "build": "astro build --force && pagefind --site dist",
     "check": "astro check",
     "test": "vitest run && npm run test:servidor",
     "test:servidor": "vitest run -c vitest.servidor.config.ts",
-    "build:teste": "CONTEUDO=tests/conteudo astro build --force --outDir dist-teste && pagefind --site dist-teste --force-language pt",
+    "build:teste": "CONTEUDO=tests/conteudo astro build --force --outDir dist-teste && pagefind --site dist-teste",
     "test:navegador": "playwright test",
     "publicar": "wrangler d1 migrations apply DB --remote && wrangler deploy"
   },
