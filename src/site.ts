@@ -27,5 +27,6 @@ export const site: Site = {
   },
   email: 'contato@vbfm.dev',
   github: 'https://github.com/Victorb95',
+  turnstile: '0x4AAAAAAHEsPqb39ju1eIMC',
   entrarCom: [{ provedor: 'github', nome: 'GitHub' }],
 };
