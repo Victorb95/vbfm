@@ -18,6 +18,8 @@
       "migrations_dir": "migracoes"
     }
   ],
+  // Sem destino aqui, porque o endereço é pessoal: ele fica no segredo EMAIL_AVISO.
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["avisos@vbfm.dev"] }],
   // Número da conta do GitHub do Victor. É público e diz quem pode excluir e banir.
   "vars": { "DONO_GITHUB": "83788097" },
   // Obrigatório para a Cloudflare criar o endereço de teste de cada pull request, mesmo vazio.

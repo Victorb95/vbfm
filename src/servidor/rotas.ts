@@ -3,6 +3,7 @@ import { pode } from '../comentarios/regras';
 import type { Acao, Conta } from '../comentarios/tipos';
 import { site } from '../site';
 import { criarBanco, type Banco } from './banco';
+import { comentar, denunciar, excluir, listar } from './comentarios';
 import { irParaProvedor, voltarDoProvedor } from './login';
 import { erro, json, naoEncontrei, semLogin, semPermissao, vazio } from './respostas';
 import { cookieDeSaida, tokenDaSessao } from './sessao';
@@ -17,6 +18,11 @@ export type Ambiente = {
   GITHUB_CLIENT_SECRET?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  /** Verificação contra robôs. Sem ela, ninguém comenta. */
+  TURNSTILE_SECRET_KEY?: string;
+  /** Para onde vão os avisos. É segredo porque o repositório é público. */
+  EMAIL_AVISO?: string;
+  EMAIL?: { send(mensagem: { from: { email: string; name: string }; to: string; subject: string; text: string }): Promise<unknown> };
 };
 
 export type Contexto = {
@@ -53,16 +59,10 @@ const rotas: Rota[] = [
       return vazio({ 'Set-Cookie': cookieDeSaida() });
     },
   ],
-  [
-    'GET',
-    '/api/artigos/:artigo/comentarios',
-    async (contexto) => {
-      const { banco, conta, parametros } = contexto;
-      const artigo = parametros.artigo!;
-      if (!(await tituloDoArtigo(contexto, artigo))) return naoEncontrei();
-      return json({ conta, comentarios: await banco.listar(artigo, conta?.id ?? null) });
-    },
-  ],
+  ['GET', '/api/artigos/:artigo/comentarios', listar],
+  ['POST', '/api/artigos/:artigo/comentarios', comentar],
+  ['DELETE', '/api/comentarios/:id', excluir],
+  ['POST', '/api/comentarios/:id/denuncia', denunciar],
 ];
 
 const padroes = rotas.map(([metodo, pathname, atender]) => ({ metodo, padrao: new URLPattern({ pathname }), atender }));
@@ -118,11 +118,4 @@ function comPermissao(acao: Acao, atender: (contexto: ComConta) => Promise<Respo
     if (!pode(conta.papel, acao)) return semPermissao();
     return atender({ ...contexto, conta });
   };
-}
-
-/** O build grava em titulos.json todos os artigos publicados. */
-async function tituloDoArtigo({ ambiente, url }: Contexto, artigo: string): Promise<string | null> {
-  const resposta = await ambiente.ASSETS.fetch(new URL('/artigos/titulos.json', url));
-  const titulos = (await resposta.json()) as Record<string, string>;
-  return Object.hasOwn(titulos, artigo) ? titulos[artigo] : null;
 }
