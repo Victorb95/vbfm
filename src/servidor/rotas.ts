@@ -3,6 +3,7 @@ import { pode } from '../comentarios/regras';
 import type { Acao, Conta } from '../comentarios/tipos';
 import { site } from '../site';
 import { criarBanco, type Banco } from './banco';
+import { banir, desbanir, listarBanidos } from './banidos';
 import { comentar, denunciar, excluir, listar } from './comentarios';
 import { irParaProvedor, voltarDoProvedor } from './login';
 import { erro, json, naoEncontrei, semLogin, semPermissao, vazio } from './respostas';
@@ -63,6 +64,9 @@ const rotas: Rota[] = [
   ['POST', '/api/artigos/:artigo/comentarios', comentar],
   ['DELETE', '/api/comentarios/:id', excluir],
   ['POST', '/api/comentarios/:id/denuncia', denunciar],
+  ['POST', '/api/comentarios/:id/banir', banir],
+  ['GET', '/api/banidos', comPermissao('verBanidos', listarBanidos)],
+  ['DELETE', '/api/banidos/:id', comPermissao('desbanir', desbanir)],
 ];
 
 const padroes = rotas.map(([metodo, pathname, atender]) => ({ metodo, padrao: new URLPattern({ pathname }), atender }));

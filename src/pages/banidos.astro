@@ -1,0 +1,40 @@
+---
+import Aviso from '../componentes/Aviso.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo="Contas banidas" foraDaBusca rodape="links">
+  <section class="w pagina">
+    <div class="estreita">
+      <h1 class="titulo" id="titulo" tabindex="-1">Contas banidas</h1>
+      <div role="alert" id="falhou" hidden>
+        <Aviso tipo="erro">Não consegui falar com o servidor. Tente de novo.</Aviso>
+      </div>
+      <p id="privada" hidden>Só eu vejo esta página.</p>
+      <p id="ninguem" hidden>Ninguém está banido.</p>
+      <ul id="lista" class="banidos" hidden></ul>
+      <p role="status" id="feito"></p>
+      <noscript><p>Esta página precisa de JavaScript.</p></noscript>
+    </div>
+  </section>
+
+  <template id="banido">
+    <li>
+      <div>
+        <p class="nome"></p>
+        <p class="meta"></p>
+      </div>
+      <button class="vm-button quiet" type="button">Desfazer</button>
+    </li>
+  </template>
+</Base>
+
+<script>
+  import '../navegador/banidos';
+</script>
+
+<style is:global>
+  .banidos { display: grid; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+  .banidos li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); }
+  .banidos .nome { font-weight: 600; }
+</style>

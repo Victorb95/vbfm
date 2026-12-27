@@ -13,6 +13,7 @@ function mostrar(conta: Conta | null) {
   dentro.hidden = conta === null;
   parte('nome').textContent = conta?.nome ?? '';
   parte('banida').hidden = conta?.papel !== 'banido';
+  parte('moderacao').hidden = conta?.papel !== 'dono';
 }
 
 /** Tenta falar com o servidor. Se não conseguir, avisa e deixa a página como está. */

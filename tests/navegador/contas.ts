@@ -5,12 +5,15 @@ import type { BrowserContext, TestInfo } from '@playwright/test';
  * Contas gravadas no banco local antes de o servidor abrir. O site não tem login de teste.
  * Cada teste que muda dados usa uma conta só dele, e cada largura de tela tem as suas.
  */
-const pessoas = ['leitora', 'apaga', 'sai', 'banida', 'dono'] as const;
+const pessoas = ['leitora', 'apaga', 'sai', 'banida', 'desfeita', 'dono'] as const;
 const larguras = ['celular', 'computador'];
 
 type Pessoa = (typeof pessoas)[number];
 
-const nomes: Record<Pessoa, string> = { leitora: 'Lia Leitora', apaga: 'Ana Apaga', sai: 'Sol Sai', banida: 'Bruna Banida', dono: 'Dono' };
+const nomes: Record<Pessoa, string> = { leitora: 'Lia Leitora', apaga: 'Ana Apaga', sai: 'Sol Sai', banida: 'Bruna Banida', desfeita: 'Duda Desfeita', dono: 'Dono' };
+/** O nome leva a largura, porque os testes das duas dividem as mesmas listas. */
+export const nome = (pessoa: Pessoa, largura: string) =>
+  pessoa === 'dono' ? nomes.dono : `${nomes[pessoa]} ${largura}`;
 const token = (pessoa: Pessoa, largura: string) => `teste-${pessoa}-${largura}`;
 const resumo = (texto: string) => createHash('sha256').update(texto).digest('base64url');
 
@@ -22,10 +25,10 @@ export function sqlDasContas(): string {
   return larguras
     .flatMap((largura) =>
       pessoas.flatMap((pessoa) => [
-        `INSERT OR IGNORE INTO contas VALUES ('${chave(pessoa, largura)}', 'github', '${externo(pessoa, largura)}', '${nomes[pessoa]}', NULL, '2027-01-01T00:00:00.000Z');`,
+        `INSERT OR IGNORE INTO contas VALUES ('${chave(pessoa, largura)}', 'github', '${externo(pessoa, largura)}', '${nome(pessoa, largura)}', NULL, '2027-01-01T00:00:00.000Z');`,
         `INSERT INTO sessoes VALUES ('${resumo(token(pessoa, largura))}', '${chave(pessoa, largura)}', '2999-01-01T00:00:00.000Z');`,
-        ...(pessoa === 'banida'
-          ? [`INSERT INTO banidos VALUES ('ban-${largura}', 'github', '${externo(pessoa, largura)}', '2027-01-01T00:00:00.000Z');`]
+        ...(pessoa === 'banida' || pessoa === 'desfeita'
+          ? [`INSERT INTO banidos VALUES ('ban-${chave(pessoa, largura)}', 'github', '${externo(pessoa, largura)}', '2027-01-01T00:00:00.000Z');`]
           : []),
       ]),
     )

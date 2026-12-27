@@ -38,7 +38,7 @@ test('conta sem login mostra o caminho para entrar', async ({ page }) => {
 test('sair encerra a sessão', async ({ page, context }, info) => {
   await entrarComo('sai', context, info);
   await page.goto('/conta');
-  await expect(page.getByRole('main')).toContainText('Você entrou como Sol Sai.');
+  await expect(page.getByRole('main')).toContainText('Você entrou como Sol Sai');
   await page.getByRole('button', { name: 'Sair' }).click();
   await expect(page.getByRole('link', { name: 'Entrar' })).toBeVisible();
   await page.reload();
