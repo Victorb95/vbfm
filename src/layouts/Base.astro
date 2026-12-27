@@ -8,6 +8,9 @@ import '../estilos/pecas.css';
 import { ehProducao } from '../ambiente';
 import Rodape from '../componentes/Rodape.astro';
 import Topo from '../componentes/Topo.astro';
+import { frases } from '../idiomas/frases';
+import { CODIGOS, idiomaDoCaminho } from '../idiomas/idioma';
+import { rota, type Pasta } from '../idiomas/rotas';
 import { site } from '../site';
 
 interface Props {
@@ -17,16 +20,21 @@ interface Props {
   tipo?: 'website' | 'article';
   /** Páginas que só servem para quem já está no site. */
   foraDaBusca?: boolean;
+  /** Só nas páginas de artigo, nota e projeto. */
+  texto?: { pasta: Pasta; original: string };
 }
 
-const { titulo, descricao = site.descricao, rodape = 'pergunta', tipo = 'website', foraDaBusca = false } = Astro.props;
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+
+const { titulo, descricao = site.descricao[idioma], rodape = 'pergunta', tipo = 'website', foraDaBusca = false } = Astro.props;
 const tituloDaAba = titulo === site.autor ? titulo : `${titulo} | ${site.autor}`;
 const caminho = Astro.url.pathname.replace(/\.html$/, '');
 const enderecoOficial = new URL(caminho, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang={CODIGOS[idioma]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -39,13 +47,13 @@ const enderecoOficial = new URL(caminho, Astro.site).href;
     <meta property="og:type" content={tipo} />
     <meta property="og:url" content={enderecoOficial} />
     <meta property="og:site_name" content={site.autor} />
-    <meta property="og:locale" content="pt_BR" />
-    <link rel="alternate" type="application/rss+xml" title={site.autor} href="/rss.xml" />
+    <meta property="og:locale" content={idioma === 'pt' ? 'pt_BR' : 'en_US'} />
+    <link rel="alternate" type="application/rss+xml" title={site.autor} href={rota(idioma, 'rss')} />
     <link rel="icon" type="image/svg+xml" href="/icone.svg" />
     {(foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH)) && <meta name="robots" content="noindex" />}
   </head>
   <body>
-    <a class="pular" href="#conteudo">Pular para o texto</a>
+    <a class="pular" href="#conteudo">{t.pularParaOTexto}</a>
     <Topo />
     <main id="conteudo" tabindex="-1"><slot /></main>
     <Rodape tipo={rodape} />

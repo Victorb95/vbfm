@@ -1,5 +1,6 @@
 ---
 import { formatarData } from '../conteudo/datas';
+import { idiomaDoCaminho } from '../idiomas/idioma';
 
 interface Props {
   titulo: string;
@@ -22,7 +23,7 @@ const Titulo = `h${nivel}` as const;
     (assuntos.length > 0 || data) && (
       <div class="meta">
         {assuntos.map((assunto) => <span>{assunto}</span>)}
-        {data && <span>{formatarData(data)}</span>}
+        {data && <span>{formatarData(data, idiomaDoCaminho(Astro.url.pathname))}</span>}
       </div>
     )
   }

@@ -1,30 +1,5 @@
 ---
-import Lista from '../../componentes/Lista.astro';
-import { minutosDeLeitura } from '../../conteudo/leitura';
-import { artigosPublicados } from '../../conteudo/textos';
-import Base from '../../layouts/Base.astro';
-
-const artigos = await artigosPublicados();
+import Artigos from '../../telas/Artigos.astro';
 ---
 
-<Base titulo="Artigos" descricao="Textos do Victor Machado sobre tecnologia, com busca e filtro por assunto.">
-  <section class="w pagina">
-    <h1 class="titulo">Artigos</h1>
-    <Lista
-      tipo="artigo"
-      rotulo="Buscar nos textos"
-      exemplo="Ex.: pedido, container"
-      textoVazio="Nada com essas palavras ainda. Tente um termo mais curto ou outro assunto."
-      assuntos={artigos.flatMap(({ data }) => data.assuntos)}
-      itens={artigos.map(({ id, data, body }) => ({
-        url: `/artigos/${id}`,
-        titulo: data.titulo,
-        resumo: data.resumo,
-        assuntos: data.assuntos,
-        data: data.pensadoEm,
-        nivel: data.nivel,
-        minutos: minutosDeLeitura(body ?? ''),
-      }))}
-    />
-  </section>
-</Base>
+<Artigos />

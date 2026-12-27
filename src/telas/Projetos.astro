@@ -1,0 +1,31 @@
+---
+import Cartao from '../componentes/Cartao.astro';
+import { projetosPublicados } from '../conteudo/textos';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota } from '../idiomas/rotas';
+import Base from '../layouts/Base.astro';
+
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+const projetos = await projetosPublicados(idioma);
+---
+
+<Base titulo={t.projetos} descricao={t.descricaoDosProjetos}>
+  <section class="w pagina">
+    <h1 class="titulo">{t.projetos}</h1>
+    <p class="lead introducao">{t.descricaoDosProjetos}</p>
+    {projetos.length === 0 && <p class="vazio">{t.nenhumProjeto}</p>}
+    <div class="cartoes">
+      {
+        projetos.map(({ id, data }) => (
+          <Cartao nivel={2} titulo={data.titulo} href={rota(idioma, 'projetos', id)} resumo={data.resumo} />
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cartoes { display: grid; gap: 24px; padding-top: 40px; }
+</style>

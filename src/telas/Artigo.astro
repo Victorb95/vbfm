@@ -1,0 +1,45 @@
+---
+import { render } from 'astro:content';
+import Aviso from '../componentes/Aviso.astro';
+import { minutosDeLeitura } from '../conteudo/leitura';
+import { artigosPublicados, type Artigo } from '../conteudo/textos';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota } from '../idiomas/rotas';
+import Texto from '../layouts/Texto.astro';
+
+interface Props {
+  artigo: Artigo;
+}
+
+const { artigo } = Astro.props;
+const { titulo, resumo, assuntos, pensadoEm, revistoEm, nivel, pergunta, substituidoPor } = artigo.data;
+const { Content, headings } = await render(artigo.entrada);
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+const substituto = (await artigosPublicados(idioma)).find(({ original }) => original === substituidoPor);
+---
+
+<Texto
+  tipo="artigo"
+  texto={{ pasta: 'artigos', original: artigo.original }}
+  titulo={titulo}
+  descricao={resumo}
+  assuntos={assuntos}
+  pensadoEm={pensadoEm}
+  revistoEm={revistoEm}
+  nivel={nivel}
+  minutos={minutosDeLeitura(artigo.body ?? '')}
+  indice={headings}
+  pergunta={pergunta}
+>
+  {
+    substituto && (
+      <Aviso tipo="atencao" slot="aviso">
+        <strong>{t.mudeiDeIdeia}</strong> {t.oQuePensoHoje}{' '}
+        <a href={rota(idioma, 'artigos', substituto.id)}>{substituto.data.titulo}</a>
+      </Aviso>
+    )
+  }
+  <Content />
+</Texto>

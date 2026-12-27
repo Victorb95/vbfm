@@ -1,0 +1,35 @@
+---
+import Lista from '../componentes/Lista.astro';
+import { minutosDeLeitura } from '../conteudo/leitura';
+import { artigosPublicados } from '../conteudo/textos';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota } from '../idiomas/rotas';
+import Base from '../layouts/Base.astro';
+
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+const artigos = await artigosPublicados(idioma);
+---
+
+<Base titulo={t.artigos} descricao={t.descricaoDosArtigos}>
+  <section class="w pagina">
+    <h1 class="titulo">{t.artigos}</h1>
+    <Lista
+      tipo="artigo"
+      rotulo={t.buscarNosTextos}
+      exemplo={t.exemploNosTextos}
+      textoVazio={t.nadaNosTextos}
+      assuntos={artigos.flatMap(({ data }) => data.assuntos)}
+      itens={artigos.map(({ id, data, body }) => ({
+        url: rota(idioma, 'artigos', id),
+        titulo: data.titulo,
+        resumo: data.resumo,
+        assuntos: data.assuntos,
+        data: data.pensadoEm,
+        nivel: data.nivel,
+        minutos: minutosDeLeitura(body ?? ''),
+      }))}
+    />
+  </section>
+</Base>
