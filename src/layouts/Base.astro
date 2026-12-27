@@ -67,7 +67,9 @@ const escondida = foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH) || (
     <meta property="og:site_name" content={site.autor} />
     <meta property="og:locale" content={idioma === 'pt' ? 'pt_BR' : 'en_US'} />
     <link rel="alternate" type="application/rss+xml" title={site.autor} href={rota(idioma, 'rss')} />
-    <link rel="icon" type="image/svg+xml" href="/icone.svg" />
+    <link rel="icon" sizes="48x48" href="/favicon.ico" />
+    <link rel="icon" sizes="any" type="image/svg+xml" href="/icone.svg" />
+    <link rel="apple-touch-icon" href="/icone-180.png" />
     {escondida && <meta name="robots" content="noindex" />}
   </head>
   <body>
