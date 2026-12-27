@@ -1,0 +1,10 @@
+---
+import { notasPublicadas } from '../../../conteudo/textos';
+import Nota from '../../../telas/Nota.astro';
+
+export async function getStaticPaths() {
+  return (await notasPublicadas('en')).map((nota) => ({ params: { id: nota.id }, props: { nota } }));
+}
+---
+
+<Nota nota={Astro.props.nota} />

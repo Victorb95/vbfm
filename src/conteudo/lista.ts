@@ -1,3 +1,4 @@
+import type { Idioma } from '../idiomas/idioma';
 import { normalizar } from './normalizar';
 
 /** Os assuntos são as chaves de agruparAssuntos. */
@@ -35,7 +36,8 @@ export function combina(termo: string, texto: string): boolean {
 }
 
 // Terminações que mudam no plural, já sem acento: função/funções, nível/níveis, imagem/imagens.
-const TROCAS: [string, string[]][] = [
+type Trocas = [string, string[]][];
+const EM_PORTUGUES: Trocas = [
   ['ao', ['oes', 'aos', 'aes']],
   ['oes', ['ao']],
   ['aes', ['ao']],
@@ -56,11 +58,23 @@ const TROCAS: [string, string[]][] = [
   ['zes', ['z']],
 ];
 
+const EM_INGLES: Trocas = [
+  ['y', ['ies']],
+  ['ies', ['y']],
+  ['es', ['']],
+  ['s', ['ses']],
+  ['x', ['xes']],
+  ['ch', ['ches']],
+  ['sh', ['shes']],
+];
+
+const TROCAS: Record<Idioma, Trocas> = { pt: EM_PORTUGUES, en: EM_INGLES };
+
 /** A palavra e as formas prováveis no singular e no plural. O Pagefind não liga umas às outras. */
-export function variantes(palavra: string): string[] {
+export function variantes(palavra: string, idioma: Idioma = 'pt'): string[] {
   const base = normalizar(palavra);
   const formas = [palavra, base, base.endsWith('s') ? base.slice(0, -1) : `${base}s`];
-  for (const [fim, outros] of TROCAS) {
+  for (const [fim, outros] of TROCAS[idioma]) {
     if (base.endsWith(fim)) formas.push(...outros.map((outro) => base.slice(0, -fim.length) + outro));
   }
   return [...new Set(formas)].filter((forma) => forma.length > 1 || forma === palavra);

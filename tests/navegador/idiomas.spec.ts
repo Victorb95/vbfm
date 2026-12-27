@@ -1,0 +1,248 @@
+import { expect, test, type Page } from '@playwright/test';
+import { entrarComo } from './contas';
+
+const lingua = (page: Page) => page.getByRole('banner').getByRole('navigation', { name: /^(Idioma|Language)$/ });
+const titulos = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 });
+const SEM_TRADUCAO = 'This text is only available in Portuguese.';
+
+test('o botão leva ao mesmo artigo na outra língua e traz de volta', async ({ page }) => {
+  await page.goto('/artigos/pedido');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+  await lingua(page).getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL('/en/articles/order');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Order & rules: who takes care?');
+  await lingua(page).getByRole('link', { name: 'Português' }).click();
+  await expect(page).toHaveURL('/artigos/pedido');
+});
+
+test('o botão funciona sem JavaScript', async ({ browser, baseURL }) => {
+  const contexto = await browser.newContext({ javaScriptEnabled: false });
+  const page = await contexto.newPage();
+  await page.goto(`${baseURL}/artigos/pedido`);
+  await lingua(page).getByRole('link', { name: 'English' }).click();
+  await expect(page).toHaveURL('/en/articles/order');
+  await contexto.close();
+});
+
+for (const [original, lista] of [
+  ['/artigos/sem-subtitulos', '/en/articles'],
+  ['/notas/solta', '/en/notes'],
+  ['/projetos/simples', '/en/projects'],
+]) {
+  test(`${original}, sem tradução, leva à lista em inglês e avisa`, async ({ page }) => {
+    await page.goto(original);
+    await lingua(page).getByRole('link', { name: 'English' }).click();
+    await expect(page).toHaveURL(`${lista}?untranslated=1`);
+    await expect(page.getByText(SEM_TRADUCAO)).toBeVisible();
+    await page.goto(lista);
+    await expect(titulos(page).first()).toBeVisible();
+    await expect(page.getByText(SEM_TRADUCAO)).toBeHidden();
+  });
+}
+
+test('as páginas fixas têm par nas duas línguas', async ({ page }) => {
+  for (const [pt, en] of [
+    ['/', '/en'],
+    ['/artigos', '/en/articles'],
+    ['/notas', '/en/notes'],
+    ['/projetos', '/en/projects'],
+    ['/sobre', '/en/about'],
+    ['/privacidade', '/en/privacy'],
+    ['/entrar', '/en/sign-in'],
+    ['/conta', '/en/account'],
+  ]) {
+    await page.goto(pt);
+    await expect(lingua(page).getByRole('link'), pt).toHaveAttribute('href', en);
+    await page.goto(en);
+    await expect(lingua(page).getByRole('link'), en).toHaveAttribute('href', pt);
+  }
+});
+
+test('as listas em inglês mostram só o que foi traduzido', async ({ page }) => {
+  await page.goto('/en/articles');
+  await expect(titulos(page)).toHaveText(['Order & rules: who takes care?', 'What I used to think']);
+  await expect(page.locator('.linha .vm-leitura')).toContainText(['Intermediate level', 'Advanced level']);
+  await expect(page.locator('.linha').getByText('1 min read')).toHaveCount(2);
+  await expect(page.getByRole('group').getByRole('button')).toHaveText(['All', 'Career', 'DDD', 'Modeling']);
+  await page.goto('/en/notes');
+  await expect(titulos(page)).toHaveText(['See the logs of a container']);
+  await page.goto('/en/projects');
+  await expect(titulos(page)).toHaveText(['Example project']);
+});
+
+test('o menu e os links das páginas em inglês ficam em inglês', async ({ page }) => {
+  await page.goto('/en');
+  const menu = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
+  await expect(menu).toHaveText(['Articles', 'Notes', 'Projects', 'About']);
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(
+    /This is how I think today\.\s*Until I find a better way\./,
+  );
+  for (const origem of ['/en', '/en/articles', '/en/notes', '/en/projects', '/en/about', '/en/articles/order', '/en/projects/example']) {
+    await page.goto(origem);
+    const links = await page.locator('a[href^="/"]:not([hreflang])').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+    expect(links.filter((link) => !/^\/en(\/|$)/.test(link)), origem).toEqual([]);
+  }
+});
+
+test('nenhum link das páginas em inglês está quebrado', async ({ page, request }) => {
+  const vistos = new Set<string>();
+  for (const origem of ['/en', '/en/articles', '/en/notes', '/en/projects', '/en/about', '/en/articles/order', '/en/articles/old']) {
+    await page.goto(origem);
+    const links = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+    links.forEach((link) => vistos.add(link));
+  }
+  for (const link of vistos) expect((await request.get(link)).status(), link).toBe(200);
+});
+
+test('o artigo em inglês avisa que está atrasado e que foi trocado', async ({ page }) => {
+  await page.goto('/en/articles/old');
+  await expect(page.getByText('Thought on January 5, 2026')).toBeVisible();
+  await expect(page.getByText('Revised on March 10, 2026')).toBeVisible();
+  await expect(page.getByText('The Portuguese version is newer than this translation.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Read it in Portuguese' })).toHaveAttribute('href', '/artigos/antigo');
+  await expect(page.getByText('I changed my mind about this.')).toBeVisible();
+  await page.getByRole('link', { name: 'Order & rules: who takes care?' }).click();
+  await expect(page).toHaveURL('/en/articles/order');
+  await expect(page.getByText('The Portuguese version is newer')).toHaveCount(0);
+});
+
+test('o projeto em inglês usa os textos da tradução e os links do original', async ({ page }) => {
+  await page.goto('/en/projects/example');
+  await expect(page.getByRole('link', { name: 'Open the project' })).toHaveAttribute('href', 'https://exemplo.vbfm.dev');
+  await expect(page.locator('dt')).toHaveText(['Address', 'Where it runs', 'Code']);
+  await expect(page.locator('dd').nth(1)).toHaveText('Some server');
+  await expect(page.getByRole('img', { name: 'Screen of the example project' })).toBeVisible();
+});
+
+test('endereço em inglês que não existe responde 404 em inglês', async ({ page }) => {
+  const resposta = await page.goto('/en/nao-existe');
+  expect(resposta!.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('I couldn’t find this page.');
+  await page.getByRole('main').getByRole('link', { name: 'Back to the home page' }).click();
+  await expect(page).toHaveURL('/en');
+});
+
+test('a língua atual e a outra têm área de toque de 44 px', async ({ page }) => {
+  await page.goto('/');
+  await expect(lingua(page).locator('[aria-current]')).toHaveText('PT');
+  const caixa = (await lingua(page).getByRole('link').boundingBox())!;
+  expect(caixa.height).toBeGreaterThanOrEqual(44);
+  expect(caixa.width).toBeGreaterThanOrEqual(44);
+});
+
+test('o Google e quem compartilha recebem a língua certa', async ({ page }) => {
+  await page.goto('/en/articles/order');
+  await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://vbfm.dev/en/articles/order');
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
+  await expect(page.locator('link[type="application/rss+xml"]')).toHaveAttribute('href', '/en/rss.xml');
+  for (const endereco of ['/en/articles/order', '/artigos/pedido']) {
+    await page.goto(endereco);
+    for (const [codigo, versao] of [['pt-BR', '/artigos/pedido'], ['en', '/en/articles/order'], ['x-default', '/artigos/pedido']]) {
+      await expect(page.locator(`link[rel=alternate][hreflang="${codigo}"]`)).toHaveAttribute('href', `https://vbfm.dev${versao}`);
+    }
+  }
+  await page.goto('/artigos/sem-subtitulos');
+  await expect(page.locator('link[hreflang]')).toHaveCount(0);
+});
+
+test('o RSS em inglês traz só os textos em inglês', async ({ request }) => {
+  const xml = await (await request.get('/en/rss.xml')).text();
+  expect(xml).toContain('<language>en</language>');
+  const links = [...xml.matchAll(/<item>.*?<link>(.*?)<\/link>/gs)].map(([, link]) => link);
+  expect(links).toEqual([
+    'https://vbfm.dev/en/articles/order',
+    'https://vbfm.dev/en/notes/container-logs',
+    'https://vbfm.dev/en/articles/old',
+  ]);
+});
+
+test('as peças dentro do texto seguem a língua', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/en/articles/order');
+  await expect(page.locator('.vm-principle')).toHaveText(/The principle behind it\s*Whoever keeps the data takes care of the rule\./);
+  await expect(page.locator('blockquote')).toHaveText('Ordinary quote.');
+  await expect(page.getByRole('heading', { name: 'Notes', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back to text' })).toBeVisible();
+  await expect(page.locator('.vm-code header').last()).toContainText('Text');
+  const bloco = page.locator('.vm-code').first();
+  await bloco.getByRole('button', { name: 'Copy' }).click();
+  await expect(bloco.getByRole('button', { name: 'Copied' })).toBeVisible();
+  await expect(bloco.getByRole('status')).toHaveText('Code copied');
+  await expect(page.getByRole('link', { name: 'Tell me how it went' })).toBeVisible();
+});
+
+test('a busca em inglês acha plurais e não traz textos em português', async ({ page }) => {
+  await page.goto('/en/articles');
+  const busca = page.getByRole('searchbox', { name: 'Search the texts' });
+  for (const termo of ['orders', 'queries']) {
+    await busca.fill('xyzxyz');
+    await expect(titulos(page)).toHaveCount(0);
+    await busca.fill(termo);
+    await expect(titulos(page), termo).toHaveText(['Order & rules: who takes care?']);
+  }
+  await expect(page.getByRole('status').filter({ hasText: 'found' })).toHaveText('1 text found');
+  await busca.fill('an');
+  await expect(page.getByRole('status').filter({ hasText: 'found' })).toHaveText('2 texts found');
+  await busca.fill('programação');
+  await expect(page.getByText('Nothing with those words yet. Try a shorter term or another topic.')).toBeVisible();
+});
+
+test('a busca em português não traz textos em inglês', async ({ page }) => {
+  await page.goto('/artigos');
+  await page.getByRole('searchbox').fill('paragraph');
+  await expect(page.getByText('Nada com essas palavras ainda.')).toBeVisible();
+});
+
+test('entrar em inglês lembra o artigo e, sem ele, volta ao início em inglês', async ({ page }) => {
+  await page.goto('/en/sign-in?volta=/en/articles/order%23conversa');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to comment');
+  await expect(page.getByRole('link', { name: 'Continue with GitHub' })).toHaveAttribute(
+    'href',
+    '/api/entrar/github?volta=%2Fen%2Farticles%2Forder%23conversa',
+  );
+  await expect(page.getByRole('link', { name: 'Back to the article without signing in' })).toHaveAttribute(
+    'href',
+    '/en/articles/order#conversa',
+  );
+  for (const endereco of ['/en/sign-in', '/en/sign-in?volta=https://outro.com']) {
+    await page.goto(endereco);
+    await expect(page.getByRole('link', { name: 'Continue with GitHub' })).toHaveAttribute('href', '/api/entrar/github?volta=%2Fen');
+    await expect(page.getByRole('link', { name: 'Back to the home page' })).toHaveAttribute('href', '/en');
+  }
+  await page.goto('/en/sign-in?erro=1');
+  await expect(page.getByRole('alert')).toHaveText('I couldn’t complete the sign-in. Please try again.');
+});
+
+test('trocar de língua em Entrar não perde o artigo', async ({ page }) => {
+  await page.goto('/entrar?volta=/artigos/pedido%23conversa');
+  await page.getByRole('navigation', { name: 'Idioma' }).getByRole('link').click();
+  await expect(page).toHaveURL('/en/sign-in?volta=%2Fartigos%2Fpedido%23conversa');
+  await expect(page.getByRole('link', { name: 'Back to the article without signing in' })).toHaveAttribute(
+    'href',
+    '/artigos/pedido#conversa',
+  );
+});
+
+test('a conta em inglês sai e apaga, e volta ao início em inglês', async ({ page, context }, info) => {
+  await entrarComo('saiEmIngles', context, info);
+  await page.goto('/en/account');
+  await expect(page.getByRole('main')).toContainText('You are signed in as Teo Sai.');
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/en/sign-in?volta=/en/account');
+
+  await entrarComo('apagaEmIngles', context, info);
+  await page.goto('/en/account');
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  const pergunta = page.getByRole('dialog', { name: 'Delete everything?' });
+  await pergunta.getByRole('button', { name: 'Delete' }).click();
+  await expect(page).toHaveURL('/en');
+});
+
+test('a privacidade em inglês leva à conta em inglês', async ({ page }) => {
+  await page.goto('/en');
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How I take care of your data');
+  await expect(page.getByRole('main').getByRole('link', { name: 'your account' })).toHaveAttribute('href', '/en/account');
+  await expect(page.getByText('Updated on December 27, 2026.')).toBeVisible();
+});

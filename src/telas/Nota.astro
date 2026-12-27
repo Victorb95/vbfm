@@ -1,0 +1,25 @@
+---
+import { render } from 'astro:content';
+import type { Nota } from '../conteudo/textos';
+import Texto from '../layouts/Texto.astro';
+
+interface Props {
+  nota: Nota;
+}
+
+const { nota } = Astro.props;
+const { titulo, resumo, assuntos, pensadoEm } = nota.data;
+const { Content, headings } = await render(nota.entrada);
+---
+
+<Texto
+  tipo="nota"
+  texto={{ pasta: 'notas', original: nota.original }}
+  titulo={titulo}
+  descricao={resumo}
+  assuntos={assuntos}
+  pensadoEm={pensadoEm}
+  indice={headings}
+>
+  <Content />
+</Texto>

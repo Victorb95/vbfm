@@ -6,8 +6,12 @@ import '../estilos/tokens.css';
 import '../estilos/base.css';
 import '../estilos/pecas.css';
 import { ehProducao } from '../ambiente';
+import { temIngles, versaoEm } from '../conteudo/textos';
 import Rodape from '../componentes/Rodape.astro';
 import Topo from '../componentes/Topo.astro';
+import { frases } from '../idiomas/frases';
+import { CODIGOS, idiomaDoCaminho } from '../idiomas/idioma';
+import { naOutraLingua, outraLingua, parDaPagina, rota, type Pasta } from '../idiomas/rotas';
 import { site } from '../site';
 
 interface Props {
@@ -17,36 +21,60 @@ interface Props {
   tipo?: 'website' | 'article';
   /** Páginas que só servem para quem já está no site. */
   foraDaBusca?: boolean;
+  /** Só nas páginas de artigo, nota e projeto. */
+  texto?: { pasta: Pasta; original: string };
 }
 
-const { titulo, descricao = site.descricao, rodape = 'pergunta', tipo = 'website', foraDaBusca = false } = Astro.props;
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+
+const { titulo, descricao = site.descricao[idioma], rodape = 'pergunta', tipo = 'website', foraDaBusca = false, texto } = Astro.props;
 const tituloDaAba = titulo === site.autor ? titulo : `${titulo} | ${site.autor}`;
-const caminho = Astro.url.pathname.replace(/\.html$/, '');
+const caminho = Astro.url.pathname.replace(/^\/index\.html$/, '/').replace(/\.html$/, '');
 const enderecoOficial = new URL(caminho, Astro.site).href;
+
+const outra = outraLingua(idioma);
+const comIngles = await temIngles();
+// Null quando a página só existe nesta língua.
+const par = texto ? await versaoEm(outra, texto.pasta, texto.original) : parDaPagina(caminho);
+const semPar = texto ? `${rota(outra, texto.pasta)}?untranslated=1` : naOutraLingua(caminho);
+const versoes = comIngles && !foraDaBusca && par !== null && { [idioma]: caminho, [outra]: par };
+const escondida = foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH) || (idioma === 'en' && !comIngles);
 ---
 
 <!doctype html>
-<html lang="pt-BR">
+<html lang={CODIGOS[idioma]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloDaAba}</title>
     <meta name="description" content={descricao} />
     <meta name="theme-color" content="#16181b" />
-    {caminho !== '/404' && <link rel="canonical" href={enderecoOficial} />}
+    {!caminho.endsWith('/404') && <link rel="canonical" href={enderecoOficial} />}
+    {
+      versoes && (
+        <>
+          <link rel="alternate" hreflang={CODIGOS.pt} href={new URL(versoes.pt, Astro.site).href} />
+          <link rel="alternate" hreflang={CODIGOS.en} href={new URL(versoes.en, Astro.site).href} />
+          <link rel="alternate" hreflang="x-default" href={new URL(versoes.pt, Astro.site).href} />
+        </>
+      )
+    }
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
     <meta property="og:type" content={tipo} />
     <meta property="og:url" content={enderecoOficial} />
     <meta property="og:site_name" content={site.autor} />
-    <meta property="og:locale" content="pt_BR" />
-    <link rel="alternate" type="application/rss+xml" title={site.autor} href="/rss.xml" />
-    <link rel="icon" type="image/svg+xml" href="/icone.svg" />
-    {(foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH)) && <meta name="robots" content="noindex" />}
+    <meta property="og:locale" content={idioma === 'pt' ? 'pt_BR' : 'en_US'} />
+    <link rel="alternate" type="application/rss+xml" title={site.autor} href={rota(idioma, 'rss')} />
+    <link rel="icon" sizes="48x48" href="/favicon.ico" />
+    <link rel="icon" sizes="any" type="image/svg+xml" href="/icone.svg" />
+    <link rel="apple-touch-icon" href="/icone-180.png" />
+    {escondida && <meta name="robots" content="noindex" />}
   </head>
   <body>
-    <a class="pular" href="#conteudo">Pular para o texto</a>
-    <Topo />
+    <a class="pular" href="#conteudo">{t.pularParaOTexto}</a>
+    <Topo outraVersao={comIngles || idioma === 'en' ? (par ?? semPar) : undefined} />
     <main id="conteudo" tabindex="-1"><slot /></main>
     <Rodape tipo={rodape} />
   </body>

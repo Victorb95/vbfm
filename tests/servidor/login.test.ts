@@ -137,6 +137,14 @@ describe('quando não dá certo, volta para Entrar sem criar conta', () => {
 
   afterEach(async () => expect(await contas()).toEqual([]));
 
+  test('quem veio de uma página em inglês volta para Entrar em inglês', async () => {
+    const { cookie } = await sair('github', '/en/articles/order');
+    expect(await voltar('github', 'code=abc&state=outro', cookie)).toMatchObject({
+      para: '/en/sign-in?erro=1&volta=%2Fen%2Farticles%2Forder',
+      token: undefined,
+    });
+  });
+
   test('state diferente ou de outro provedor', async () => {
     const { destino, cookie } = await sair('github');
     expect(await voltar('github', 'code=abc&state=outro', cookie)).toMatchObject({ para: falhou, token: undefined });

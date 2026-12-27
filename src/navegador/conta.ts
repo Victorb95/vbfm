@@ -1,4 +1,6 @@
 import type { Conta } from '../comentarios/tipos';
+import { idiomaDaPagina } from '../idiomas/frases-do-navegador';
+import { rota } from '../idiomas/rotas';
 
 const parte = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const [falhou, fora, dentro, confirmar] = [
@@ -33,7 +35,7 @@ parte('apagar').addEventListener('click', () => {
   confirmar.showModal();
 });
 confirmar.addEventListener('close', async () => {
-  if (confirmar.returnValue === 'apagar' && (await tentar('/api/eu', 'DELETE'))) location.assign('/');
+  if (confirmar.returnValue === 'apagar' && (await tentar('/api/eu', 'DELETE'))) location.assign(rota(idiomaDaPagina(), 'inicio'));
 });
 
 const resposta = await tentar('/api/eu', 'GET');

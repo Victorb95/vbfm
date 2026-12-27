@@ -1,15 +1,28 @@
 ---
 import { notasPublicadas, projetosPublicados } from '../conteudo/textos';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota } from '../idiomas/rotas';
+import Lingua from './Lingua.astro';
 import Logo from './Logo.astro';
 
-const temNotas = (await notasPublicadas()).length > 0;
-const temProjetos = (await projetosPublicados()).length > 0;
+interface Props {
+  /** Endereço na outra língua. Sem ele, o botão não aparece. */
+  outraVersao?: string;
+}
+
+const { outraVersao } = Astro.props;
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+
+const temNotas = (await notasPublicadas(idioma)).length > 0;
+const temProjetos = (await projetosPublicados(idioma)).length > 0;
 
 const itens = [
-  { nome: 'Artigos', href: '/artigos' },
-  ...(temNotas ? [{ nome: 'Notas', href: '/notas' }] : []),
-  ...(temProjetos ? [{ nome: 'Projetos', href: '/projetos' }] : []),
-  { nome: 'Sobre', href: '/sobre' },
+  { nome: t.artigos, href: rota(idioma, 'artigos') },
+  ...(temNotas ? [{ nome: t.notas, href: rota(idioma, 'notas') }] : []),
+  ...(temProjetos ? [{ nome: t.projetos, href: rota(idioma, 'projetos') }] : []),
+  { nome: t.sobre, href: rota(idioma, 'sobre') },
 ];
 
 const atual = Astro.url.pathname.replace(/\.html$/, '');
@@ -18,8 +31,9 @@ const marca = (href: string) =>
 ---
 
 <header class="w topo">
-  <a href="/" aria-label="Página inicial"><Logo /></a>
-  <nav aria-label="Principal">
+  <a href={rota(idioma, 'inicio')} aria-label={t.paginaInicial}><Logo /></a>
+  <nav aria-label={t.menu}>
     {itens.map(({ nome, href }) => <a href={href} aria-current={marca(href)}>{nome}</a>)}
   </nav>
+  {outraVersao && <Lingua href={outraVersao} />}
 </header>

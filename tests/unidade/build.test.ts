@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 
 const completo = {
@@ -20,9 +20,14 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(pasta, { recursive: true, force: true }));
 
-function construir(arquivo: string, campos: Record<string, string>, branch?: string) {
+function gravar(arquivo: string, campos: Record<string, string>) {
   const yaml = Object.entries(campos).map(([chave, valor]) => `${chave}: ${valor}`);
+  mkdirSync(dirname(join(pasta, arquivo)), { recursive: true });
   writeFileSync(join(pasta, arquivo), ['---', ...yaml, '---', 'Texto.', ''].join('\n'));
+}
+
+function construir(arquivo: string, campos: Record<string, string>, branch?: string) {
+  gravar(arquivo, campos);
   const { status, stdout, stderr } = spawnSync(
     'npx',
     ['astro', 'build', '--outDir', join(pasta, 'dist')],
@@ -33,6 +38,15 @@ function construir(arquivo: string, campos: Record<string, string>, branch?: str
 
 const { pensadoEm: _, ...semData } = completo;
 const { nivel: __, ...semNivel } = completo;
+const traducao = {
+  traducaoDe: 'bom',
+  traduzidoEm: '2026-12-27',
+  titulo: 'An article',
+  resumo: 'A summary.',
+  assuntos: '[Modeling]',
+  pergunta: 'And you?',
+};
+const lerPagina = (nome: string) => readFileSync(join(pasta, 'dist', nome), 'utf8');
 const projeto = { titulo: 'P', resumo: 'R', pensadoEm: '2026-12-27', pergunta: 'E você?' };
 
 test('publica um artigo completo', { timeout: 60_000 }, () => {
@@ -66,13 +80,75 @@ test('as páginas fixas não têm trechos entre colchetes esquecidos', { timeout
   expect(spawnSync('npx', ['astro', 'build', '--outDir', saida]).status).toBe(0);
   const paginas = readdirSync(saida, { recursive: true, encoding: 'utf8' }).filter(
     // Os artigos ficam de fora: neles, colchetes são texto normal, como em `itens[0]`.
-    (nome) => nome.endsWith('.html') && !nome.includes('/'),
+    (nome) => nome.endsWith('.html') && !nome.replace(/^en\//, '').includes('/'),
   );
   expect(paginas).toContain('sobre.html');
+  expect(paginas).toContain('en/about.html');
   for (const pagina of paginas) {
     const html = readFileSync(join(saida, pagina), 'utf8').replace(/<(pre|script|style)[\s\S]*?<\/\1>/g, '');
     expect(html.replace(/<[^>]+>/g, '').match(/\[[^\]]+\]/g), pagina).toBeNull();
   }
+});
+
+test('sem nenhuma tradução, o inglês fica escondido', { timeout: 60_000 }, () => {
+  expect(construir('artigos/bom.md', completo, 'main').status).toBe(0);
+  const inicio = lerPagina('index.html');
+  expect(inicio).not.toContain('href="/en"');
+  expect(inicio).not.toContain('hreflang');
+  expect(lerPagina('en.html')).toContain('noindex');
+  // Quem abre o endereço em inglês ainda consegue voltar.
+  expect(lerPagina('en.html')).toContain('href="/"');
+});
+
+test('a primeira tradução mostra o inglês, e cada versão fica no seu endereço', { timeout: 60_000 }, () => {
+  gravar('en/artigos/bom.md', traducao);
+  expect(construir('artigos/bom.md', completo, 'main')).toMatchObject({ status: 0 });
+  for (const pagina of ['index.html', 'en.html']) {
+    expect(lerPagina(pagina).match(/<link rel="alternate" hreflang="[^"]+"/g)).toHaveLength(3);
+    expect(lerPagina(pagina)).not.toContain('noindex');
+  }
+  expect(lerPagina('index.html')).toContain('<link rel="canonical" href="https://vbfm.dev/">');
+  // Os dois arquivos têm o mesmo nome.
+  expect(lerPagina('artigos/bom.html')).toMatch(/<a [^>]*href="\/en\/articles\/bom"/);
+  expect(lerPagina('en/articles/bom.html')).toMatch(/<a [^>]*href="\/artigos\/bom"/);
+  expect(JSON.parse(lerPagina('artigos/titulos.json'))).toEqual({ bom: 'Um artigo' });
+});
+
+test('artigo em inglês trocado por um que só existe em português leva a ele e avisa', { timeout: 60_000 }, () => {
+  gravar('artigos/novo.md', { ...completo, titulo: 'O novo' });
+  gravar('en/artigos/good.md', traducao);
+  expect(construir('artigos/bom.md', { ...completo, substituidoPor: 'novo' })).toMatchObject({ status: 0 });
+  expect(lerPagina('en/articles/good.html')).toMatch(/<a href="\/artigos\/novo" hreflang="pt-BR" lang="pt-BR">O novo<\/a> \(in Portuguese\)/);
+});
+
+test('nota traduzida sem resumo não mostra o resumo em português', { timeout: 60_000 }, () => {
+  gravar('en/notas/good.md', { traducaoDe: 'boa', traduzidoEm: '2026-12-27', titulo: 'N' });
+  const nota = { titulo: 'N', pensadoEm: '2026-12-27', resumo: 'Resumo em português.' };
+  expect(construir('notas/boa.md', nota)).toMatchObject({ status: 0 });
+  expect(lerPagina('notas.html')).toContain('Resumo em português.');
+  expect(lerPagina('en/notes.html')).not.toContain('Resumo em português.');
+  expect(lerPagina('en/notes/good.html')).not.toContain('Resumo em português.');
+  // Só há uma nota em inglês, então a lista de artigos avisa em vez de mostrar uma busca vazia.
+  expect(lerPagina('en/articles.html')).toContain('I haven’t published any articles in English yet.');
+  expect(lerPagina('en/articles.html')).not.toContain('type="search"');
+});
+
+const projetoEn = { traducaoDe: 'bom', traduzidoEm: '2026-12-27', titulo: 'P', resumo: 'S', pergunta: 'And you?' };
+
+test.each([
+  ['de um texto que não existe', 'en/artigos/ruim.md', { ...traducao, traducaoDe: 'x' }, 'que não existe'],
+  ['com dia que não existe', 'en/artigos/ruim.md', { ...traducao, traduzidoEm: '2026-02-31' }, 'traduzidoEm'],
+  ['com campo que vem do original', 'en/artigos/ruim.md', { ...traducao, nivel: 'iniciante' }, 'nivel'],
+  ['repetida', 'en/artigos/ruim.md', traducao, 'en/artigos/outra.md'],
+  ['de projeto sem ondeRoda', 'en/projetos/ruim.md', projetoEn, 'ondeRoda'],
+])('não publica tradução %s e diz qual arquivo corrigir', { timeout: 60_000 }, (nome, arquivo, campos, motivo) => {
+  gravar('artigos/bom.md', completo);
+  gravar('projetos/bom.md', { ...projeto, ondeRoda: 'Um servidor' });
+  if (nome === 'repetida') gravar('en/artigos/outra.md', traducao);
+  const { status, saida } = construir(arquivo, campos);
+  expect(status).toBe(1);
+  expect(saida).toContain(arquivo);
+  expect(saida).toContain(motivo);
 });
 
 test.each([

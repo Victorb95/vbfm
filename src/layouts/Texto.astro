@@ -6,6 +6,9 @@ import Leitura from '../componentes/Leitura.astro';
 import Pergunta from '../componentes/Pergunta.astro';
 import { formatarData } from '../conteudo/datas';
 import type { Nivel } from '../conteudo/niveis';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import type { Pasta } from '../idiomas/rotas';
 import { site } from '../site';
 import Base from './Base.astro';
 
@@ -13,6 +16,8 @@ interface Props {
   titulo: string;
   /** Com tipo, a página entra na busca. */
   tipo?: 'artigo' | 'nota';
+  /** Liga as versões do texto nas duas línguas. */
+  texto: { pasta: Pasta; original: string };
   descricao?: string;
   assuntos?: string[];
   pensadoEm: Date;
@@ -23,12 +28,15 @@ interface Props {
   /** Subtítulos do texto. Os de nível 2 formam o índice "Neste texto". */
   indice?: MarkdownHeading[];
   pergunta?: string;
-  botao?: string;
 }
+
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
 
 const {
   titulo,
   tipo,
+  texto,
   descricao,
   assuntos = [],
   pensadoEm,
@@ -37,12 +45,11 @@ const {
   minutos,
   indice = [],
   pergunta,
-  botao = 'Me conte como foi',
 } = Astro.props;
 const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footnote-label');
 ---
 
-<Base tipo="article" titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>
+<Base tipo="article" texto={texto} titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>
   <article class="w leitura">
     {
       tipo && (
@@ -64,20 +71,20 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
       {nivel && minutos && <Leitura nivel={nivel} minutos={minutos} />}
       <p class="meta">
         <span>{site.autor}</span>
-        <span>Pensado em {formatarData(pensadoEm)}</span>
-        {revistoEm && <span>Revisto em {formatarData(revistoEm)}</span>}
+        <span>{t.pensadoEm(formatarData(pensadoEm, idioma))}</span>
+        {revistoEm && <span>{t.revistoEm(formatarData(revistoEm, idioma))}</span>}
       </p>
       <slot name="aviso" />
     </div>
     <div class="colunas">
       <div class="principal">
         <div class="texto" data-pagefind-body={tipo && ''}><slot /></div>
-        {pergunta && <Pergunta texto={pergunta} assunto={titulo} botao={botao} />}
+        {pergunta && <Pergunta texto={pergunta} assunto={titulo} botao={t.meConteComoFoi} />}
       </div>
       {
         secoes.length > 0 && (
           <nav class="lado" aria-labelledby="neste-texto">
-            <p id="neste-texto">Neste texto</p>
+            <p id="neste-texto">{t.nesteTexto}</p>
             {secoes.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
           </nav>
         )

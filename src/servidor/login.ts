@@ -1,6 +1,8 @@
 import { decodeIdToken, generateCodeVerifier, generateState, GitHub, Google } from 'arctic';
 import { voltaSegura } from '../comentarios/regras';
 import type { Provedor } from '../comentarios/tipos';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota } from '../idiomas/rotas';
 import { naoEncontrei } from './respostas';
 import type { Ambiente, Contexto } from './rotas';
 import { cookieDaSessao, escreverCookie, lerCookie } from './sessao';
@@ -87,8 +89,10 @@ export async function voltarDoProvedor({ ambiente, banco, parametros, pedido, ur
 
   const entrada = lerEntrada(pedido);
   const limpar = escreverCookie(ENTRADA, '', 0);
-  const falhou = () =>
-    redirecionar(`/entrar?erro=1${entrada ? `&volta=${encodeURIComponent(entrada.volta)}` : ''}`, [limpar]);
+  const falhou = () => {
+    const entrar = rota(idiomaDoCaminho(entrada?.volta ?? '/'), 'entrar');
+    return redirecionar(`${entrar}?erro=1${entrada ? `&volta=${encodeURIComponent(entrada.volta)}` : ''}`, [limpar]);
+  };
 
   const codigo = url.searchParams.get('code');
   if (!codigo || !entrada || entrada.provedor !== provedor || entrada.state !== url.searchParams.get('state')) return falhou();

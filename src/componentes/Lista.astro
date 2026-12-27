@@ -4,6 +4,8 @@ import { agruparAssuntos } from '../conteudo/assuntos';
 import { formatarData } from '../conteudo/datas';
 import type { Nivel } from '../conteudo/niveis';
 import { normalizar } from '../conteudo/normalizar';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
 import Leitura from './Leitura.astro';
 
 interface Props {
@@ -27,7 +29,9 @@ interface Props {
 }
 
 const { itens, tipo, assuntos = [], rotulo, exemplo, textoVazio } = Astro.props;
-const filtros = agruparAssuntos(assuntos);
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+const filtros = agruparAssuntos(assuntos, idioma);
 ---
 
 <div data-lista data-tipo={tipo} data-vazio={textoVazio}>
@@ -37,8 +41,8 @@ const filtros = agruparAssuntos(assuntos);
     <input id="busca" type="search" placeholder={exemplo} autocomplete="off" />
     {
       filtros.length > 0 && (
-        <div class="filtros" role="group" aria-label="Filtrar por assunto">
-          <button type="button" data-assunto="" aria-pressed="true">Todos</button>
+        <div class="filtros" role="group" aria-label={t.filtrarPorAssunto}>
+          <button type="button" data-assunto="" aria-pressed="true">{t.todos}</button>
           {filtros.map(({ chave, nome }) => (
             <button type="button" data-assunto={chave} aria-pressed="false">{nome}</button>
           ))}
@@ -51,7 +55,7 @@ const filtros = agruparAssuntos(assuntos);
     itens.map(({ url, titulo, resumo, assuntos, data, nivel, minutos }) => (
       <article class="linha" data-url={url} data-assuntos={JSON.stringify(assuntos.map(normalizar))}>
         <div class="meta">
-          <span>{formatarData(data)}</span>
+          <span>{formatarData(data, idioma)}</span>
           {assuntos.map((assunto) => <span>{assunto}</span>)}
         </div>
         <div class="resumo">

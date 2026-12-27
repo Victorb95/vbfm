@@ -1,0 +1,51 @@
+---
+import Aviso from '../componentes/Aviso.astro';
+import Botao from '../componentes/Botao.astro';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota } from '../idiomas/rotas';
+import Base from '../layouts/Base.astro';
+
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+---
+
+<Base titulo={t.suaConta} foraDaBusca rodape="links">
+  <section class="w pagina">
+    <div class="estreita">
+      <h1 class="titulo">{t.suaConta}</h1>
+      <div role="alert" id="falhou" hidden>
+        <Aviso tipo="erro">{t.servidorFalhou}</Aviso>
+      </div>
+      <div class="estreita" id="fora" hidden>
+        <p>{t.naoEntrou}</p>
+        <p><Botao href={`${rota(idioma, 'entrar')}?volta=${rota(idioma, 'conta')}`}>{t.entrar}</Botao></p>
+      </div>
+      <div class="estreita" id="dentro" hidden>
+        <p>{t.entrouComo} <strong id="nome"></strong>.</p>
+        <div id="banida" hidden>
+          <Aviso tipo="atencao">{t.contaBanida}</Aviso>
+        </div>
+        <div class="acoes">
+          <button class="vm-button quiet" type="button" id="sair">{t.sair}</button>
+          <button class="vm-button danger" type="button" id="apagar">{t.apagarMinhaConta}</button>
+        </div>
+        <p><a class="toque" href={rota(idioma, 'privacidade')}>{t.comoCuidoDosDados}</a></p>
+      </div>
+      <noscript><p>{t.precisaDeJavaScript}</p></noscript>
+    </div>
+  </section>
+
+  <dialog class="vm-dialog" id="confirmar" aria-labelledby="confirmar-titulo">
+    <h2 class="h2" id="confirmar-titulo">{t.apagarTudo}</h2>
+    <p>{t.oQueSome}</p>
+    <form method="dialog" class="acoes">
+      <button class="vm-button quiet" value="cancelar" autofocus>{t.cancelar}</button>
+      <button class="vm-button danger" value="apagar">{t.apagar}</button>
+    </form>
+  </dialog>
+</Base>
+
+<script>
+  import '../navegador/conta';
+</script>

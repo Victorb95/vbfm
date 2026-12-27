@@ -1,0 +1,25 @@
+---
+import { SO_EM_INGLES } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import Aviso from './Aviso.astro';
+
+// O botão de língua traz para cá quem estava em um texto que só existe em português.
+const ingles = idiomaDoCaminho(Astro.url.pathname) === 'en';
+---
+
+{
+  ingles && (
+    <div class="sem-traducao" hidden>
+      <Aviso tipo="atencao">{SO_EM_INGLES.semTraducao}</Aviso>
+    </div>
+  )
+}
+
+<script>
+  const aviso = document.querySelector<HTMLElement>('.sem-traducao');
+  if (aviso) aviso.hidden = !new URLSearchParams(location.search).has('untranslated');
+</script>
+
+<style>
+  .sem-traducao { padding-top: 24px; }
+</style>

@@ -88,4 +88,32 @@ const projetos = defineCollection({
       }),
 });
 
-export const collections = { artigos, notas, projetos };
+// O que não muda com a língua, como nível e datas, vem do texto original. Ver src/conteudo/traducoes.ts.
+const daTraducao = { traducaoDe: texto, traduzidoEm: data, titulo: texto };
+
+const artigosEn = defineCollection({
+  loader: textosDe('en/artigos'),
+  schema: z.strictObject({ ...daTraducao, resumo: texto, assuntos: z.array(texto).min(1), pergunta: texto }),
+});
+
+const notasEn = defineCollection({
+  loader: textosDe('en/notas'),
+  schema: z.strictObject({
+    ...daTraducao,
+    resumo: opcional(texto),
+    assuntos: opcional(z.array(texto)).transform((assuntos) => assuntos ?? []),
+  }),
+});
+
+const projetosEn = defineCollection({
+  loader: textosDe('en/projetos'),
+  schema: z.strictObject({
+    ...daTraducao,
+    resumo: texto,
+    pergunta: texto,
+    ondeRoda: opcional(texto),
+    imagemDescricao: opcional(texto),
+  }),
+});
+
+export const collections = { artigos, notas, projetos, artigosEn, notasEn, projetosEn };

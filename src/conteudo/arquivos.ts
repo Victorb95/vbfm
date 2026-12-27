@@ -4,7 +4,7 @@ import { lerData } from './datas';
 
 const EH_TEXTO = /\.(md|mdx|markdown)$/i;
 const NOME = /^(?!index\.)[a-z0-9]+(-[a-z0-9]+)*\.md$/;
-const DATA = /^(pensadoEm|revistoEm):[ \t]*(["']?)([^"'#\n]*?)\2[ \t]*(#.*)?$/gm;
+const DATA = /^(pensadoEm|revistoEm|traduzidoEm):[ \t]*(["']?)([^"'#\n]*?)\2[ \t]*(#.*)?$/gm;
 
 const CODIGO = /^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$|`[^`\n]*`/gm;
 const IMAGEM_LOCAL = /<img\b[^>]*\bsrc\s*=\s*["']?(?!https?:|\/|data:)[^"'\s>]/i;
@@ -42,7 +42,11 @@ export function conferirTexto(pasta: string, nome: string, texto: string): void 
 }
 
 export async function conferirPasta(raiz: string, pasta: string): Promise<void> {
-  const nomes = await readdir(join(raiz, pasta), { recursive: true });
+  const nomes = await readdir(join(raiz, pasta), { recursive: true }).catch((erro: NodeJS.ErrnoException) => {
+    // As pastas em inglês podem não existir enquanto não há tradução.
+    if (erro.code === 'ENOENT' && pasta.startsWith('en/')) return [];
+    throw erro;
+  });
   for (const nome of nomes.filter((nome) => EH_TEXTO.test(nome))) {
     conferirTexto(pasta, nome, await readFile(join(raiz, pasta, nome), 'utf8'));
   }

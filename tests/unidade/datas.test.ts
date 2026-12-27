@@ -12,3 +12,7 @@ test('mostra o mesmo dia quando o YAML já entrega uma data', () => {
 test.each(['12/05/2026', '2026-02-31', '', undefined, new Date('x')])('recusa a data %s', (valor) => {
   expect(() => lerData(valor)).toThrow('use o formato AAAA-MM-DD');
 });
+
+test('mostra a data em inglês', () => {
+  expect(formatarData(lerData('2026-12-27'), 'en')).toBe('December 27, 2026');
+});
