@@ -33,3 +33,35 @@ export function combina(termo: string, texto: string): boolean {
     return doTexto.some((palavra) => letrasIguais(buscada, palavra) >= minimo);
   });
 }
+
+// Terminações que mudam no plural, já sem acento: função/funções, nível/níveis, imagem/imagens.
+const TROCAS: [string, string[]][] = [
+  ['ao', ['oes', 'aos', 'aes']],
+  ['oes', ['ao']],
+  ['aes', ['ao']],
+  ['al', ['ais']],
+  ['ais', ['al']],
+  ['el', ['eis']],
+  ['il', ['is', 'eis']],
+  ['eis', ['el', 'il']],
+  ['ol', ['ois']],
+  ['ois', ['ol']],
+  ['ul', ['uis']],
+  ['uis', ['ul']],
+  ['m', ['ns']],
+  ['ns', ['m']],
+  ['r', ['res']],
+  ['res', ['r']],
+  ['z', ['zes']],
+  ['zes', ['z']],
+];
+
+/** A palavra e as formas prováveis no singular e no plural. O Pagefind não liga umas às outras. */
+export function variantes(palavra: string): string[] {
+  const base = normalizar(palavra);
+  const formas = [palavra, base, base.endsWith('s') ? base.slice(0, -1) : `${base}s`];
+  for (const [fim, outros] of TROCAS) {
+    if (base.endsWith(fim)) formas.push(...outros.map((outro) => base.slice(0, -fim.length) + outro));
+  }
+  return [...new Set(formas)].filter((forma) => forma.length > 1 || forma === palavra);
+}

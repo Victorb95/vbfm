@@ -8,11 +8,13 @@ body {
   background: var(--bg);
   color: var(--text);
   font: 400 19px/1.65 var(--leitura);
+  /* anywhere, e não break-word: assim a palavra longa também não alarga grades e colunas. */
+  overflow-wrap: anywhere;
 }
 main { flex: 1; }
 main:focus { outline: none; }
 h1, h2, h3, p { margin: 0; }
-h1, h2, h3, .frase { font-family: var(--titulo); font-stretch: 112%; text-wrap: balance; overflow-wrap: break-word; }
+h1, h2, h3, .frase { font-family: var(--titulo); font-stretch: 112%; text-wrap: balance; }
 a { color: var(--talk); text-decoration-thickness: 1px; text-underline-offset: 4px; }
 a:hover { text-decoration-thickness: 3px; }
 :focus-visible { outline: 3px solid var(--talk); outline-offset: 4px; }

@@ -2,6 +2,7 @@ import type { ShikiTransformer, ThemeRegistration } from 'shiki';
 
 const NOMES: Record<string, string> = {
   bash: 'Terminal',
+  'c#': 'C#',
   cs: 'C#',
   csharp: 'C#',
   css: 'CSS',
@@ -23,8 +24,19 @@ const NOMES: Record<string, string> = {
 };
 
 export function nomeDaLinguagem(lang: string): string {
-  return NOMES[lang] ?? lang;
+  return NOMES[lang.toLowerCase()] ?? lang;
 }
+
+/** Aceita também o nome como se escreve: "C#", "CSharp", "TypeScript". */
+export const apelidos: Record<string, string> = {
+  CSharp: 'csharp',
+  Bash: 'bash',
+  ...Object.fromEntries(
+    Object.entries(NOMES)
+      .filter(([lang]) => !['plaintext', 'c#'].includes(lang))
+      .map(([lang, nome]) => [nome, lang]),
+  ),
+};
 
 /** Põe cada bloco dentro de .vm-code, com o nome da linguagem no topo. */
 export const moldura: ShikiTransformer = {

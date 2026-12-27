@@ -105,3 +105,26 @@ test('a busca também olha o resumo e os assuntos', async ({ page }) => {
   await busca.fill('ddd');
   await expect(titulos(page)).toHaveText([TODOS[0]]);
 });
+
+test('a busca acha o plural pelo singular e o contrário', async ({ page }) => {
+  const busca = page.getByRole('searchbox');
+  for (const termo of ['função', 'padrões', 'nível', 'erros', 'imagem', 'funcao erros']) {
+    await busca.fill('xyzxyz');
+    await expect(titulos(page)).toHaveCount(0);
+    await busca.fill(termo);
+    await expect(titulos(page), termo).toHaveText([TODOS[1]]);
+  }
+});
+
+test('voltar de um artigo mantém a busca', async ({ page }) => {
+  await page.getByRole('searchbox').fill('pedido');
+  await expect(titulos(page)).toHaveText([TODOS[0]]);
+  await expect(page).toHaveURL('/artigos?busca=pedido');
+  await titulos(page).first().getByRole('link').click();
+  await expect(page).toHaveURL('/artigos/pedido');
+  await page.goBack();
+  await expect(page.getByRole('searchbox')).toHaveValue('pedido');
+  await expect(titulos(page)).toHaveText([TODOS[0]]);
+  await page.getByRole('searchbox').fill('');
+  await expect(page).toHaveURL('/artigos');
+});

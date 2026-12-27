@@ -4,6 +4,7 @@ import { nomeDaLinguagem } from '../../src/markdown/codigo';
 test.each([
   ['csharp', 'C#'],
   ['cs', 'C#'],
+  ['CSharp', 'C#'],
   ['ts', 'TypeScript'],
   ['hcl', 'Terraform'],
   ['bash', 'Terminal'],

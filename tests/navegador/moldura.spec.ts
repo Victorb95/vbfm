@@ -21,6 +21,20 @@ test('toda página cabe na largura da tela e não tem letra menor que 16 px', as
   }
 });
 
+test('palavras muito longas não alargam a página', async ({ page }) => {
+  for (const endereco of paginas()) {
+    await page.goto(endereco);
+    const medida = await page.evaluate(() => {
+      const alvos = 'main :is(h1, h2, h3, h2 a, h3 a, p, .vm-tag, .meta span, dd a), .filtros button';
+      for (const el of document.querySelectorAll(alvos)) {
+        if (!el.children.length) el.textContent = 'AbstractSingletonProxyFactoryBeanInternacionalizacao';
+      }
+      return { largura: document.documentElement.scrollWidth, janela: window.innerWidth };
+    });
+    expect(medida.largura, endereco).toBeLessThanOrEqual(medida.janela);
+  }
+});
+
 test('endereço que não existe responde 404 e leva de volta ao início', async ({ page }) => {
   const resposta = await page.goto('/nao-existe');
   expect(resposta!.status()).toBe(404);

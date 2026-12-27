@@ -1,10 +1,8 @@
-import { combina, urlsVisiveis, type ItemDaLista } from '../conteudo/lista';
+import { combina, urlsVisiveis, variantes, type ItemDaLista } from '../conteudo/lista';
 
+type Resultado = { id: string; data(): Promise<{ url: string; content: string }> };
 type Pagefind = {
-  search(
-    termo: string,
-    opcoes: { filters: { tipo: string } },
-  ): Promise<{ results: { data(): Promise<{ url: string; content: string }> }[] }>;
+  search(termo: string, opcoes: { filters: { tipo: string } }): Promise<{ results: Resultado[] }>;
 };
 
 const ESPERA = 200;
@@ -45,18 +43,23 @@ function iniciar(lista: HTMLElement) {
     aviso.textContent = texto;
   }
 
-  function escolher(chave: string | undefined) {
-    assunto = botoes.some(({ dataset }) => dataset.assunto && dataset.assunto === chave) ? chave : undefined;
+  function escolher(chave: string | null | undefined) {
+    assunto = botoes.some(({ dataset }) => dataset.assunto && dataset.assunto === chave) ? chave! : undefined;
     mostrar();
+  }
+
+  /** Guarda a escolha no endereço, para ela continuar lá ao voltar de um texto. */
+  function guardar(nome: 'assunto' | 'busca', valor: string | undefined) {
+    const endereco = new URL(location.href);
+    if (valor) endereco.searchParams.set(nome, valor);
+    else endereco.searchParams.delete(nome);
+    history.replaceState(null, '', endereco);
   }
 
   for (const botao of botoes) {
     botao.addEventListener('click', () => {
       escolher(botao.dataset.assunto);
-      const endereco = new URL(location.href);
-      if (assunto) endereco.searchParams.set('assunto', assunto);
-      else endereco.searchParams.delete('assunto');
-      history.replaceState(null, '', endereco);
+      guardar('assunto', assunto);
     });
   }
 
@@ -72,10 +75,24 @@ function iniciar(lista: HTMLElement) {
   let ultima = 0;
   let relogio: number | undefined;
 
+  /** Textos que têm todas as palavras, cada uma no singular ou no plural. */
+  async function procurar(termo: string): Promise<Resultado[]> {
+    const { search } = await carregar();
+    const porPalavra = await Promise.all(
+      termo.split(/\s+/).map(async (palavra) => {
+        const respostas = await Promise.all(
+          variantes(palavra).map((forma) => search(forma, { filters: { tipo } })),
+        );
+        return new Map(respostas.flatMap(({ results }) => results.map((r) => [r.id, r] as const)));
+      }),
+    );
+    const [primeira, ...outras] = porPalavra;
+    return [...primeira.values()].filter(({ id }) => outras.every((palavra) => palavra.has(id)));
+  }
+
   async function buscar(termo: string, vez: number) {
     try {
-      const { results } = await (await carregar()).search(termo, { filters: { tipo } });
-      const dados = await Promise.all(results.map((resultado) => resultado.data()));
+      const dados = await Promise.all((await procurar(termo)).map((resultado) => resultado.data()));
       if (vez !== ultima) return;
       encontradas = dados
         .filter(({ content }) => combina(termo, content))
@@ -96,15 +113,20 @@ function iniciar(lista: HTMLElement) {
     clearTimeout(relogio);
     const termo = campo.value.trim();
     if (termo) {
-      relogio = window.setTimeout(() => buscar(termo, vez), ESPERA);
+      relogio = window.setTimeout(() => {
+        guardar('busca', termo);
+        buscar(termo, vez);
+      }, ESPERA);
     } else {
+      guardar('busca', undefined);
       encontradas = undefined;
       mostrar();
     }
   });
 
-  escolher(new URLSearchParams(location.search).get('assunto') ?? undefined);
-  // Ao voltar para a página, o navegador pode devolver o texto que estava no campo.
+  const inicial = new URLSearchParams(location.search);
+  escolher(inicial.get('assunto'));
+  campo.value = inicial.get('busca') ?? '';
   if (campo.value) campo.dispatchEvent(new Event('input'));
 }
 

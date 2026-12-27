@@ -15,7 +15,7 @@ npm run dev
 
 ## Escrever um texto
 
-Crie um arquivo `.md` em uma destas pastas. O nome do arquivo vira o endereço: `src/content/artigos/entidade-rica.md` abre em `/artigos/entidade-rica`.
+Crie um arquivo `.md` em uma destas pastas. O nome do arquivo vira o endereço: `src/content/artigos/entidade-rica.md` abre em `/artigos/entidade-rica`. Use só letras minúsculas sem acento, números e hífen, sem subpastas. Depois de publicado, não mude o nome, porque os links antigos parariam de funcionar.
 
 | Pasta | Campos obrigatórios | Campos opcionais |
 | --- | --- | --- |
@@ -45,7 +45,7 @@ Os subtítulos formam o índice "Neste texto".
 - Nos blocos de código, diga a linguagem depois das três crases, como `csharp` ou `ts`.
 - `substituidoPor` recebe o nome do arquivo novo, sem `.md`, e põe um aviso no texto antigo.
 
-Se faltar um campo ou uma data estiver errada, o build para e diz qual arquivo corrigir.
+Se faltar um campo, ou se uma data ou um nome de arquivo estiver errado, o build para e diz qual arquivo corrigir.
 
 ## Publicar
 

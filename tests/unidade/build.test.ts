@@ -49,10 +49,13 @@ test('na main, o site pode ser indexado e o menu esconde tipos vazios', { timeou
   expect(inicio).not.toMatch(/<h2[^>]*>(Notas|Projetos)</);
 });
 
-test('os textos do site não têm trechos entre colchetes esquecidos', { timeout: 60_000 }, () => {
+test('as páginas fixas não têm trechos entre colchetes esquecidos', { timeout: 60_000 }, () => {
   const saida = join(pasta, 'dist');
   expect(spawnSync('npx', ['astro', 'build', '--outDir', saida]).status).toBe(0);
-  const paginas = readdirSync(saida, { recursive: true, encoding: 'utf8' }).filter((nome) => nome.endsWith('.html'));
+  const paginas = readdirSync(saida, { recursive: true, encoding: 'utf8' }).filter(
+    // Os artigos ficam de fora: neles, colchetes são texto normal, como em `itens[0]`.
+    (nome) => nome.endsWith('.html') && !nome.includes('/'),
+  );
   expect(paginas).toContain('sobre.html');
   for (const pagina of paginas) {
     const html = readFileSync(join(saida, pagina), 'utf8').replace(/<(pre|script|style)[\s\S]*?<\/\1>/g, '');
@@ -63,6 +66,8 @@ test('os textos do site não têm trechos entre colchetes esquecidos', { timeout
 test.each([
   ['sem pensadoEm', 'artigos/ruim.md', semData, 'AAAA-MM-DD'],
   ['com data brasileira', 'artigos/ruim.md', { ...completo, pensadoEm: '12/05/2026' }, 'AAAA-MM-DD'],
+  ['com dia que não existe', 'artigos/ruim.md', { ...completo, pensadoEm: '2026-02-31' }, 'AAAA-MM-DD'],
+  ['com acento no nome do arquivo', 'artigos/programação.md', completo, 'nome'],
   ['com campo desconhecido', 'artigos/ruim.md', { ...completo, asunto: 'x' }, 'asunto'],
   ['sem nenhum assunto', 'artigos/ruim.md', { ...completo, assuntos: '[]' }, 'assuntos'],
   ['revisto antes de pensado', 'artigos/ruim.md', { ...completo, revistoEm: '2026-01-01' }, 'revistoEm'],

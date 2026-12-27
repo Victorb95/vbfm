@@ -81,3 +81,9 @@ test('o princípio aceita a palavra sem acento e mantém o código', async ({ pa
   await expect(page.locator('.vm-principle')).toContainText('Vale também sem acento, com codigo.');
   await expect(page.locator('.vm-principle code')).toHaveText('codigo');
 });
+
+test('a linguagem escrita como "C#" também tem nome e cores', async ({ page }) => {
+  await page.goto('/artigos/sem-subtitulos');
+  await expect(page.locator('.vm-code header')).toContainText('C#');
+  await expect(page.locator('.vm-code pre span', { hasText: /^public$/ })).toHaveCSS('color', 'rgb(196, 167, 231)');
+});

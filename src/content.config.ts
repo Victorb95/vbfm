@@ -1,17 +1,26 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { conferirPasta } from './conteudo/arquivos';
 import { lerData } from './conteudo/datas';
 
 const raiz = process.env.CONTEUDO ?? './src/content';
 
-const textosDe = (pasta: string) =>
-  glob({
+function textosDe(pasta: string): Loader {
+  const arquivos = glob({
     base: `${raiz}/${pasta}`,
     pattern: '*.md',
     // O endereço é o nome do arquivo, mesmo que o título mude.
     generateId: ({ entry }) => entry.replace(/\.md$/, ''),
   });
+  return {
+    ...arquivos,
+    async load(contexto) {
+      await conferirPasta(raiz, pasta);
+      await arquivos.load(contexto);
+    },
+  };
+}
 
 const texto = z.string().trim().min(1);
 
