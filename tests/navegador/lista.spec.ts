@@ -1,0 +1,99 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const titulos = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 });
+const TODOS = ['Pedido & regras: quem cuida?', 'Texto curto', 'O que eu pensava antes'];
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/artigos');
+});
+
+test('mostra todos os artigos, do mais novo para o mais antigo', async ({ page }) => {
+  await expect(titulos(page)).toHaveText(TODOS);
+  await titulos(page).first().getByRole('link').click();
+  await expect(page).toHaveURL('/artigos/pedido');
+});
+
+test('filtra por assunto e guarda a escolha no endereço', async ({ page }) => {
+  await expect(page.getByRole('group').getByRole('button')).toHaveText(['Todos', 'Carreira', 'DDD', 'Modelagem']);
+  await expect(page.getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Modelagem' }).click();
+  await expect(titulos(page)).toHaveText(TODOS.slice(0, 2));
+  await expect(page).toHaveURL('/artigos?assunto=modelagem');
+  await page.reload();
+  await expect(titulos(page)).toHaveText(TODOS.slice(0, 2));
+  await expect(page.getByRole('button', { name: 'Modelagem' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Todos' }).click();
+  await expect(page).toHaveURL('/artigos');
+  await expect(titulos(page)).toHaveText(TODOS);
+});
+
+test('assunto que não existe no endereço mostra todos', async ({ page }) => {
+  await page.goto('/artigos?assunto=nada');
+  await expect(titulos(page)).toHaveText(TODOS);
+  await expect(page.getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('sem JavaScript, a lista aparece inteira e sem controles mortos', async ({ browser, baseURL }) => {
+  const contexto = await browser.newContext({ javaScriptEnabled: false });
+  const page = await contexto.newPage();
+  await page.goto(`${baseURL}/artigos`);
+  await expect(titulos(page)).toHaveText(TODOS);
+  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  await expect(page.getByRole('button')).toHaveCount(0);
+  await contexto.close();
+});
+
+test('a busca não liga para maiúscula nem acento', async ({ page }) => {
+  const busca = page.getByRole('searchbox', { name: 'Buscar nos textos' });
+  await busca.fill('PEDIDO');
+  await expect(titulos(page)).toHaveText([TODOS[0]]);
+  await expect(page.getByRole('status')).toHaveText('1 texto encontrado');
+  await busca.fill('programacao');
+  await expect(titulos(page)).toHaveText([TODOS[1]]);
+  await busca.fill('programação');
+  await expect(titulos(page)).toHaveText([TODOS[1]]);
+});
+
+test('busca sem resultado avisa, e apagar devolve a lista', async ({ page }) => {
+  const busca = page.getByRole('searchbox');
+  await busca.fill('xyzxyz');
+  await expect(page.getByText('Nada com essas palavras ainda. Tente um termo mais curto ou outro assunto.')).toBeVisible();
+  await expect(titulos(page)).toHaveCount(0);
+  await busca.fill('');
+  await expect(titulos(page)).toHaveText(TODOS);
+  await expect(page.getByText('Nada com essas palavras')).toHaveCount(0);
+});
+
+test('a busca de artigos não traz notas', async ({ page }) => {
+  await page.getByRole('searchbox').fill('docker');
+  await expect(page.getByText('Nada com essas palavras ainda.')).toBeVisible();
+});
+
+test('se a busca não carrega, a lista continua e há um aviso', async ({ page }) => {
+  await page.route('**/pagefind/**', (rota) => rota.abort());
+  await page.getByRole('searchbox').fill('pedido');
+  await expect(page.getByText('A busca não carregou. A lista completa continua aqui.')).toBeVisible();
+  await expect(titulos(page)).toHaveText(TODOS);
+});
+
+test('resposta atrasada de uma busca antiga não troca a lista', async ({ page }) => {
+  let soltar = () => {};
+  const espera = new Promise<void>((resolve) => (soltar = resolve));
+  let segurou = false;
+  // O primeiro resultado buscado ("pedido") fica preso até a segunda busca terminar.
+  await page.route('**/pagefind/fragment/**', async (rota) => {
+    segurou = true;
+    await espera;
+    await rota.continue();
+  });
+  const busca = page.getByRole('searchbox');
+  await busca.fill('pedido');
+  await expect.poll(() => segurou).toBe(true);
+  await busca.fill('xyzxyz');
+  await expect(titulos(page)).toHaveCount(0);
+  const fragmento = page.waitForResponse('**/pagefind/fragment/**');
+  soltar();
+  await fragmento;
+  await page.waitForTimeout(300);
+  await expect(titulos(page)).toHaveCount(0);
+});

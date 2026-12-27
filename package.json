@@ -7,10 +7,10 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && pagefind --site dist --force-language pt",
     "check": "astro check",
     "test": "vitest run",
-    "build:teste": "CONTEUDO=tests/conteudo astro build --outDir dist-teste",
+    "build:teste": "CONTEUDO=tests/conteudo astro build --outDir dist-teste && pagefind --site dist-teste --force-language pt",
     "test:navegador": "playwright test"
   },
   "dependencies": {
@@ -25,6 +25,7 @@
     "@astrojs/check": "0.9.12",
     "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
+    "pagefind": "1.6.0",
     "shiki": "4.8.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2",
