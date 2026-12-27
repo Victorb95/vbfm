@@ -1,0 +1,29 @@
+---
+import { NIVEIS, nomeDoNivel, type Nivel } from '../conteudo/niveis';
+
+interface Props {
+  nivel: Nivel;
+  /** Tempo de leitura. */
+  minutos: number;
+}
+
+const { nivel, minutos } = Astro.props;
+const cheias = NIVEIS.indexOf(nivel) + 1;
+---
+
+<div class="vm-leitura">
+  <span class="vm-tag marca">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      {NIVEIS.map((_, i) => (
+        <rect class:list={{ vazia: i >= cheias }} x={2 + i * 6} y={12 - i * 5} width="4" height={6 + i * 5} rx="1" />
+      ))}
+    </svg>
+    {nomeDoNivel(nivel)}
+  </span>
+  <span class="vm-tag marca">
+    <svg class="relogio" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.5" /><path d="M10 5.5V10l3 2" />
+    </svg>
+    {minutos} min de leitura
+  </span>
+</div>

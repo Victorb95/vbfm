@@ -14,7 +14,7 @@ test('mostra todos os artigos, do mais novo para o mais antigo', async ({ page }
 });
 
 test('cada artigo da lista mostra o nível e o tempo de leitura', async ({ page }) => {
-  await expect(page.locator('.linha .meta')).toContainText(['Nível intermediário', 'Nível iniciante', 'Nível avançado']);
+  await expect(page.locator('.linha .vm-leitura')).toContainText(['Nível intermediário', 'Nível iniciante', 'Nível avançado']);
   await expect(page.locator('.linha').getByText('1 min de leitura')).toHaveCount(3);
 });
 

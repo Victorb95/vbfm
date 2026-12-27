@@ -4,7 +4,9 @@ import Aviso from '../componentes/Aviso.astro';
 import Botao from '../componentes/Botao.astro';
 import Cartao from '../componentes/Cartao.astro';
 import Etiqueta from '../componentes/Etiqueta.astro';
+import Leitura from '../componentes/Leitura.astro';
 import Pergunta from '../componentes/Pergunta.astro';
+import { NIVEIS } from '../conteudo/niveis';
 import Base from '../layouts/Base.astro';
 
 // Página de conferência das peças. O nome entre colchetes permite não gerar /pecas na main.
@@ -23,6 +25,8 @@ export function getStaticPaths() {
       <Etiqueta>Modelagem</Etiqueta>
       <Etiqueta>DDD</Etiqueta>
     </div>
+    <h2 class="h2">Nível e tempo de leitura</h2>
+    {NIVEIS.map((nivel) => <Leitura nivel={nivel} minutos={4} />)}
     <h2 class="h2">Cartão</h2>
     <Cartao
       titulo="Entidade rica: quem deve saber as regras de um pedido?"

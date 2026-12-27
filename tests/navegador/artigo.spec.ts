@@ -17,6 +17,9 @@ test('mostra o nível e o tempo de leitura', async ({ page }) => {
   const texto = page.getByRole('main');
   await expect(texto.getByText('Nível intermediário')).toBeVisible();
   await expect(texto.getByText('1 min de leitura')).toBeVisible();
+  // Intermediário: duas barras cheias e uma vazia.
+  await expect(texto.locator('.vm-leitura rect:not(.vazia)')).toHaveCount(2);
+  await expect(texto.locator('.vm-leitura rect.vazia')).toHaveCount(1);
 });
 
 test('o princípio aparece no ponto em que foi escrito', async ({ page }) => {

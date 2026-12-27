@@ -21,8 +21,8 @@ test('o início mostra a frase, o artigo mais novo, as notas e os projetos', asy
 
 test('o destaque do início mostra o nível e o tempo de leitura', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.ultimo .meta')).toContainText('Nível intermediário');
-  await expect(page.locator('.ultimo .meta')).toContainText('1 min de leitura');
+  await expect(page.locator('.ultimo .vm-leitura')).toContainText('Nível intermediário');
+  await expect(page.locator('.ultimo .vm-leitura')).toContainText('1 min de leitura');
 });
 
 test('as notas têm lista com busca própria e uma página cada', async ({ page }) => {
