@@ -12,7 +12,7 @@ const cheias = NIVEIS.indexOf(nivel) + 1;
 ---
 
 <div class="vm-leitura">
-  <span class="vm-tag marca">
+  <span class:list={['vm-tag', 'marca', nivel]}>
     <svg viewBox="0 0 20 20" aria-hidden="true">
       {NIVEIS.map((_, i) => (
         <rect class:list={{ vazia: i >= cheias }} x={2 + i * 6} y={12 - i * 5} width="4" height={6 + i * 5} rx="1" />

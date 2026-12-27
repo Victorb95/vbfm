@@ -25,7 +25,7 @@
   line-height: 1.6;
 }
 
-/* Nível e tempo de leitura: contorno, para não se confundir com o assunto. */
+/* Nível e tempo de leitura: contorno e cor, para não se confundir com o assunto. */
 .vm-leitura { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .vm-tag.marca {
   display: inline-flex;
@@ -36,8 +36,12 @@
   font-weight: 600;
 }
 .vm-tag.marca svg { flex: none; width: 18px; height: 18px; fill: currentColor; }
-.vm-tag.marca .vazia { fill: var(--base); }
+.vm-tag.marca .vazia { opacity: .35; }
 .vm-tag.marca .relogio { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.vm-tag.iniciante { border-color: var(--iniciante); background: var(--iniciante-soft); color: var(--iniciante); }
+.vm-tag.intermediario { border-color: var(--intermediario); background: var(--intermediario-soft); color: var(--intermediario); }
+.vm-tag.avancado { border-color: var(--avancado); background: var(--avancado-soft); color: var(--avancado); }
 
 .vm-card {
   display: flex;
