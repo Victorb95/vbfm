@@ -1,0 +1,44 @@
+import type { Acao, Papel } from './tipos';
+
+export const MAXIMO_DE_CARACTERES = 5000;
+export const MAXIMO_POR_HORA = 5;
+
+/** De quem é o comentário que a ação atinge. */
+export type Alvo = { meu: boolean; doDono: boolean };
+
+export function pode(papel: Papel, acao: Acao, alvo: Alvo = { meu: false, doDono: false }): boolean {
+  switch (acao) {
+    case 'comentar':
+      return papel === 'leitor' || papel === 'dono';
+    case 'denunciar':
+      return (papel === 'leitor' || papel === 'dono') && !alvo.meu;
+    case 'excluir':
+      return papel === 'dono' || (papel === 'leitor' && alvo.meu);
+    case 'banir':
+      return papel === 'dono' && !alvo.doDono;
+    case 'verBanidos':
+    case 'desbanir':
+      return papel === 'dono';
+    case 'apagarConta':
+      return papel !== 'visitante';
+  }
+}
+
+export function validarTexto(valor: unknown): { texto: string } | { erro: string } {
+  const texto = typeof valor === 'string' ? valor.trim() : '';
+  if (!texto) return { erro: 'Escreva alguma coisa antes de enviar.' };
+  if ([...texto].length > MAXIMO_DE_CARACTERES) return { erro: 'O comentário pode ter até 5.000 caracteres.' };
+  return { texto };
+}
+
+/** O dono não tem limite, para poder responder a todos. */
+export function passouDoLimite(papel: Papel, naUltimaHora: number): boolean {
+  return papel !== 'dono' && naUltimaHora >= MAXIMO_POR_HORA;
+}
+
+const VOLTAS = /^\/(conta|banidos|artigos\/[a-z0-9-]+(#conversa)?)?$/;
+
+/** Só aceita páginas deste site, para o login não servir de atalho para outro endereço. */
+export function voltaSegura(valor: string | null): string {
+  return valor !== null && VOLTAS.test(valor) ? valor : '/';
+}
