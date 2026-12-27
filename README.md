@@ -78,9 +78,9 @@ Os segredos ficam na Cloudflare, em **Settings > Variables and Secrets**, e nunc
 
 | Segredo | Para que serve |
 | --- | --- |
-| `GITHUB_CLIENTE`, `GITHUB_SEGREDO` | Entrar com o GitHub |
-| `GOOGLE_CLIENTE`, `GOOGLE_SEGREDO` | Entrar com o Google |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Entrar com o GitHub |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Entrar com o Google |
 
-Sem o par de um provedor, só o login com ele fica desligado.
+Sem o par de um provedor, só o login com ele fica desligado. O botão dele na página Entrar vem de `entrarCom`, em `src/site.ts`.
 
 Os endereços de teste não têm banco, então neles a conversa fica desligada. Para ver funcionando, rode os testes no navegador, que usam um banco local com contas de mentira.
