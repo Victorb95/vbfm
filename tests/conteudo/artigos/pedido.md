@@ -2,6 +2,7 @@
 titulo: "Pedido & regras: quem cuida?"
 resumo: "Resumo do artigo sobre pedido."
 assuntos: [Modelagem, DDD]
+nivel: intermediario
 pensadoEm: 2026-12-27
 pergunta: "Isso já atrapalhou você?"
 ---

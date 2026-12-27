@@ -8,6 +8,7 @@ const completo = {
   titulo: 'Um artigo',
   resumo: 'Um resumo.',
   assuntos: '[Modelagem]',
+  nivel: 'iniciante',
   pensadoEm: '2026-12-27',
   pergunta: 'E você?',
 };
@@ -31,6 +32,7 @@ function construir(arquivo: string, campos: Record<string, string>, branch?: str
 }
 
 const { pensadoEm: _, ...semData } = completo;
+const { nivel: __, ...semNivel } = completo;
 const projeto = { titulo: 'P', resumo: 'R', pensadoEm: '2026-12-27', pergunta: 'E você?' };
 
 test('publica um artigo completo', { timeout: 60_000 }, () => {
@@ -78,6 +80,8 @@ test.each([
   ['com acento no nome do arquivo', 'artigos/programação.md', completo, 'nome'],
   ['com campo desconhecido', 'artigos/ruim.md', { ...completo, asunto: 'x' }, 'asunto'],
   ['sem nenhum assunto', 'artigos/ruim.md', { ...completo, assuntos: '[]' }, 'assuntos'],
+  ['sem nível', 'artigos/ruim.md', semNivel, 'nivel'],
+  ['com nível que não existe', 'artigos/ruim.md', { ...completo, nivel: 'médio' }, 'nivel'],
   ['revisto antes de pensado', 'artigos/ruim.md', { ...completo, revistoEm: '2026-01-01' }, 'revistoEm'],
   ['trocado por artigo inexistente', 'artigos/ruim.md', { ...completo, substituidoPor: 'x' }, 'que não existe'],
   ['com imagem sem descrição', 'projetos/ruim.md', { ...projeto, imagem: './foto.png' }, 'imagemDescricao'],

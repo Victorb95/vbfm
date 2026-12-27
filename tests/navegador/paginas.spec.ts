@@ -19,6 +19,12 @@ test('o início mostra a frase, o artigo mais novo, as notas e os projetos', asy
   ]);
 });
 
+test('o destaque do início mostra o nível e o tempo de leitura', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('.ultimo .vm-leitura')).toContainText('Nível intermediário');
+  await expect(page.locator('.ultimo .vm-leitura')).toContainText('1 min de leitura');
+});
+
 test('as notas têm lista com busca própria e uma página cada', async ({ page }) => {
   await page.goto('/notas');
   const notas = page.getByRole('main').getByRole('heading', { level: 2 });
@@ -31,6 +37,7 @@ test('as notas têm lista com busca própria e uma página cada', async ({ page 
   await notas.first().getByRole('link').click();
   await expect(page).toHaveURL('/notas/logs');
   await expect(page.getByText('Pensado em 20 de dezembro de 2026')).toBeVisible();
+  await expect(page.getByText(/min de leitura|^Nível /)).toHaveCount(0);
   await expect(page.locator('.vm-code header')).toContainText('Terminal');
 });
 

@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Aviso from '../../componentes/Aviso.astro';
+import { minutosDeLeitura } from '../../conteudo/leitura';
 import { artigosPublicados } from '../../conteudo/textos';
 import Texto from '../../layouts/Texto.astro';
 
@@ -16,7 +17,7 @@ export async function getStaticPaths() {
 }
 
 const { artigo, substituto } = Astro.props;
-const { titulo, resumo, assuntos, pensadoEm, revistoEm, pergunta } = artigo.data;
+const { titulo, resumo, assuntos, pensadoEm, revistoEm, nivel, pergunta } = artigo.data;
 const { Content, headings } = await render(artigo);
 ---
 
@@ -27,6 +28,8 @@ const { Content, headings } = await render(artigo);
   assuntos={assuntos}
   pensadoEm={pensadoEm}
   revistoEm={revistoEm}
+  nivel={nivel}
+  minutos={minutosDeLeitura(artigo.body ?? '')}
   indice={headings}
   pergunta={pergunta}
 >

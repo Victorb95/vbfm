@@ -30,6 +30,6 @@ Não rode `npm test` ao mesmo tempo que outro build.
 
 ## Regras do visual
 
-- Cores só pelas variáveis de `src/estilos/tokens.css`. Azul é só para o que dá para tocar.
+- Cores só pelas variáveis de `src/estilos/tokens.css`. Azul e as cores de estado também podem dar destaque ao que não é clicável.
 - Nenhuma letra menor que 16 px. Botões e links de menu com pelo menos 44 px de altura.
 - `/pecas` mostra todas as peças e não existe na `main`.

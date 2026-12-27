@@ -13,6 +13,11 @@ test('mostra todos os artigos, do mais novo para o mais antigo', async ({ page }
   await expect(page).toHaveURL('/artigos/pedido');
 });
 
+test('cada artigo da lista mostra o nível e o tempo de leitura', async ({ page }) => {
+  await expect(page.locator('.linha .vm-leitura')).toContainText(['Nível intermediário', 'Nível iniciante', 'Nível avançado']);
+  await expect(page.locator('.linha').getByText('1 min de leitura')).toHaveCount(3);
+});
+
 test('filtra por assunto e guarda a escolha no endereço', async ({ page }) => {
   await expect(page.getByRole('group').getByRole('button')).toHaveText(['Todos', 'Carreira', 'DDD', 'Modelagem']);
   await expect(page.getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true');

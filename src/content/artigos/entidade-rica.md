@@ -2,6 +2,7 @@
 titulo: "Entidade rica: quem deve saber as regras de um pedido?"
 resumo: "Por que prefiro que o pedido conheça as próprias regras, com ou sem DDD, e quando eu não faria assim."
 assuntos: [Modelagem]
+nivel: intermediario
 pensadoEm: 2026-12-27
 pergunta: "Você já trabalhou em um projeto em que isso atrapalhou mais do que ajudou?"
 ---

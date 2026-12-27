@@ -2,8 +2,10 @@
 import type { MarkdownHeading } from 'astro';
 import '../estilos/texto.css';
 import Etiqueta from '../componentes/Etiqueta.astro';
+import Leitura from '../componentes/Leitura.astro';
 import Pergunta from '../componentes/Pergunta.astro';
 import { formatarData } from '../conteudo/datas';
+import type { Nivel } from '../conteudo/niveis';
 import { site } from '../site';
 import Base from './Base.astro';
 
@@ -15,6 +17,9 @@ interface Props {
   assuntos?: string[];
   pensadoEm: Date;
   revistoEm?: Date;
+  nivel?: Nivel;
+  /** Tempo de leitura. */
+  minutos?: number;
   /** Subtítulos do texto. Os de nível 2 formam o índice "Neste texto". */
   indice?: MarkdownHeading[];
   pergunta?: string;
@@ -28,6 +33,8 @@ const {
   assuntos = [],
   pensadoEm,
   revistoEm,
+  nivel,
+  minutos,
   indice = [],
   pergunta,
   botao = 'Me conte como foi',
@@ -54,6 +61,7 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
         )
       }
       <h1 class="titulo" data-pagefind-body={tipo && ''}>{titulo}</h1>
+      {nivel && minutos && <Leitura nivel={nivel} minutos={minutos} />}
       <p class="meta">
         <span>{site.autor}</span>
         <span>Pensado em {formatarData(pensadoEm)}</span>

@@ -2,10 +2,21 @@
 import '../estilos/lista.css';
 import { agruparAssuntos } from '../conteudo/assuntos';
 import { formatarData } from '../conteudo/datas';
+import type { Nivel } from '../conteudo/niveis';
 import { normalizar } from '../conteudo/normalizar';
+import Leitura from './Leitura.astro';
 
 interface Props {
-  itens: { url: string; titulo: string; resumo?: string; assuntos: string[]; data: Date }[];
+  itens: {
+    url: string;
+    titulo: string;
+    resumo?: string;
+    assuntos: string[];
+    data: Date;
+    nivel?: Nivel;
+    /** Tempo de leitura. */
+    minutos?: number;
+  }[];
   /** Limita a busca a um tipo de texto. */
   tipo: 'artigo' | 'nota';
   /** Com assuntos, aparecem os botões de filtro. */
@@ -37,7 +48,7 @@ const filtros = agruparAssuntos(assuntos);
   </div>
   <p class="aviso-da-lista so-leitor" role="status"></p>
   {
-    itens.map(({ url, titulo, resumo, assuntos, data }) => (
+    itens.map(({ url, titulo, resumo, assuntos, data, nivel, minutos }) => (
       <article class="linha" data-url={url} data-assuntos={JSON.stringify(assuntos.map(normalizar))}>
         <div class="meta">
           <span>{formatarData(data)}</span>
@@ -46,6 +57,7 @@ const filtros = agruparAssuntos(assuntos);
         <div class="resumo">
           <h2 class="h3"><a href={url}>{titulo}</a></h2>
           {resumo && <p class="muted">{resumo}</p>}
+          {nivel && minutos && <Leitura nivel={nivel} minutos={minutos} />}
         </div>
       </article>
     ))

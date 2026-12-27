@@ -1,5 +1,7 @@
 ---
+import Leitura from '../componentes/Leitura.astro';
 import { formatarData } from '../conteudo/datas';
+import { minutosDeLeitura } from '../conteudo/leitura';
 import { artigosPublicados, notasPublicadas, projetosPublicados } from '../conteudo/textos';
 import Base from '../layouts/Base.astro';
 import { site } from '../site';
@@ -23,6 +25,7 @@ const [primeiraFrase, segundaFrase] = site.frase.split(/(?<=\.) /);
           <p class="muted rotulo">Último artigo</p>
           <h2 class="h2"><a href={`/artigos/${ultimo.id}`}>{ultimo.data.titulo}</a></h2>
           <p class="muted">{ultimo.data.resumo}</p>
+          <Leitura nivel={ultimo.data.nivel} minutos={minutosDeLeitura(ultimo.body ?? '')} />
           <div class="meta">
             {ultimo.data.assuntos.map((assunto) => <span>{assunto}</span>)}
             <span>{formatarData(ultimo.data.pensadoEm)}</span>

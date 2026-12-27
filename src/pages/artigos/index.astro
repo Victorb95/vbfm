@@ -1,5 +1,6 @@
 ---
 import Lista from '../../componentes/Lista.astro';
+import { minutosDeLeitura } from '../../conteudo/leitura';
 import { artigosPublicados } from '../../conteudo/textos';
 import Base from '../../layouts/Base.astro';
 
@@ -15,12 +16,14 @@ const artigos = await artigosPublicados();
       exemplo="Ex.: pedido, container"
       textoVazio="Nada com essas palavras ainda. Tente um termo mais curto ou outro assunto."
       assuntos={artigos.flatMap(({ data }) => data.assuntos)}
-      itens={artigos.map(({ id, data }) => ({
+      itens={artigos.map(({ id, data, body }) => ({
         url: `/artigos/${id}`,
         titulo: data.titulo,
         resumo: data.resumo,
         assuntos: data.assuntos,
         data: data.pensadoEm,
+        nivel: data.nivel,
+        minutos: minutosDeLeitura(body ?? ''),
       }))}
     />
   </section>
