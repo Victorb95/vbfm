@@ -1,0 +1,27 @@
+---
+import Cartao from '../../componentes/Cartao.astro';
+import { projetosPublicados } from '../../conteudo/textos';
+import Base from '../../layouts/Base.astro';
+
+const projetos = await projetosPublicados();
+const introducao = 'O que construí, as decisões que tomei e o que faria diferente.';
+---
+
+<Base titulo="Projetos" descricao={introducao}>
+  <section class="w pagina">
+    <h1 class="titulo">Projetos</h1>
+    <p class="lead introducao">{introducao}</p>
+    {projetos.length === 0 && <p class="vazio">Ainda não publiquei nenhum projeto.</p>}
+    <div class="cartoes">
+      {
+        projetos.map(({ id, data }) => (
+          <Cartao nivel={2} titulo={data.titulo} href={`/projetos/${id}`} resumo={data.resumo} />
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .cartoes { display: grid; gap: 24px; padding-top: 40px; }
+</style>

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-teste/
+.astro/
+.wrangler/
+.env
+.dev.vars
+test-results/
+playwright-report/
+tests/conteudo/.cache/

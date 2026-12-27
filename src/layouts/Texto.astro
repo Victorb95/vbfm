@@ -1,0 +1,84 @@
+---
+import type { MarkdownHeading } from 'astro';
+import '../estilos/texto.css';
+import Etiqueta from '../componentes/Etiqueta.astro';
+import Pergunta from '../componentes/Pergunta.astro';
+import { formatarData } from '../conteudo/datas';
+import { site } from '../site';
+import Base from './Base.astro';
+
+interface Props {
+  titulo: string;
+  /** Com tipo, a página entra na busca. */
+  tipo?: 'artigo' | 'nota';
+  descricao?: string;
+  assuntos?: string[];
+  pensadoEm: Date;
+  revistoEm?: Date;
+  /** Subtítulos do texto. Os de nível 2 formam o índice "Neste texto". */
+  indice?: MarkdownHeading[];
+  pergunta?: string;
+  botao?: string;
+}
+
+const {
+  titulo,
+  tipo,
+  descricao,
+  assuntos = [],
+  pensadoEm,
+  revistoEm,
+  indice = [],
+  pergunta,
+  botao = 'Me conte como foi',
+} = Astro.props;
+const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footnote-label');
+---
+
+<Base tipo="article" titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>
+  <article class="w leitura">
+    {
+      tipo && (
+        <div hidden data-pagefind-body data-pagefind-filter={`tipo:${tipo}`}>
+          <p>{descricao}</p>
+          {assuntos.map((assunto) => <p>{assunto}</p>)}
+        </div>
+      )
+    }
+    <div class="abertura">
+      {
+        assuntos.length > 0 && (
+          <div class="etiquetas">
+            {assuntos.map((assunto) => <Etiqueta>{assunto}</Etiqueta>)}
+          </div>
+        )
+      }
+      <h1 class="titulo" data-pagefind-body={tipo && ''}>{titulo}</h1>
+      <p class="meta">
+        <span>{site.autor}</span>
+        <span>Pensado em {formatarData(pensadoEm)}</span>
+        {revistoEm && <span>Revisto em {formatarData(revistoEm)}</span>}
+      </p>
+      <slot name="aviso" />
+    </div>
+    <div class="colunas">
+      <div class="principal">
+        <div class="texto" data-pagefind-body={tipo && ''}><slot /></div>
+        {pergunta && <Pergunta texto={pergunta} assunto={titulo} botao={botao} />}
+      </div>
+      {
+        secoes.length > 0 && (
+          <nav class="lado" aria-labelledby="neste-texto">
+            <p id="neste-texto">Neste texto</p>
+            {secoes.map(({ slug, text }) => <a href={`#${slug}`}>{text}</a>)}
+          </nav>
+        )
+      }
+      <slot name="lado" />
+    </div>
+  </article>
+</Base>
+
+<script>
+  import '../navegador/copiar';
+</script>

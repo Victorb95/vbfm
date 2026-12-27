@@ -1,0 +1,36 @@
+{
+  "name": "vbfm",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build --force && pagefind --site dist --force-language pt",
+    "check": "astro check",
+    "test": "vitest run",
+    "build:teste": "CONTEUDO=tests/conteudo astro build --force --outDir dist-teste && pagefind --site dist-teste --force-language pt",
+    "test:navegador": "playwright test"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.5.1",
+    "@astrojs/rss": "4.0.20",
+    "@fontsource-variable/archivo": "6.0.1",
+    "@fontsource-variable/figtree": "6.0.0",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "astro": "7.5.3",
+    "satteri": "0.11.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "pagefind": "1.6.0",
+    "shiki": "4.8.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

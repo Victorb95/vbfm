@@ -1,0 +1,51 @@
+---
+import '@fontsource-variable/archivo/standard.css';
+import '@fontsource-variable/figtree/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../estilos/tokens.css';
+import '../estilos/base.css';
+import '../estilos/pecas.css';
+import { ehProducao } from '../ambiente';
+import Rodape from '../componentes/Rodape.astro';
+import Topo from '../componentes/Topo.astro';
+import { site } from '../site';
+
+interface Props {
+  titulo: string;
+  descricao?: string;
+  rodape?: 'pergunta' | 'links';
+  tipo?: 'website' | 'article';
+}
+
+const { titulo, descricao = site.descricao, rodape = 'pergunta', tipo = 'website' } = Astro.props;
+const tituloDaAba = titulo === site.autor ? titulo : `${titulo} | ${site.autor}`;
+const caminho = Astro.url.pathname.replace(/\.html$/, '');
+const enderecoOficial = new URL(caminho, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloDaAba}</title>
+    <meta name="description" content={descricao} />
+    <meta name="theme-color" content="#16181b" />
+    {caminho !== '/404' && <link rel="canonical" href={enderecoOficial} />}
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:type" content={tipo} />
+    <meta property="og:url" content={enderecoOficial} />
+    <meta property="og:site_name" content={site.autor} />
+    <meta property="og:locale" content="pt_BR" />
+    <link rel="alternate" type="application/rss+xml" title={site.autor} href="/rss.xml" />
+    <link rel="icon" type="image/svg+xml" href="/icone.svg" />
+    {!ehProducao(process.env.WORKERS_CI_BRANCH) && <meta name="robots" content="noindex" />}
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o texto</a>
+    <Topo />
+    <main id="conteudo" tabindex="-1"><slot /></main>
+    <Rodape tipo={rodape} />
+  </body>
+</html>

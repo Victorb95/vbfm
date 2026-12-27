@@ -1,0 +1,57 @@
+---
+import '../estilos/lista.css';
+import { agruparAssuntos } from '../conteudo/assuntos';
+import { formatarData } from '../conteudo/datas';
+import { normalizar } from '../conteudo/normalizar';
+
+interface Props {
+  itens: { url: string; titulo: string; resumo?: string; assuntos: string[]; data: Date }[];
+  /** Limita a busca a um tipo de texto. */
+  tipo: 'artigo' | 'nota';
+  /** Com assuntos, aparecem os botões de filtro. */
+  assuntos?: string[];
+  rotulo: string;
+  exemplo: string;
+  textoVazio: string;
+}
+
+const { itens, tipo, assuntos = [], rotulo, exemplo, textoVazio } = Astro.props;
+const filtros = agruparAssuntos(assuntos);
+---
+
+<div data-lista data-tipo={tipo} data-vazio={textoVazio}>
+  <noscript><style is:inline>.controles { display: none !important; }</style></noscript>
+  <div class="controles">
+    <label for="busca">{rotulo}</label>
+    <input id="busca" type="search" placeholder={exemplo} autocomplete="off" />
+    {
+      filtros.length > 0 && (
+        <div class="filtros" role="group" aria-label="Filtrar por assunto">
+          <button type="button" data-assunto="" aria-pressed="true">Todos</button>
+          {filtros.map(({ chave, nome }) => (
+            <button type="button" data-assunto={chave} aria-pressed="false">{nome}</button>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  <p class="aviso-da-lista so-leitor" role="status"></p>
+  {
+    itens.map(({ url, titulo, resumo, assuntos, data }) => (
+      <article class="linha" data-url={url} data-assuntos={JSON.stringify(assuntos.map(normalizar))}>
+        <div class="meta">
+          <span>{formatarData(data)}</span>
+          {assuntos.map((assunto) => <span>{assunto}</span>)}
+        </div>
+        <div class="resumo">
+          <h2 class="h3"><a href={url}>{titulo}</a></h2>
+          {resumo && <p class="muted">{resumo}</p>}
+        </div>
+      </article>
+    ))
+  }
+</div>
+
+<script>
+  import '../navegador/lista';
+</script>

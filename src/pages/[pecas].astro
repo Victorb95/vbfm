@@ -1,0 +1,46 @@
+---
+import { ehProducao } from '../ambiente';
+import Aviso from '../componentes/Aviso.astro';
+import Botao from '../componentes/Botao.astro';
+import Cartao from '../componentes/Cartao.astro';
+import Etiqueta from '../componentes/Etiqueta.astro';
+import Pergunta from '../componentes/Pergunta.astro';
+import Base from '../layouts/Base.astro';
+
+// Página de conferência das peças. O nome entre colchetes permite não gerar /pecas na main.
+export function getStaticPaths() {
+  return ehProducao(process.env.WORKERS_CI_BRANCH) ? [] : [{ params: { pecas: 'pecas' } }];
+}
+---
+
+<Base titulo="Peças">
+  <div class="w pecas">
+    <h1 class="titulo">Peças</h1>
+    <h2 class="h2">Botões e etiquetas</h2>
+    <div class="linha">
+      <Botao href="/">Escrever para mim</Botao>
+      <Botao variante="quieto">Cancelar</Botao>
+      <Etiqueta>Modelagem</Etiqueta>
+      <Etiqueta>DDD</Etiqueta>
+    </div>
+    <h2 class="h2">Cartão</h2>
+    <Cartao
+      titulo="Entidade rica: quem deve saber as regras de um pedido?"
+      href="/artigos"
+      resumo="Por que prefiro que o pedido conheça as próprias regras."
+      assuntos={['Modelagem']}
+      data={new Date('2026-12-27')}
+    />
+    <h2 class="h2">Pergunta</h2>
+    <Pergunta texto="Você já passou por isso?" assunto="Peças" botao="Me conte como foi" />
+    <h2 class="h2">Avisos</h2>
+    <Aviso tipo="erro">Não deu certo. Tente de novo.</Aviso>
+    <Aviso tipo="atencao">Mudei de ideia sobre isto.</Aviso>
+    <Aviso tipo="certo">Tudo certo.</Aviso>
+  </div>
+</Base>
+
+<style>
+  .pecas { display: flex; flex-direction: column; gap: 24px; padding-block: 40px 88px; }
+  .linha { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+</style>

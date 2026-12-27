@@ -1,0 +1,101 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import '../../estilos/texto.css';
+import Botao from '../../componentes/Botao.astro';
+import Etiqueta from '../../componentes/Etiqueta.astro';
+import Pergunta from '../../componentes/Pergunta.astro';
+import { projetosPublicados } from '../../conteudo/textos';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  return (await projetosPublicados()).map((projeto) => ({
+    params: { id: projeto.id },
+    props: { projeto },
+  }));
+}
+
+const { projeto } = Astro.props;
+const { titulo, resumo, endereco, ondeRoda, codigo, imagem, imagemDescricao, pergunta } = projeto.data;
+const { Content } = await render(projeto);
+const semProtocolo = (url: string) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const temFicha = endereco || ondeRoda || codigo;
+---
+
+<Base titulo={titulo} descricao={resumo} rodape="links">
+  <article class="w leitura projeto">
+    <div class="abertura">
+      <Etiqueta>Projeto</Etiqueta>
+      <h1 class="titulo">{titulo}</h1>
+      <p class="lead">{resumo}</p>
+      {endereco && <Botao href={endereco}>Abrir o projeto</Botao>}
+    </div>
+    {
+      imagem && (
+        <Image
+          class="imagem"
+          src={imagem}
+          alt={imagemDescricao!}
+          widths={[360, 720, 1024, 2048]}
+          sizes="(min-width: 1120px) 1024px, 100vw"
+          loading="eager"
+        />
+      )
+    }
+    <div class="colunas">
+      <div class="principal">
+        <div class="texto"><Content /></div>
+        <Pergunta texto={pergunta} assunto={titulo} botao="Me conte como" />
+      </div>
+      {
+        temFicha && (
+          <dl class="ficha">
+            {endereco && (
+              <div>
+                <dt>Endereço</dt>
+                <dd><a class="toque" href={endereco}>{semProtocolo(endereco)}</a></dd>
+              </div>
+            )}
+            {ondeRoda && (
+              <div>
+                <dt>Onde roda</dt>
+                <dd>{ondeRoda}</dd>
+              </div>
+            )}
+            {codigo && (
+              <div>
+                <dt>Código</dt>
+                <dd><a class="toque" href={codigo}>{semProtocolo(codigo)}</a></dd>
+              </div>
+            )}
+          </dl>
+        )
+      }
+    </div>
+  </article>
+</Base>
+
+<script>
+  import '../../navegador/copiar';
+</script>
+
+<style>
+  .abertura { max-width: 760px; padding-bottom: 40px; }
+  .imagem { display: block; width: 100%; margin-bottom: 48px; border-radius: var(--radius-lg); }
+  .ficha {
+    order: -1;
+    display: grid;
+    gap: 20px;
+    align-content: start;
+    margin: 0;
+    padding-top: 8px;
+    font-size: 17px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .ficha dt { color: var(--text-muted); }
+  .ficha dd { margin: 0; }
+  @media (min-width: 800px) {
+    .ficha { order: 0; }
+  }
+</style>

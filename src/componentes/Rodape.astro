@@ -1,0 +1,30 @@
+---
+import { site } from '../site';
+
+interface Props {
+  tipo: 'pergunta' | 'links';
+}
+
+const { tipo } = Astro.props;
+---
+
+<footer class="rodape">
+  <div class="w">
+    {
+      tipo === 'pergunta' && site.email && (
+        <div class="fala">
+          <div class="pontos" aria-hidden="true"><i /><i /></div>
+          <div class="conteudo">
+            <p class="frase">Pensa diferente? Me conta.</p>
+            <a class="vm-button" href={`mailto:${site.email}`}>Escrever para mim</a>
+          </div>
+        </div>
+      )
+    }
+    <div class="meta links">
+      {site.github && <a href={site.github}>GitHub</a>}
+      {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
+      <a href="/rss.xml">RSS</a>
+    </div>
+  </div>
+</footer>

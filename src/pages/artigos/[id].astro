@@ -1,0 +1,42 @@
+---
+import { render } from 'astro:content';
+import Aviso from '../../componentes/Aviso.astro';
+import { artigosPublicados } from '../../conteudo/textos';
+import Texto from '../../layouts/Texto.astro';
+
+export async function getStaticPaths() {
+  const artigos = await artigosPublicados();
+  return artigos.map((artigo) => ({
+    params: { id: artigo.id },
+    props: {
+      artigo,
+      substituto: artigos.find(({ id }) => id === artigo.data.substituidoPor),
+    },
+  }));
+}
+
+const { artigo, substituto } = Astro.props;
+const { titulo, resumo, assuntos, pensadoEm, revistoEm, pergunta } = artigo.data;
+const { Content, headings } = await render(artigo);
+---
+
+<Texto
+  tipo="artigo"
+  titulo={titulo}
+  descricao={resumo}
+  assuntos={assuntos}
+  pensadoEm={pensadoEm}
+  revistoEm={revistoEm}
+  indice={headings}
+  pergunta={pergunta}
+>
+  {
+    substituto && (
+      <Aviso tipo="atencao" slot="aviso">
+        <strong>Mudei de ideia sobre isto.</strong> O que penso hoje está em{' '}
+        <a href={`/artigos/${substituto.id}`}>{substituto.data.titulo}</a>
+      </Aviso>
+    )
+  }
+  <Content />
+</Texto>

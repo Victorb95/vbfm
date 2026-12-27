@@ -1,0 +1,35 @@
+# Site vbfm.dev
+
+Site pessoal do Victor Machado, com artigos, notas e projetos. O código e os nomes são em português, sem acento.
+
+O repositório é público. Não coloque aqui rascunhos, segredos, assuntos internos do trabalho, nem o nome completo ou o e-mail pessoal do Victor. Isso vale também para mensagens de commit e pull requests. O site mostra só "Victor Machado".
+
+## Quando o Victor disser "publica este texto"
+
+O rascunho fica em um documento do Claude. Só o texto pronto entra no repositório.
+
+1. Leia o documento indicado. Se não estiver claro qual é, pergunte.
+2. Crie uma branch só para esse texto.
+3. Grave o texto em `src/content/artigos`, `src/content/notas` ou `src/content/projetos`. **Não mude as palavras dele.** Se achar um erro, mostre e pergunte.
+4. Escolha um nome de arquivo curto, sem acento, como `entidade-rica.md`. O nome vira o endereço e não muda depois de publicado.
+5. Preencha os campos da tabela do `README.md`. Pergunte pelos que faltarem; não invente.
+6. Rode `npm run check`, `npm test` e `npm run build`.
+7. Abra um pull request só com esse texto e entregue ao Victor o endereço de teste.
+8. Junte na `main` apenas depois de o Victor dizer que sim. Juntar publica o texto.
+
+Para corrigir um texto publicado, siga os mesmos passos. Se a opinião mudou, preencha `revistoEm`. Se virou outro artigo, preencha `substituidoPor` no antigo.
+
+## Comandos
+
+- `npm run dev`: abre o site no computador. A busca não funciona nele, porque o índice nasce no build.
+- `npm run check`: confere os tipos.
+- `npm test`: testes das regras de conteúdo.
+- `npm run test:navegador`: testes no navegador, em 360 e 1280 px. Usa os textos de `tests/conteudo`, não os do site.
+
+Não rode `npm test` ao mesmo tempo que outro build.
+
+## Regras do visual
+
+- Cores só pelas variáveis de `src/estilos/tokens.css`. Azul é só para o que dá para tocar.
+- Nenhuma letra menor que 16 px. Botões e links de menu com pelo menos 44 px de altura.
+- `/pecas` mostra todas as peças e não existe na `main`.

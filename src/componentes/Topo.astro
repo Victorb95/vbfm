@@ -1,0 +1,25 @@
+---
+import { notasPublicadas, projetosPublicados } from '../conteudo/textos';
+import Logo from './Logo.astro';
+
+const temNotas = (await notasPublicadas()).length > 0;
+const temProjetos = (await projetosPublicados()).length > 0;
+
+const itens = [
+  { nome: 'Artigos', href: '/artigos' },
+  ...(temNotas ? [{ nome: 'Notas', href: '/notas' }] : []),
+  ...(temProjetos ? [{ nome: 'Projetos', href: '/projetos' }] : []),
+  { nome: 'Sobre', href: '/sobre' },
+];
+
+const atual = Astro.url.pathname.replace(/\.html$/, '');
+const marca = (href: string) =>
+  atual === href ? 'page' : atual.startsWith(`${href}/`) ? 'true' : undefined;
+---
+
+<header class="w topo">
+  <a href="/" aria-label="Página inicial"><Logo /></a>
+  <nav aria-label="Principal">
+    {itens.map(({ nome, href }) => <a href={href} aria-current={marca(href)}>{nome}</a>)}
+  </nav>
+</header>

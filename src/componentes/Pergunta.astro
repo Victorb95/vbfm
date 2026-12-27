@@ -1,0 +1,22 @@
+---
+import { enderecoDeEmail } from '../conteudo/contato';
+import { site } from '../site';
+import Botao from './Botao.astro';
+
+interface Props {
+  texto: string;
+  /** Vai no assunto do e-mail. */
+  assunto: string;
+  botao: string;
+}
+
+const { texto, assunto, botao } = Astro.props;
+---
+
+<aside class="vm-question">
+  <div class="pontos" aria-hidden="true"><i></i><i></i></div>
+  <div>
+    <p>{texto}</p>
+    {site.email && <Botao href={enderecoDeEmail(site.email, assunto)}>{botao}</Botao>}
+  </div>
+</aside>

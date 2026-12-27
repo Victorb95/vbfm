@@ -1,0 +1,36 @@
+.controles { display: flex; flex-direction: column; gap: 16px; max-width: 700px; padding-block: 28px 40px; }
+.controles label { font-size: 17px; color: var(--text-muted); }
+.controles input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid var(--field);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: 400 18px/1 var(--leitura);
+}
+.controles input::placeholder { color: var(--text-muted); opacity: 1; }
+.filtros { display: flex; flex-wrap: wrap; gap: 10px; }
+.filtros button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+  color: var(--text);
+  font: 400 17px/1 var(--leitura);
+  cursor: pointer;
+}
+.filtros button[aria-pressed='true'] { background: var(--talk-fill); color: var(--talk-ink); font-weight: 600; }
+
+.linha { display: grid; gap: 6px; padding-block: 28px; border-top: 1px solid var(--line); }
+.linha[hidden] { display: none; }
+.linha .meta { align-content: flex-start; }
+.linha .resumo { display: grid; gap: 8px; max-width: 740px; }
+.aviso-da-lista:not(.so-leitor) { padding-block: 28px; border-top: 1px solid var(--line); }
+
+@media (min-width: 800px) {
+  .linha { grid-template-columns: 210px minmax(0, 1fr); gap: 32px; padding-block: 36px; }
+  .linha .h3 { font-size: 26px; }
+}
