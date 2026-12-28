@@ -140,13 +140,13 @@ test('só os textos convidam a comentar', async ({ page }) => {
   }
 });
 
-test('o título que é link fica branco, com uma seta', async ({ page }) => {
+test('o título que é link fica branco, sem nada depois dele', async ({ page }) => {
   for (const endereco of ['/', '/posts', '/notas', '/projetos']) {
     await page.goto(endereco);
     const link = page.getByRole('main').locator(':is(.h2, .h3) a').first();
     await expect(link, endereco).toHaveCSS('color', 'rgb(233, 235, 237)');
-    const seta = await link.evaluate((a) => getComputedStyle(a, '::after').maskImage);
-    expect(seta, endereco).toContain('svg');
+    const depois = await link.evaluate((a) => getComputedStyle(a, '::after').content);
+    expect(depois, endereco).toBe('none');
   }
 });
 
