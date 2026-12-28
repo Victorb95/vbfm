@@ -75,9 +75,7 @@ test('o menu e os links das páginas em inglês ficam em inglês', async ({ page
   await page.goto('/en');
   const menu = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
   await expect(menu).toHaveText(['Posts', 'Notes', 'Projects', 'About']);
-  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText(
-    /This is how I think today\.\s*Until I find a better way\./,
-  );
+  await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('Latest writing');
   for (const origem of ['/en', '/en/posts', '/en/notes', '/en/projects', '/en/about', '/en/posts/order', '/en/projects/example']) {
     await page.goto(origem);
     const links = await page.locator('a[href^="/"]:not([hreflang])').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));

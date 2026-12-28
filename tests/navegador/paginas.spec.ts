@@ -1,28 +1,48 @@
 import { expect, test } from '@playwright/test';
 
-test('o início mostra a frase, o artigo mais novo, as notas e os projetos', async ({ page }) => {
+test('o início junta posts, notas e projetos, do mais novo para o mais antigo', async ({ page }) => {
   await page.goto('/');
   const principal = page.getByRole('main');
-  await expect(principal.getByRole('heading', { level: 1 })).toHaveText(
-    /É assim que penso hoje\.\s*Até encontrar um jeito melhor\./,
-  );
+  await expect(principal.getByRole('heading', { level: 1 })).toHaveText('Últimos textos');
+  // Os dois textos mais antigos ficam de fora: são 6 no total.
   await expect(principal.getByRole('heading', { level: 2 })).toHaveText([
     'Pedido & regras: quem cuida?',
-    'Notas',
-    'Projetos',
-  ]);
-  await expect(principal.getByRole('heading', { level: 3 })).toHaveText([
     'Ver logs do contêiner',
     'Nota solta',
+    'Texto curto',
     'Projeto exemplo',
     'Projeto simples',
   ]);
+  await expect(principal.locator('.vm-tipo')).toHaveText(['Artigo', 'Nota', 'Nota', 'Artigo', 'Projeto', 'Projeto']);
+  await expect(principal.getByRole('link', { name: 'Ver logs do contêiner' })).toHaveAttribute('href', '/notas/logs');
+  await expect(principal.getByRole('link', { name: 'Projeto exemplo' })).toHaveAttribute('href', '/projetos/exemplo');
 });
 
-test('o destaque do início mostra o nível e o tempo de leitura', async ({ page }) => {
+test('o início em inglês mostra só o que foi traduzido', async ({ page }) => {
+  await page.goto('/en');
+  const principal = page.getByRole('main');
+  await expect(principal.getByRole('heading', { level: 1 })).toHaveText('Latest writing');
+  await expect(principal.getByRole('heading', { level: 2 })).toHaveText([
+    'Order & rules: who takes care?',
+    'See the logs of a container',
+    'Example project',
+    'Why I stopped',
+    'What I used to think',
+  ]);
+});
+
+test('a apresentação sai do início e continua na descrição para o Google', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.ultimo .vm-leitura')).toContainText('Nível intermediário');
-  await expect(page.locator('.ultimo .vm-leitura')).toContainText('1 min de leitura');
+  await expect(page.getByRole('main')).not.toContainText('Sou o Victor Machado');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /^Sou o Victor Machado/);
+});
+
+test('o destaque do início é o texto mais novo, com nível e tempo de leitura', async ({ page }) => {
+  await page.goto('/');
+  const destaque = page.locator('.destaque');
+  await expect(destaque.getByRole('heading')).toHaveText('Pedido & regras: quem cuida?');
+  await expect(destaque.locator('.vm-leitura')).toContainText('Nível intermediário');
+  await expect(destaque.locator('.vm-leitura')).toContainText('1 min de leitura');
 });
 
 test('os endereços antigos de artigos levam aos posts', async ({ request }) => {
@@ -120,13 +140,13 @@ test('só os textos convidam a comentar', async ({ page }) => {
   }
 });
 
-test('o título que é link fica branco, com uma seta', async ({ page }) => {
+test('o título que é link fica branco, sem nada depois dele', async ({ page }) => {
   for (const endereco of ['/', '/posts', '/notas', '/projetos']) {
     await page.goto(endereco);
     const link = page.getByRole('main').locator(':is(.h2, .h3) a').first();
     await expect(link, endereco).toHaveCSS('color', 'rgb(233, 235, 237)');
-    const seta = await link.evaluate((a) => getComputedStyle(a, '::after').maskImage);
-    expect(seta, endereco).toContain('svg');
+    const depois = await link.evaluate((a) => getComputedStyle(a, '::after').content);
+    expect(depois, endereco).toBe('none');
   }
 });
 
