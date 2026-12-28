@@ -28,7 +28,8 @@
 .texto :is(iframe, video, embed, object) { max-width: 100%; }
 .texto sup { font-size: 16px; line-height: 1; }
 .texto hr { width: 100%; border: 0; border-top: 1px solid var(--line); }
-.texto table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 17px; }
+/* Aqui a palavra só quebra se não couber sozinha. Senão, o 10 vira 1 e 0 em uma coluna estreita. */
+.texto table { display: block; overflow-x: auto; overflow-wrap: break-word; border-collapse: collapse; font-size: 17px; }
 .texto :is(th, td) { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .texto :not(pre) > code {
   padding: 1px 6px;
