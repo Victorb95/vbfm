@@ -79,7 +79,7 @@ O nome do arquivo, na língua da tradução, vira o endereço. Os campos são os
 - Se um artigo tiver `revistoEm` depois de `traduzidoEm`, a página traduzida avisa que está atrasada. Atualize o texto e a data. Notas e projetos não têm esse aviso.
 - O destaque se escreve `> **Principle:** ...` em inglês e `> **Principio:** ...` em espanhol.
 - O espanhol é neutro, da América Latina, e trata o leitor por "tú".
-- Enquanto uma língua não tem nenhum texto, ela não aparece no botão de língua e o Google não vê as páginas dela.
+- Enquanto uma língua não tem nenhum texto, ela não aparece no seletor de língua e o Google não vê as páginas dela.
 
 As frases do site ficam em `src/idiomas`. Sobre e Privacidade têm um arquivo em cada língua: ao mudar um, mude os outros.
 

@@ -1,28 +1,34 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const lingua = (page: Page) => page.getByRole('banner').getByRole('navigation', { name: /^(Idioma|Language)$/ });
+/** Abre o seletor e escolhe uma língua. */
+async function trocarPara(page: Page, nome: string) {
+  await lingua(page).locator('summary').click();
+  await lingua(page).getByRole('link', { name: nome }).click();
+}
 const titulos = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 });
 
 test('o botão vai de cada língua às outras duas', async ({ page }) => {
   await page.goto('/en/posts/order');
-  await lingua(page).getByRole('link', { name: 'Español' }).click();
+  await trocarPara(page, 'Español');
   await expect(page).toHaveURL('/es/posts/pedido');
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-  await expect(lingua(page).locator('[aria-current]')).toHaveText('ES');
-  await lingua(page).getByRole('link', { name: 'Português' }).click();
+  await expect(lingua(page).locator('summary')).toHaveText('ES');
+  await expect(lingua(page).locator('[aria-current]')).toHaveText('Español');
+  await trocarPara(page, 'Português');
   await expect(page).toHaveURL('/posts/pedido');
 });
 
 test('texto sem espanhol leva à lista e avisa', async ({ page }) => {
   await page.goto('/en/posts/loose');
-  await lingua(page).getByRole('link', { name: 'Español' }).click();
+  await trocarPara(page, 'Español');
   await expect(page).toHaveURL('/es/posts?untranslated=1');
   await expect(page.getByText('Este texto todavía no está en español.')).toBeVisible();
 });
 
 test('texto em português e espanhol, mas não em inglês, também avisa no inglês', async ({ page }) => {
   await page.goto('/es/posts/texto-corto');
-  await lingua(page).getByRole('link', { name: 'English' }).click();
+  await trocarPara(page, 'English');
   await expect(page).toHaveURL('/en/posts?untranslated=1');
   await expect(page.getByText('This text isn’t available in English yet.')).toBeVisible();
 });
@@ -83,6 +89,7 @@ test('entrar em espanhol lembra o texto, também ao trocar de língua', async ({
   await page.goto('/es/entrar?volta=/es/proyectos/ejemplo%23comentarios');
   await expect(page.getByRole('link', { name: 'Continuar con GitHub' })).toHaveAttribute('href', '/api/entrar/github?volta=%2Fes%2Fproyectos%2Fejemplo%23comentarios');
   await expect(page.getByRole('link', { name: 'Volver al texto sin entrar' })).toHaveAttribute('href', '/es/proyectos/ejemplo#comentarios');
+  await lingua(page).locator('summary').click();
   for (const nome of ['Português', 'English']) {
     await expect(lingua(page).getByRole('link', { name: nome })).toHaveAttribute('href', /\?volta=%2Fes%2Fproyectos%2Fejemplo%23comentarios$/);
   }
