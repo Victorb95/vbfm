@@ -7,6 +7,7 @@ test.each([
   ['[a](/projetos/x#parte)', 'pt', 'projetos', 'x'],
   ['[a](https://vbfm.dev/notas/x "título")', 'pt', 'notas', 'x'],
   ['[a](/en/notes/x)', 'en', 'notas', 'x'],
+  ['[a](/es/proyectos/x)', 'es', 'projetos', 'x'],
   ['[a][b]\n\n[b]: /posts/x', 'pt', 'posts', 'x'],
   ['<a href="/posts/x">a</a>', 'pt', 'posts', 'x'],
 ])('acha o texto citado em %s', (corpo, idioma, pasta, id) => {

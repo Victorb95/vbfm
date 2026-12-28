@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Aviso from '../componentes/Aviso.astro';
 import { minutosDeLeitura } from '../conteudo/leitura';
 import { postsPublicados, type Post } from '../conteudo/textos';
-import { frases, SO_EM_INGLES } from '../idiomas/frases';
+import { frases, frasesDaTraducao } from '../idiomas/frases';
 import { CODIGOS, idiomaDoCaminho, type Idioma } from '../idiomas/idioma';
 import { rota } from '../idiomas/rotas';
 import Texto from '../layouts/Texto.astro';
@@ -18,6 +18,7 @@ const { nivel, revistoEm, substituidoPor } = post.data.tipo === 'artigo' ? post.
 const { Content, headings } = await render(post.entrada);
 const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
+const daTraducao = idioma === 'pt' ? undefined : frasesDaTraducao(idioma);
 const publicado = async (lingua: Idioma) =>
   (await postsPublicados(lingua)).find(({ original }) => original === substituidoPor);
 const substituto = await publicado(idioma);
@@ -48,19 +49,19 @@ const soEmPortugues = substituto ? undefined : await publicado('pt');
     )
   }
   {
-    soEmPortugues && (
+    soEmPortugues && daTraducao && (
       <Aviso tipo="atencao" slot="aviso">
         <strong>{t.mudeiDeIdeia}</strong> {t.oQuePensoHoje}{' '}
         <a href={rota('pt', 'posts', soEmPortugues.id)} hreflang={CODIGOS.pt} lang={CODIGOS.pt}>{soEmPortugues.data.titulo}</a>{' '}
-        {SO_EM_INGLES.emPortugues}
+        {daTraducao.emPortugues}
       </Aviso>
     )
   }
   {
-    post.atrasada && (
+    post.atrasada && daTraducao && (
       <Aviso tipo="atencao" slot="aviso">
-        {SO_EM_INGLES.traducaoAtrasada}{' '}
-        <a href={rota('pt', 'posts', post.original)} hreflang={CODIGOS.pt}>{SO_EM_INGLES.lerOriginal}</a>
+        {daTraducao.traducaoAtrasada}{' '}
+        <a href={rota('pt', 'posts', post.original)} hreflang={CODIGOS.pt}>{daTraducao.lerOriginal}</a>
       </Aviso>
     )
   }

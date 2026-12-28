@@ -145,6 +145,14 @@ describe('quando não dá certo, volta para Entrar sem criar conta', () => {
     });
   });
 
+  test('quem veio de uma página em espanhol volta para Entrar em espanhol', async () => {
+    const { cookie } = await sair('github', '/es/proyectos/biblioteca');
+    expect(await voltar('github', 'code=abc&state=outro', cookie)).toMatchObject({
+      para: '/es/entrar?erro=1&volta=%2Fes%2Fproyectos%2Fbiblioteca',
+      token: undefined,
+    });
+  });
+
   test('state diferente ou de outro provedor', async () => {
     const { destino, cookie } = await sair('github');
     expect(await voltar('github', 'code=abc&state=outro', cookie)).toMatchObject({ para: falhou, token: undefined });

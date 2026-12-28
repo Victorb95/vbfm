@@ -1,0 +1,78 @@
+---
+import '../../estilos/texto.css';
+import { formatarData } from '../../conteudo/datas';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../site';
+
+// A mesma política de src/pages/privacidade.astro. Ao mudar uma, mude as outras.
+const atualizadaEm = new Date('2026-12-28');
+---
+
+<Base titulo="Cómo cuido tus datos" descricao="Qué guarda este sitio de quien comenta o da me gusta, por qué y cómo borrarlo.">
+  <section class="w pagina">
+    <div class="texto privacidade">
+      <h1 class="titulo">Cómo cuido tus datos</h1>
+      <p class="lead">Para leer, no necesitas identificarte. Solo guardo datos de quien entra para comentar o dar me gusta.</p>
+
+      <h2>Qué guardo</h2>
+      <ul>
+        <li>Tu nombre, la dirección de tu foto y el número de tu cuenta de GitHub o de Google.</li>
+        <li>Tus comentarios, con fecha y hora, y las denuncias que hagas.</li>
+        <li>Lo que te gustó, sin fecha. Todos ven el total de me gusta, y nadie ve quién los dio.</li>
+        <li>La hora en que enviaste cada comentario o denuncia, para el límite por hora.</li>
+      </ul>
+      <p>
+        No recibo tu contraseña ni te pido tu correo. El acceso que me da GitHub o Google solo sirve para
+        leer esos datos cuando entras, y no se guarda.
+      </p>
+
+      <h2>Para qué lo uso</h2>
+      <p>
+        Para mostrar quién escribió cada comentario, contar un me gusta por persona y cuidar lo que se publica aquí. No vendo
+        tus datos, no hago publicidad y no hago seguimiento de lo que lees.
+      </p>
+
+      <h2>Qué queda en tu navegador</h2>
+      <p>
+        Dos cookies que recuerdan que entraste, durante 30 días o hasta que salgas. Una guarda tu sesión, y la
+        otra solo le avisa a la página que muestre tu nombre arriba. Mientras entras existe una más, que dura
+        10 minutos.
+      </p>
+      <p>
+        El comentario que todavía no enviaste se guarda solo en tu navegador, hasta que lo envíes o cierres
+        la pestaña.
+      </p>
+
+      <h2>Quién más participa</h2>
+      <ul>
+        <li>Cloudflare aloja el sitio y la base de datos, y puede usar servidores fuera de Brasil.</li>
+        <li>
+          Cuando empiezas a escribir, Cloudflare comprueba que eres una persona, con Turnstile. Para eso,
+          recibe datos técnicos de tu navegador, como la dirección IP.
+        </li>
+        <li>GitHub y Google saben que entraste aquí con su cuenta.</li>
+        <li>
+          Las fotos de los comentarios vienen de GitHub y de Google. Al leer los comentarios, tu navegador
+          las busca directamente allí.
+        </li>
+      </ul>
+
+      <h2>Cómo borrarlo</h2>
+      <p>
+        Puedes eliminar cada comentario, quitar cada me gusta o borrar todo de una vez en la página de <a href="/es/cuenta">tu cuenta</a>.
+        Los datos salen del sitio de inmediato. Las copias de recuperación de la base de datos pueden tardar hasta 7 días en desaparecer.
+      </p>
+      <p>
+        Si se bloqueó tu cuenta para comentar y dar me gusta, guardo solo su número de GitHub o de Google y
+        la fecha, para que el bloqueo siga vigente.
+      </p>
+
+      <h2>Hablar conmigo</h2>
+      <p>
+        El responsable de este sitio es {site.autor}. Para preguntar, corregir o pedir una copia de tus
+        datos, escribe a <a href={`mailto:${site.email}`}>{site.email}</a>.
+      </p>
+      <p class="muted">Actualizada el {formatarData(atualizadaEm, 'es')}.</p>
+    </div>
+  </section>
+</Base>

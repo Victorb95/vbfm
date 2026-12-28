@@ -1,16 +1,16 @@
 ---
-import { SO_EM_INGLES } from '../idiomas/frases';
+import { frasesDaTraducao } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
 import Aviso from './Aviso.astro';
 
-// O botão de língua traz para cá quem estava em um texto que só existe em português.
-const ingles = idiomaDoCaminho(Astro.url.pathname) === 'en';
+// O seletor de língua traz para cá quem estava em um texto que não existe nesta língua.
+const idioma = idiomaDoCaminho(Astro.url.pathname);
 ---
 
 {
-  ingles && (
+  idioma !== 'pt' && (
     <div class="sem-traducao" hidden>
-      <Aviso tipo="atencao">{SO_EM_INGLES.semTraducao}</Aviso>
+      <Aviso tipo="atencao">{frasesDaTraducao(idioma).semTraducao}</Aviso>
     </div>
   )
 }

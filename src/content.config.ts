@@ -4,6 +4,7 @@ import { z } from 'astro/zod';
 import { conferirPasta } from './conteudo/arquivos';
 import { lerData } from './conteudo/datas';
 import { NIVEIS } from './conteudo/niveis';
+import type { LinguaTraduzida } from './idiomas/idioma';
 
 const raiz = process.env.CONTEUDO ?? './src/content';
 
@@ -106,35 +107,48 @@ const projetos = defineCollection({
 // O que não muda com a língua, como nível e datas, vem do texto original. Ver src/conteudo/traducoes.ts.
 const daTraducao = { traducaoDe: texto, traduzidoEm: data, titulo: texto };
 
-// O artigo precisa de todos os campos. Quem confere é juntar(), que conhece o tipo do original.
-const postsEn = defineCollection({
-  loader: textosDe('en/posts'),
-  schema: z.strictObject({
-    ...daTraducao,
-    resumo: opcional(texto),
-    assuntos: opcional(z.array(texto)).transform((assuntos) => assuntos ?? []),
-    pergunta: opcional(texto),
+const traducoesPara = (idioma: LinguaTraduzida) => ({
+  // O artigo precisa de todos os campos. Quem confere é juntar(), que conhece o tipo do original.
+  posts: defineCollection({
+    loader: textosDe(`${idioma}/posts`),
+    schema: z.strictObject({
+      ...daTraducao,
+      resumo: opcional(texto),
+      assuntos: opcional(z.array(texto)).transform((assuntos) => assuntos ?? []),
+      pergunta: opcional(texto),
+    }),
+  }),
+  notas: defineCollection({
+    loader: textosDe(`${idioma}/notas`),
+    schema: z.strictObject({
+      ...daTraducao,
+      resumo: opcional(texto),
+      assuntos: opcional(z.array(texto)).transform((assuntos) => assuntos ?? []),
+    }),
+  }),
+  projetos: defineCollection({
+    loader: textosDe(`${idioma}/projetos`),
+    schema: z.strictObject({
+      ...daTraducao,
+      resumo: texto,
+      pergunta: texto,
+      ondeRoda: opcional(texto),
+      imagemDescricao: opcional(texto),
+    }),
   }),
 });
 
-const notasEn = defineCollection({
-  loader: textosDe('en/notas'),
-  schema: z.strictObject({
-    ...daTraducao,
-    resumo: opcional(texto),
-    assuntos: opcional(z.array(texto)).transform((assuntos) => assuntos ?? []),
-  }),
-});
+const en = traducoesPara('en');
+const es = traducoesPara('es');
 
-const projetosEn = defineCollection({
-  loader: textosDe('en/projetos'),
-  schema: z.strictObject({
-    ...daTraducao,
-    resumo: texto,
-    pergunta: texto,
-    ondeRoda: opcional(texto),
-    imagemDescricao: opcional(texto),
-  }),
-});
-
-export const collections = { posts, notas, projetos, postsEn, notasEn, projetosEn };
+export const collections = {
+  posts,
+  notas,
+  projetos,
+  postsEn: en.posts,
+  notasEn: en.notas,
+  projetosEn: en.projetos,
+  postsEs: es.posts,
+  notasEs: es.notas,
+  projetosEs: es.projetos,
+};

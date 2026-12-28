@@ -45,8 +45,8 @@ export function conferirTexto(pasta: string, nome: string, texto: string): void 
 
 export async function conferirPasta(raiz: string, pasta: string): Promise<void> {
   const nomes = await readdir(join(raiz, pasta), { recursive: true }).catch((erro: NodeJS.ErrnoException) => {
-    // As pastas em inglês podem não existir enquanto não há tradução.
-    if (erro.code === 'ENOENT' && pasta.startsWith('en/')) return [];
+    // As pastas das traduções podem não existir enquanto não há tradução.
+    if (erro.code === 'ENOENT' && /^(en|es)\//.test(pasta)) return [];
     throw erro;
   });
   for (const nome of nomes.filter((nome) => EH_TEXTO.test(nome))) {

@@ -6,13 +6,16 @@ import '../estilos/tokens.css';
 import '../estilos/base.css';
 import '../estilos/pecas.css';
 import { ehProducao } from '../ambiente';
-import { temIngles, versaoEm } from '../conteudo/textos';
+import { idiomasPublicados, versaoEm } from '../conteudo/textos';
 import Rodape from '../componentes/Rodape.astro';
 import Topo from '../componentes/Topo.astro';
 import { frases } from '../idiomas/frases';
-import { CODIGOS, idiomaDoCaminho } from '../idiomas/idioma';
-import { naOutraLingua, outraLingua, parDaPagina, rota, type Pasta } from '../idiomas/rotas';
+import { CODIGOS, IDIOMAS, idiomaDoCaminho, type Idioma } from '../idiomas/idioma';
+import { paginaEm, rota, type Pasta } from '../idiomas/rotas';
 import { site } from '../site';
+
+// O Facebook não aceita só "es". es_LA é o espanhol da América Latina.
+const LOCAIS: Record<Idioma, string> = { pt: 'pt_BR', en: 'en_US', es: 'es_LA' };
 
 interface Props {
   titulo: string;
@@ -32,13 +35,25 @@ const tituloDaAba = titulo === site.autor ? titulo : `${titulo} | ${site.autor}`
 const caminho = Astro.url.pathname.replace(/^\/index\.html$/, '/').replace(/\.html$/, '');
 const enderecoOficial = new URL(caminho, Astro.site).href;
 
-const outra = outraLingua(idioma);
-const comIngles = await temIngles();
-// Null quando a página só existe nesta língua.
-const par = texto ? await versaoEm(outra, texto.pasta, texto.original) : parDaPagina(caminho);
-const semPar = texto ? `${rota(outra, texto.pasta)}?untranslated=1` : naOutraLingua(caminho);
-const versoes = comIngles && !foraDaBusca && par !== null && { [idioma]: caminho, [outra]: par };
-const escondida = foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH) || (idioma === 'en' && !comIngles);
+const publicados = await idiomasPublicados();
+// O href é null quando a página não existe nessa língua.
+const versoes = await Promise.all(
+  IDIOMAS.map(async (lingua) => ({
+    idioma: lingua,
+    href: lingua === idioma ? caminho : texto ? await versaoEm(lingua, texto.pasta, texto.original) : paginaEm(lingua, caminho),
+  })),
+);
+// O português vem primeiro e existe sempre, por isso também é o x-default.
+const paraOGoogle = publicados.includes(idioma)
+  ? versoes.filter((versao) => versao.href !== null && publicados.includes(versao.idioma))
+  : [];
+const noBotao = versoes
+  .filter((versao) => versao.idioma === idioma || publicados.includes(versao.idioma))
+  .map((versao) => ({
+    idioma: versao.idioma,
+    href: versao.href ?? (texto ? `${rota(versao.idioma, texto.pasta)}?untranslated=1` : rota(versao.idioma, 'inicio')),
+  }));
+const escondida = foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH) || !publicados.includes(idioma);
 ---
 
 <!doctype html>
@@ -51,11 +66,12 @@ const escondida = foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH) || (
     <meta name="theme-color" content="#16181b" />
     {!caminho.endsWith('/404') && <link rel="canonical" href={enderecoOficial} />}
     {
-      versoes && (
+      !foraDaBusca && paraOGoogle.length > 1 && (
         <>
-          <link rel="alternate" hreflang={CODIGOS.pt} href={new URL(versoes.pt, Astro.site).href} />
-          <link rel="alternate" hreflang={CODIGOS.en} href={new URL(versoes.en, Astro.site).href} />
-          <link rel="alternate" hreflang="x-default" href={new URL(versoes.pt, Astro.site).href} />
+          {paraOGoogle.map(({ idioma, href }) => (
+            <link rel="alternate" hreflang={CODIGOS[idioma]} href={new URL(href!, Astro.site).href} />
+          ))}
+          <link rel="alternate" hreflang="x-default" href={new URL(paraOGoogle[0].href!, Astro.site).href} />
         </>
       )
     }
@@ -64,7 +80,7 @@ const escondida = foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH) || (
     <meta property="og:type" content={tipo} />
     <meta property="og:url" content={enderecoOficial} />
     <meta property="og:site_name" content={site.autor} />
-    <meta property="og:locale" content={idioma === 'pt' ? 'pt_BR' : 'en_US'} />
+    <meta property="og:locale" content={LOCAIS[idioma]} />
     <link rel="alternate" type="application/rss+xml" title={site.autor} href={rota(idioma, 'rss')} />
     <link rel="icon" sizes="48x48" href="/favicon.ico" />
     <link rel="icon" sizes="any" type="image/svg+xml" href="/icone.svg" />
@@ -73,7 +89,7 @@ const escondida = foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH) || (
   </head>
   <body>
     <a class="pular" href="#conteudo">{t.pularParaOTexto}</a>
-    <Topo outraVersao={comIngles || idioma === 'en' ? (par ?? semPar) : undefined} />
+    <Topo versoes={noBotao} />
     <main id="conteudo" tabindex="-1"><slot /></main>
     <Rodape />
   </body>

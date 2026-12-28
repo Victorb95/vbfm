@@ -29,6 +29,20 @@ const en: typeof pt = {
   suaConta: 'Your account',
 };
 
+const es: typeof pt = {
+  copiar: 'Copiar',
+  copiado: 'Copiado',
+  codigoCopiado: 'Código copiado',
+  naoCopiou: 'No se copió',
+  naoFoiPossivelCopiar: 'No se pudo copiar el código',
+  buscaNaoCarregou: 'La búsqueda no cargó. La lista completa sigue aquí.',
+  umTexto: '1 texto encontrado',
+  variosTextos: (quantos) => `${quantos} textos encontrados`,
+  voltarAoTexto: 'Volver al texto sin entrar',
+  entrar: 'Entrar',
+  suaConta: 'Tu cuenta',
+};
+
 export const idiomaDaPagina = (): Idioma => idiomaDoCaminho(location.pathname);
 
-export const frasesDoNavegador = () => ({ pt, en })[idiomaDaPagina()];
+export const frasesDoNavegador = () => ({ pt, en, es })[idiomaDaPagina()];

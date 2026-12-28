@@ -68,7 +68,17 @@ const EM_INGLES: Trocas = [
   ['sh', ['shes']],
 ];
 
-const TROCAS: Record<Idioma, Trocas> = { pt: EM_PORTUGUES, en: EM_INGLES };
+// Depois de consoante, o plural ganha es, e o z vira c: error/errores, función/funciones, vez/veces.
+const EM_ESPANHOL: Trocas = [
+  ...['d', 'j', 'l', 'n', 'r', 's', 'y'].flatMap((fim): Trocas => [
+    [fim, [`${fim}es`]],
+    [`${fim}es`, [fim]],
+  ]),
+  ['z', ['ces']],
+  ['ces', ['z']],
+];
+
+const TROCAS: Record<Idioma, Trocas> = { pt: EM_PORTUGUES, en: EM_INGLES, es: EM_ESPANHOL };
 
 /** A palavra e as formas prováveis no singular e no plural. O Pagefind não liga umas às outras. */
 export function variantes(palavra: string, idioma: Idioma = 'pt'): string[] {

@@ -1,18 +1,24 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { entrarComo, nome } from './contas';
 
 const lingua = (page: Page) => page.getByRole('banner').getByRole('navigation', { name: /^(Idioma|Language)$/ });
+/** Abre o seletor e escolhe uma língua. */
+async function trocarPara(page: Page, nome: string) {
+  await lingua(page).locator('summary').click();
+  await lingua(page).getByRole('link', { name: nome }).click();
+}
 const titulos = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 });
-const SEM_TRADUCAO = 'This text is only available in Portuguese.';
+const SEM_TRADUCAO = 'This text isn’t available in English yet.';
 
 test('o botão leva ao mesmo artigo na outra língua e traz de volta', async ({ page }) => {
   await page.goto('/posts/pedido');
   await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
-  await lingua(page).getByRole('link', { name: 'English' }).click();
+  await trocarPara(page, 'English');
   await expect(page).toHaveURL('/en/posts/order');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Order & rules: who takes care?');
-  await lingua(page).getByRole('link', { name: 'Português' }).click();
+  await trocarPara(page, 'Português');
   await expect(page).toHaveURL('/posts/pedido');
 });
 
@@ -20,7 +26,7 @@ test('o botão funciona sem JavaScript', async ({ browser, baseURL }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
   const page = await contexto.newPage();
   await page.goto(`${baseURL}/posts/pedido`);
-  await lingua(page).getByRole('link', { name: 'English' }).click();
+  await trocarPara(page, 'English');
   await expect(page).toHaveURL('/en/posts/order');
   await contexto.close();
 });
@@ -32,7 +38,7 @@ for (const [original, lista] of [
 ]) {
   test(`${original}, sem tradução, leva à lista em inglês e avisa`, async ({ page }) => {
     await page.goto(original);
-    await lingua(page).getByRole('link', { name: 'English' }).click();
+    await trocarPara(page, 'English');
     await expect(page).toHaveURL(`${lista}?untranslated=1`);
     await expect(page.getByText(SEM_TRADUCAO)).toBeVisible();
     await page.goto(lista);
@@ -41,21 +47,22 @@ for (const [original, lista] of [
   });
 }
 
-test('as páginas fixas têm par nas duas línguas', async ({ page }) => {
-  for (const [pt, en] of [
-    ['/', '/en'],
-    ['/posts', '/en/posts'],
-    ['/notas', '/en/notes'],
-    ['/projetos', '/en/projects'],
-    ['/sobre', '/en/about'],
-    ['/privacidade', '/en/privacy'],
-    ['/entrar', '/en/sign-in'],
-    ['/conta', '/en/account'],
+test('as páginas fixas têm par em cada língua', async ({ page }) => {
+  for (const enderecos of [
+    ['/', '/en', '/es'],
+    ['/posts', '/en/posts', '/es/posts'],
+    ['/notas', '/en/notes', '/es/notas'],
+    ['/projetos', '/en/projects', '/es/proyectos'],
+    ['/sobre', '/en/about', '/es/sobre-mi'],
+    ['/privacidade', '/en/privacy', '/es/privacidad'],
+    ['/entrar', '/en/sign-in', '/es/entrar'],
+    ['/conta', '/en/account', '/es/cuenta'],
   ]) {
-    await page.goto(pt);
-    await expect(lingua(page).getByRole('link'), pt).toHaveAttribute('href', en);
-    await page.goto(en);
-    await expect(lingua(page).getByRole('link'), en).toHaveAttribute('href', pt);
+    for (const endereco of enderecos) {
+      await page.goto(endereco);
+      const links = await lingua(page).locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')));
+      expect(links, endereco).toEqual(enderecos.filter((outro) => outro !== endereco));
+    }
   }
 });
 
@@ -122,12 +129,42 @@ test('endereço em inglês que não existe responde 404 em inglês', async ({ pa
   await expect(page).toHaveURL('/en');
 });
 
-test('a língua atual e a outra têm área de toque de 44 px', async ({ page }) => {
+test('o seletor mostra a língua atual, abre a lista e tem área de toque de 44 px', async ({ page }) => {
   await page.goto('/');
-  await expect(lingua(page).locator('[aria-current]')).toHaveText('PT');
-  const caixa = (await lingua(page).getByRole('link').boundingBox())!;
-  expect(caixa.height).toBeGreaterThanOrEqual(44);
-  expect(caixa.width).toBeGreaterThanOrEqual(44);
+  const botao = lingua(page).locator('summary');
+  await expect(botao).toHaveText('PT');
+  await expect(lingua(page).getByRole('link')).toHaveCount(0);
+  await botao.click();
+  await expect(lingua(page).getByRole('listitem')).toHaveText(['Português', 'English', 'Español']);
+  await expect(lingua(page).locator('[aria-current]')).toHaveText('Português');
+  for (const alvo of [botao, ...(await lingua(page).getByRole('link').all())]) {
+    const caixa = (await alvo.boundingBox())!;
+    expect(caixa.height).toBeGreaterThanOrEqual(44);
+    expect(caixa.width).toBeGreaterThanOrEqual(44);
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  const { violations } = await new AxeBuilder({ page }).include('.lingua').analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+});
+
+test('o seletor fecha com Esc, com um toque fora e quando o foco sai', async ({ page }) => {
+  await page.goto('/');
+  const botao = lingua(page).locator('summary');
+  const opcao = lingua(page).getByRole('link', { name: 'Español' });
+  await botao.focus();
+  await page.keyboard.press('Enter');
+  await expect(opcao).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Escape');
+  await expect(opcao).toBeHidden();
+  await expect(botao).toBeFocused();
+  await botao.click();
+  await expect(opcao).toBeVisible();
+  await page.mouse.click(5, 500);
+  await expect(opcao).toBeHidden();
+  await botao.click();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Tab');
+  await expect(opcao).toBeHidden();
 });
 
 test('o Google e quem compartilha recebem a língua certa', async ({ page }) => {
@@ -135,13 +172,13 @@ test('o Google e quem compartilha recebem a língua certa', async ({ page }) => 
   await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', 'https://vbfm.dev/en/posts/order');
   await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_US');
   await expect(page.locator('link[type="application/rss+xml"]')).toHaveAttribute('href', '/en/rss.xml');
-  for (const endereco of ['/en/posts/order', '/posts/pedido']) {
+  for (const endereco of ['/en/posts/order', '/posts/pedido', '/es/posts/pedido']) {
     await page.goto(endereco);
-    for (const [codigo, versao] of [['pt-BR', '/posts/pedido'], ['en', '/en/posts/order'], ['x-default', '/posts/pedido']]) {
+    for (const [codigo, versao] of [['pt-BR', '/posts/pedido'], ['en', '/en/posts/order'], ['es', '/es/posts/pedido'], ['x-default', '/posts/pedido']]) {
       await expect(page.locator(`link[rel=alternate][hreflang="${codigo}"]`)).toHaveAttribute('href', `https://vbfm.dev${versao}`);
     }
   }
-  await page.goto('/posts/sem-subtitulos');
+  await page.goto('/notas/solta');
   await expect(page.locator('link[hreflang]')).toHaveCount(0);
 });
 
@@ -216,7 +253,7 @@ test('entrar em inglês lembra o artigo e, sem ele, volta ao início em inglês'
 
 test('trocar de língua em Entrar não perde o artigo', async ({ page }) => {
   await page.goto('/entrar?volta=/posts/pedido%23comentarios');
-  await page.getByRole('navigation', { name: 'Idioma' }).getByRole('link').click();
+  await trocarPara(page, 'English');
   await expect(page).toHaveURL('/en/sign-in?volta=%2Fposts%2Fpedido%23comentarios');
   await expect(page.getByRole('link', { name: 'Back to the text without signing in' })).toHaveAttribute(
     'href',
@@ -276,19 +313,22 @@ test('as duas versões do artigo mostram os mesmos comentários, cada uma na sua
   await expect(page.getByRole('region', { name: 'Comentários' }).getByRole('article').filter({ hasText: texto })).toBeVisible();
 });
 
-test('o topo em inglês cabe em uma linha e mostra a entrada e a conta em inglês', async ({ page, context }, info) => {
-  await page.goto('/en/posts/order');
+for (const [endereco, entrar, entrada, conta, daConta] of [
+  ['/en/posts/order', 'Sign in', '/en/sign-in', /^Your account: Maximiliano/, '/en/account'],
+  ['/es/posts/pedido', 'Entrar', '/es/entrar', /^Tu cuenta: Maximiliano/, '/es/cuenta'],
+] as const) test(`o topo de ${endereco} cabe em uma linha e mostra a entrada e a conta na mesma língua`, async ({ page, context }, info) => {
+  await page.goto(endereco);
   const topo = page.getByRole('banner');
   const mesmaLinha = async () => {
-    const [logo, conta] = [await topo.locator('a').first().boundingBox(), await topo.locator('#conta-no-topo').boundingBox()];
+    const [logo, entrada] = [await topo.locator('a').first().boundingBox(), await topo.locator('#conta-no-topo').boundingBox()];
     const lingua = (await topo.locator('.lingua').boundingBox())!;
-    expect(conta!.x).toBeGreaterThanOrEqual(lingua.x + lingua.width);
-    expect(Math.abs(logo!.y + logo!.height / 2 - (conta!.y + conta!.height / 2))).toBeLessThan(8);
+    expect(entrada!.x).toBeGreaterThanOrEqual(lingua.x + lingua.width);
+    expect(Math.abs(logo!.y + logo!.height / 2 - (entrada!.y + entrada!.height / 2))).toBeLessThan(8);
   };
-  await expect(topo.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/en/sign-in?volta=%2Fen%2Fposts%2Forder');
+  await expect(topo.getByRole('link', { name: entrar })).toHaveAttribute('href', `${entrada}?volta=${encodeURIComponent(endereco)}`);
   await mesmaLinha();
   await entrarComo('nomeLongo', context, info);
   await page.reload();
-  await expect(topo.getByRole('link', { name: /^Your account: Maximiliano/ })).toHaveAttribute('href', '/en/account');
+  await expect(topo.getByRole('link', { name: conta })).toHaveAttribute('href', daConta);
   await mesmaLinha();
 });

@@ -19,6 +19,7 @@ export const site: Site = {
   descricao: {
     pt: 'Sou o Victor Machado e trabalho com tecnologia. Escrevo aqui para organizar o que penso, consultar depois e ouvir quem pensa diferente.',
     en: 'I’m Victor Machado and I work in technology. I write here to organize what I think, to come back to it later, and to hear from people who think differently.',
+    es: 'Soy Victor Machado y trabajo con tecnología. Escribo aquí para organizar lo que pienso, consultarlo después y escuchar a quienes piensan diferente.',
   },
   email: 'contato@vbfm.dev',
   github: 'https://github.com/Victorb95',

@@ -1,34 +1,61 @@
 ---
 import { frases } from '../idiomas/frases';
 import { CODIGOS, idiomaDoCaminho, type Idioma } from '../idiomas/idioma';
-import { outraLingua } from '../idiomas/rotas';
+
+export type Versao = { idioma: Idioma; href: string };
 
 interface Props {
-  /** Endereço na outra língua. */
-  href: string;
+  /** Endereço em cada língua, com a atual. */
+  versoes: Versao[];
 }
 
-const { href } = Astro.props;
+const { versoes } = Astro.props;
 const atual = idiomaDoCaminho(Astro.url.pathname);
-const outra = outraLingua(atual);
-const NOMES: Record<Idioma, string> = { pt: 'Português', en: 'English' };
-const opcoes: Idioma[] = ['pt', 'en'];
+const NOMES: Record<Idioma, string> = { pt: 'Português', en: 'English', es: 'Español' };
+const rotulo = frases(atual).idioma;
 ---
 
-<nav class="lingua" aria-label={frases(atual).idioma}>
-  <svg class="vm-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="9"></circle>
-    <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"></path>
-  </svg>
-  {
-    opcoes.map((idioma) =>
-      idioma === outra ? (
-        <a href={href} lang={CODIGOS[idioma]} hreflang={CODIGOS[idioma]} aria-label={`${idioma.toUpperCase()}, ${NOMES[idioma]}`}>
-          {idioma.toUpperCase()}
-        </a>
-      ) : (
-        <span aria-current="true">{idioma.toUpperCase()}</span>
-      ),
-    )
-  }
+<nav class="lingua" aria-label={rotulo}>
+  {/* O details abre e fecha sem JavaScript. */}
+  <details>
+    <summary aria-label={`${rotulo}: ${atual.toUpperCase()}, ${NOMES[atual]}`}>
+      <svg class="vm-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"></path>
+      </svg>
+      {atual.toUpperCase()}
+      <svg class="vm-icon seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
+    </summary>
+    <ul>
+      {
+        versoes.map(({ idioma, href }) => (
+          <li>
+            {idioma === atual ? (
+              <span aria-current="true">{NOMES[idioma]}</span>
+            ) : (
+              <a href={href} lang={CODIGOS[idioma]} hreflang={CODIGOS[idioma]}>{NOMES[idioma]}</a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </details>
 </nav>
+
+<script>
+  const seletor = document.querySelector<HTMLDetailsElement>('.lingua details');
+  if (seletor) {
+    const fechar = () => (seletor.open = false);
+    document.addEventListener('click', ({ target }) => {
+      if (!seletor.contains(target as Node)) fechar();
+    });
+    seletor.addEventListener('focusout', ({ relatedTarget }) => {
+      if (relatedTarget && !seletor.contains(relatedTarget as Node)) fechar();
+    });
+    seletor.addEventListener('keydown', ({ key }) => {
+      if (key !== 'Escape' || !seletor.open) return;
+      fechar();
+      seletor.querySelector('summary')!.focus();
+    });
+  }
+</script>

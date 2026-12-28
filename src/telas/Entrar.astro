@@ -52,7 +52,7 @@ const ligado = temServidor(process.env.WORKERS_CI_BRANCH);
   document.getElementById('falhou')!.hidden = !consulta.has('erro');
 
   const pedida = voltaSegura(consulta.get('volta'));
-  // Sem volta, quem entra em inglês continua em inglês.
+  // Sem volta, quem entra em uma tradução continua nela.
   const volta = pedida === '/' ? rota(idiomaDaPagina(), 'inicio') : pedida;
   if (volta !== '/') {
     for (const link of document.querySelectorAll<HTMLAnchorElement>('.provedores a')) {
@@ -61,10 +61,11 @@ const ligado = temServidor(process.env.WORKERS_CI_BRANCH);
   }
   // Trocar de língua aqui não pode perder o texto de onde a pessoa veio.
   if (pedida !== '/') {
-    const lingua = document.querySelector<HTMLAnchorElement>('.lingua a');
-    if (lingua) lingua.search = `?volta=${encodeURIComponent(pedida)}`;
+    for (const lingua of document.querySelectorAll<HTMLAnchorElement>('.lingua a')) {
+      lingua.search = `?volta=${encodeURIComponent(pedida)}`;
+    }
   }
-  if (/\/(posts|artigos|articles|notas|notes|projetos|projects)\//.test(volta)) {
+  if (/\/(posts|artigos|articles|notas|notes|projetos|projects|proyectos)\//.test(volta)) {
     const voltar = document.getElementById('voltar')!;
     voltar.setAttribute('href', volta);
     voltar.textContent = frasesDoNavegador().voltarAoTexto;

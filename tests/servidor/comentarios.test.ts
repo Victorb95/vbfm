@@ -56,6 +56,8 @@ describe('comentar', () => {
     const token = await banida();
     const resposta = await pedir('POST', CONVERSA, { token, corpo: oi, ambiente: ligado, idioma: 'en' });
     expect(await resposta.json()).toEqual({ erro: 'Your account can no longer comment or like on this site.' });
+    const emEspanhol = await pedir('POST', CONVERSA, { token, corpo: oi, ambiente: ligado, idioma: 'es' });
+    expect(await emEspanhol.json()).toEqual({ erro: 'Tu cuenta ya no puede comentar ni dar me gusta en este sitio.' });
   });
 
   test('quem é banido enquanto envia não publica', async () => {

@@ -41,7 +41,7 @@ export function passouDoLimite(papel: Papel, naUltimaHora: number): boolean {
 
 // Os endereços com artigos e articles são antigos e levam aos novos.
 const VOLTAS =
-  /^\/(conta|banidos|en|en\/account|((posts|artigos|notas|projetos)|en\/(posts|articles|notes|projects))\/[a-z0-9-]+(#(comentarios|curtir|c-[a-z0-9-]+))?)?$/;
+  /^\/(conta|banidos|en|en\/account|es|es\/cuenta|((posts|artigos|notas|projetos)|en\/(posts|articles|notes|projects)|es\/(posts|notas|proyectos))\/[a-z0-9-]+(#(comentarios|curtir|c-[a-z0-9-]+))?)?$/;
 
 /** Só aceita páginas deste site, para o login não servir de atalho para outro endereço. */
 export function voltaSegura(valor: string | null): string {

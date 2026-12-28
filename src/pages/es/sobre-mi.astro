@@ -1,0 +1,75 @@
+---
+import '../../estilos/texto.css';
+import Contatos from '../../componentes/Contatos.astro';
+import Icone from '../../componentes/Icone.astro';
+import { versaoEm } from '../../conteudo/textos';
+import { CODIGOS } from '../../idiomas/idioma';
+import { rota } from '../../idiomas/rotas';
+import Base from '../../layouts/Base.astro';
+
+const esperar = [
+  ['certo', 'Reconozco lo que funciona', 'Casi siempre hay más de una forma que lo resuelve.'],
+  ['camadas', 'Doy el contexto antes de la opinión', 'La misma decisión puede ser buena en un proyecto y mala en otro.'],
+  ['codigo', 'Muestro la consecuencia en el código', 'Prefiero un ejemplo a una definición.'],
+  ['proibido', 'Digo cuándo no lo haría', 'Todo principio tiene un límite, y trato de decir cuál es el mío.'],
+] as const;
+
+// Enquanto a Biblioteca não tiver tradução, o link leva ao original.
+const biblioteca = await versaoEm('es', 'projetos', 'biblioteca');
+---
+
+<Base titulo="Sobre mí">
+  <section class="w pagina">
+    <div class="texto sobre">
+      <h1 class="titulo">Soy Victor Machado</h1>
+      <p class="lead">
+        Trabajo con tecnología. Hoy, lo que más me interesa es desarrollar software con IA sin cederle
+        el control. Todo esto es muy nuevo, y soy uno más que estudia y va encontrando los caminos.
+      </p>
+      <h2>Cómo llegué aquí</h2>
+      <p>
+        Me gradué en ingeniería mecánica y me gusta la física. Me convertí en dev en 2021, y sigo en
+        esta carrera desde entonces. También me gusta leer sobre ingeniería y arquitectura de software.
+      </p>
+      <p>
+        Mi base es JavaScript, TypeScript y Node, y estoy aprendiendo .NET con la
+        {' '}{
+          biblioteca ? (
+            <a href={biblioteca}>Biblioteca</a>
+          ) : (
+            <a href={rota('pt', 'projetos', 'biblioteca')} hreflang={CODIGOS.pt}>Biblioteca (en portugués)</a>
+          )
+        }.
+      </p>
+      <h2>Por qué escribo</h2>
+      <p>
+        Lo que está aquí es cómo pienso hoy. Según lo que escuche y debata con otras personas, mis
+        preferencias y formas de pensar seguramente van a cambiar. Para mí, eso es evolucionar.
+      </p>
+      <p>
+        Escribo primero para mí, para organizar el razonamiento y consultarlo después. Lo dejo abierto
+        porque a alguien le puede servir, y porque puedo estar equivocado y aprender de quien me corrija.
+      </p>
+      <div class="vm-principle">
+        <p class="rotulo">El principio detrás de esto</p>
+        <p>Saber por qué elegí algo, y cambiarlo cuando encuentre una forma mejor.</p>
+      </div>
+      <h2>Qué esperar de los textos</h2>
+      <div class="esperar">
+        {
+          esperar.map(([icone, titulo, explicacao]) => (
+            <div>
+              <Icone nome={icone} />
+              <div>
+                <h3 class="h3">{titulo}</h3>
+                <p class="muted">{explicacao}</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <h2>Dónde encontrarme</h2>
+      <Contatos idioma="es" />
+    </div>
+  </section>
+</Base>
