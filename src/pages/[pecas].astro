@@ -22,17 +22,18 @@ export function getStaticPaths() {
     <h1 class="titulo">Peças</h1>
     <h2 class="h2">Botões e etiquetas</h2>
     <div class="linha">
-      <Botao href="/">Escrever para mim</Botao>
+      <Botao href="/">Abrir o projeto</Botao>
       <Botao variante="quieto">Cancelar</Botao>
       <Etiqueta>Modelagem</Etiqueta>
       <Etiqueta>DDD</Etiqueta>
     </div>
     <h2 class="h2">Nível e tempo de leitura</h2>
     {NIVEIS.map((nivel) => <Leitura nivel={nivel} minutos={4} />)}
-    <h2 class="h2">Tipo de post</h2>
-    {TIPOS.map((tipo) => <Tipo tipo={tipo} />)}
+    <h2 class="h2">Tipo de texto</h2>
+    {([...TIPOS, 'nota', 'projeto'] as const).map((tipo) => <Tipo tipo={tipo} />)}
     <h2 class="h2">Cartão</h2>
     <Cartao
+      tipo="artigo"
       titulo="Entidade rica: quem deve saber as regras de um pedido?"
       href="/posts"
       resumo="Por que prefiro que o pedido conheça as próprias regras."

@@ -4,31 +4,16 @@ import { idiomaDoCaminho } from '../idiomas/idioma';
 import { rota } from '../idiomas/rotas';
 import { site } from '../site';
 
-interface Props {
-  tipo: 'pergunta' | 'links';
-}
-
-const { tipo } = Astro.props;
 const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
 ---
 
 <footer class="rodape">
   <div class="w">
-    {
-      tipo === 'pergunta' && site.email && (
-        <div class="fala">
-          <div class="pontos" aria-hidden="true"><i /><i /></div>
-          <div class="conteudo">
-            <p class="frase">{t.pensaDiferente}</p>
-            <a class="vm-button" href={`mailto:${site.email}`}>{t.escreverParaMim}</a>
-          </div>
-        </div>
-      )
-    }
     <div class="meta links">
       {site.github && <a href={site.github}>GitHub</a>}
       {site.linkedin && <a href={site.linkedin}>LinkedIn</a>}
+      {site.email && <a href={`mailto:${site.email}`}>{t.email}</a>}
       <a href={rota(idioma, 'rss')}>RSS</a>
       <a href={rota(idioma, 'privacidade')}>{t.privacidade}</a>
     </div>

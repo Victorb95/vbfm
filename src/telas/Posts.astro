@@ -33,7 +33,7 @@ const posts = await postsPublicados(idioma);
             resumo: data.resumo,
             assuntos: data.assuntos,
             data: data.pensadoEm,
-            tipoDePost: data.tipo,
+            tipoDoTexto: data.tipo,
             ...(data.tipo === 'artigo' && { nivel: data.nivel, minutos: minutosDeLeitura(body ?? '') }),
           }))}
         />

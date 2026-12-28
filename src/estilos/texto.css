@@ -94,4 +94,6 @@
 /* Página Sobre, nas duas línguas. */
 .sobre { max-width: 700px; }
 .esperar { display: grid; gap: 22px; }
+.esperar > div { display: flex; gap: 18px; }
+.esperar .vm-icon { width: 32px; height: 32px; }
 .esperar h3 { padding-top: 0; }

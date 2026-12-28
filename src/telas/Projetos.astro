@@ -21,7 +21,7 @@ const projetos = await projetosPublicados(idioma);
     <div class="cartoes">
       {
         projetos.map(({ id, data }) => (
-          <Cartao nivel={2} titulo={data.titulo} href={rota(idioma, 'projetos', id)} resumo={data.resumo} />
+          <Cartao tipo="projeto" nivel={2} titulo={data.titulo} href={rota(idioma, 'projetos', id)} resumo={data.resumo} />
         ))
       }
     </div>

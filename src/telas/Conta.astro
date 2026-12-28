@@ -10,7 +10,7 @@ const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
 ---
 
-<Base titulo={t.suaConta} foraDaBusca rodape="links">
+<Base titulo={t.suaConta} foraDaBusca>
   <section class="w pagina">
     <div class="estreita">
       <h1 class="titulo">{t.suaConta}</h1>

@@ -66,7 +66,7 @@ test('pensando alto só precisa de título e data, e aceita comentários', { tim
   expect(JSON.parse(lerPagina('titulos.json'))).toEqual({ bom: 'Um pensamento' });
   expect(lerPagina('posts/bom.html')).toContain('Pensando alto');
   expect(lerPagina('posts/bom.html')).toContain('id="comentarios"');
-  expect(lerPagina('en/posts/good.html')).toContain('And you, what do you think?');
+  expect(lerPagina('en/posts/good.html')).toContain('Think differently? Tell me.');
   expect(lerPagina('en/posts/good.html')).not.toContain('Pergunta em português?');
   expect(lerPagina('index.html')).toContain('Um pensamento');
 });

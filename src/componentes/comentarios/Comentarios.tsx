@@ -139,20 +139,17 @@ export default function Comentarios({ artigo, pergunta, chave, idioma, enderecos
   return (
     <>
       <div className="vm-question">
-        <div className="pontos" aria-hidden="true"><i /><i /></div>
-        <div>
-          {formulario ? (
-            <Formulario {...formulario} key={vezes} paiId={null} rotulo={pergunta} botao={t.enviarComentario} />
-          ) : (
-            <>
-              <p>{pergunta}</p>
-              {situacao === 'pronta' && papel === 'visitante' && <a className="vm-button" href={entrar}>{t.entrarParaComentar}</a>}
-              {papel === 'banido' && (
-                <div className="banida"><Aviso tipo="atencao">{t.contaBanida}</Aviso></div>
-              )}
-            </>
-          )}
-        </div>
+        {formulario ? (
+          <Formulario {...formulario} key={vezes} paiId={null} rotulo={pergunta} botao={t.enviarComentario} />
+        ) : (
+          <>
+            <p>{pergunta}</p>
+            {situacao === 'pronta' && papel === 'visitante' && <a className="vm-button" href={entrar}>{t.entrarParaComentar}</a>}
+            {papel === 'banido' && (
+              <div className="banida"><Aviso tipo="atencao">{t.contaBanida}</Aviso></div>
+            )}
+          </>
+        )}
       </div>
 
       <div>

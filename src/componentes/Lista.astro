@@ -3,7 +3,7 @@ import '../estilos/lista.css';
 import { agruparAssuntos } from '../conteudo/assuntos';
 import { formatarData } from '../conteudo/datas';
 import type { Nivel } from '../conteudo/niveis';
-import type { TipoDePost } from '../conteudo/tipos';
+import type { TipoDeTexto } from '../conteudo/tipos';
 import { normalizar } from '../conteudo/normalizar';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
@@ -20,7 +20,7 @@ interface Props {
     nivel?: Nivel;
     /** Tempo de leitura. */
     minutos?: number;
-    tipoDePost?: TipoDePost;
+    tipoDoTexto: TipoDeTexto;
   }[];
   /** Limita a busca a um tipo de texto. */
   tipo: 'post' | 'nota';
@@ -55,14 +55,14 @@ const filtros = agruparAssuntos(assuntos, idioma);
   </div>
   <p class="aviso-da-lista so-leitor" role="status"></p>
   {
-    itens.map(({ url, titulo, resumo, assuntos, data, nivel, minutos, tipoDePost }) => (
+    itens.map(({ url, titulo, resumo, assuntos, data, nivel, minutos, tipoDoTexto }) => (
       <article class="linha" data-url={url} data-assuntos={JSON.stringify(assuntos.map(normalizar))}>
         <div class="meta">
           <span>{formatarData(data, idioma)}</span>
           {assuntos.map((assunto) => <span>{assunto}</span>)}
         </div>
         <div class="resumo">
-          {tipoDePost && <Tipo tipo={tipoDePost} />}
+          <Tipo tipo={tipoDoTexto} />
           <h2 class="h3"><a href={url}>{titulo}</a></h2>
           {resumo && <p class="muted">{resumo}</p>}
           {nivel && minutos && <Leitura nivel={nivel} minutos={minutos} />}

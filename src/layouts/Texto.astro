@@ -7,7 +7,7 @@ import Leitura from '../componentes/Leitura.astro';
 import Tipo from '../componentes/Tipo.astro';
 import { formatarData } from '../conteudo/datas';
 import type { Nivel } from '../conteudo/niveis';
-import type { TipoDePost } from '../conteudo/tipos';
+import type { TipoDeTexto } from '../conteudo/tipos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
 import type { Pasta } from '../idiomas/rotas';
@@ -18,7 +18,8 @@ interface Props {
   titulo: string;
   /** Com tipo, a página entra na busca. */
   tipo?: 'post' | 'nota';
-  tipoDePost?: TipoDePost;
+  /** Aparece acima do título. */
+  tipoDoTexto: TipoDeTexto;
   /** Liga as versões do texto nas duas línguas. */
   texto: { pasta: Pasta; original: string };
   descricao?: string;
@@ -39,7 +40,7 @@ const t = frases(idioma);
 const {
   titulo,
   tipo,
-  tipoDePost,
+  tipoDoTexto,
   texto,
   descricao,
   assuntos = [],
@@ -53,7 +54,7 @@ const {
 const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footnote-label');
 ---
 
-<Base tipo="article" texto={texto} titulo={titulo} descricao={descricao} rodape="links">
+<Base tipo="article" texto={texto} titulo={titulo} descricao={descricao}>
   <article class="w leitura">
     {
       tipo && (
@@ -64,7 +65,7 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
       )
     }
     <div class="abertura">
-      {tipoDePost && <Tipo tipo={tipoDePost} />}
+      <Tipo tipo={tipoDoTexto} />
       {
         assuntos.length > 0 && (
           <div class="etiquetas">
