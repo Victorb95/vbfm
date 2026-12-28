@@ -1,5 +1,6 @@
 ---
 import '../../estilos/texto.css';
+import Contatos from '../../componentes/Contatos.astro';
 import Icone from '../../componentes/Icone.astro';
 import Base from '../../layouts/Base.astro';
 
@@ -16,9 +17,19 @@ const esperar = [
     <div class="texto sobre">
       <h1 class="titulo">I’m Victor Machado</h1>
       <p class="lead">
-        I have a degree in mechanical engineering, and I like physics and calculus. Then I became a dev, and
-        I’ve been on that path ever since.
+        I work in technology. Today, what interests me most is developing software with AI without losing
+        control to it. All of this is very new, and I’m one more person studying and finding the way.
       </p>
+      <h2>How I got here</h2>
+      <p>
+        I have a degree in mechanical engineering, and I like physics. I became a dev in 2021, and
+        I’ve been on that path ever since. I also like reading about software engineering and architecture.
+      </p>
+      <p>
+        My background is JavaScript, TypeScript and Node, and I’m learning .NET by building the
+        {' '}<a href="/en/projects/library">Library</a>.
+      </p>
+      <h2>Why I write</h2>
       <p>
         What you find here is how I think today. Depending on what I hear and discuss with other people, my
         preferences and ways of thinking will certainly change. To me, that is evolving.
@@ -45,6 +56,8 @@ const esperar = [
           ))
         }
       </div>
+      <h2>Where to find me</h2>
+      <Contatos idioma="en" />
     </div>
   </section>
 </Base>

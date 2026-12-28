@@ -132,8 +132,19 @@ test('a página sobre apresenta o autor', async ({ page }) => {
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Sobre' })).toHaveAttribute('aria-current', 'page');
 });
 
+test('a página sobre diz onde encontrar o autor, nas duas línguas', async ({ page }) => {
+  for (const [endereco, email] of [['/sobre', 'E-mail'], ['/en/about', 'Email']]) {
+    await page.goto(endereco);
+    const link = (name: string) => page.getByRole('main').getByRole('link', { name, exact: true });
+    await expect(link('LinkedIn'), endereco).toHaveAttribute('href', 'https://www.linkedin.com/in/vbfm');
+    await expect(link('GitHub'), endereco).toHaveAttribute('href', 'https://github.com/Victorb95');
+    await expect(link(email), endereco).toHaveAttribute('href', 'mailto:contato@vbfm.dev');
+  }
+});
+
+// A Sobre cita textos reais do site, que não existem aqui. Quem confere os links dela é build.test.ts.
 test('nenhum link interno leva a uma página que não existe', async ({ page, request }) => {
-  for (const origem of ['/', '/posts', '/notas', '/projetos', '/sobre', '/posts/pedido', '/notas/logs', '/projetos/exemplo']) {
+  for (const origem of ['/', '/posts', '/notas', '/projetos', '/posts/pedido', '/notas/logs', '/projetos/exemplo']) {
     await page.goto(origem);
     const links = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
     for (const link of new Set(links)) {
@@ -172,4 +183,5 @@ test('dá para escrever pelo rodapé', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'E-mail' })).toHaveAttribute('href', 'mailto:contato@vbfm.dev');
   await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Victorb95');
+  await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/vbfm');
 });

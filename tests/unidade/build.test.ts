@@ -119,7 +119,7 @@ test('no endereço de teste, o artigo avisa que os comentários estão desligado
   expect(artigo).not.toContain('id="conta-no-topo"');
 });
 
-test('as páginas fixas não têm trechos entre colchetes esquecidos', { timeout: 60_000 }, () => {
+test('as páginas fixas não têm trechos entre colchetes nem links quebrados', { timeout: 60_000 }, () => {
   const saida = join(pasta, 'dist');
   expect(spawnSync('npx', ['astro', 'build', '--outDir', saida]).status).toBe(0);
   const paginas = readdirSync(saida, { recursive: true, encoding: 'utf8' }).filter(
@@ -131,6 +131,12 @@ test('as páginas fixas não têm trechos entre colchetes esquecidos', { timeout
   for (const pagina of paginas) {
     const html = readFileSync(join(saida, pagina), 'utf8').replace(/<(pre|script|style)[\s\S]*?<\/\1>/g, '');
     expect(html.replace(/<[^>]+>/g, '').match(/\[[^\]]+\]/g), pagina).toBeNull();
+    const principal = html.match(/<main[\s\S]*<\/main>/)?.[0] ?? '';
+    for (const [, link] of principal.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)) {
+      if (link.startsWith('/api/')) continue; // Quem responde é o servidor.
+      const arquivo = link === '/' ? 'index.html' : `${link.slice(1)}.html`;
+      expect(existsSync(join(saida, arquivo)), `${pagina} -> ${link}`).toBe(true);
+    }
   }
 });
 

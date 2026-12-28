@@ -1,5 +1,6 @@
 ---
 import '../estilos/texto.css';
+import Contatos from '../componentes/Contatos.astro';
 import Icone from '../componentes/Icone.astro';
 import Base from '../layouts/Base.astro';
 
@@ -16,9 +17,19 @@ const esperar = [
     <div class="texto sobre">
       <h1 class="titulo">Sou o Victor Machado</h1>
       <p class="lead">
-        Me formei em engenharia mecânica e gosto de física e cálculo. Depois virei dev, e sigo nessa
-        carreira desde então.
+        Trabalho com tecnologia. Hoje, o que mais me interessa é desenvolver software com IA sem perder o
+        controle para ela. Tudo isso é muito novo, e sou mais um estudando e encontrando os caminhos.
       </p>
+      <h2>Como cheguei aqui</h2>
+      <p>
+        Me formei em engenharia mecânica e gosto de física. Virei dev em 2021, e sigo nessa
+        carreira desde então. Também gosto de ler sobre engenharia e arquitetura de software.
+      </p>
+      <p>
+        Minha base é JavaScript, TypeScript e Node, e estou aprendendo .NET com a
+        {' '}<a href="/projetos/biblioteca">Biblioteca</a>.
+      </p>
+      <h2>Por que escrevo</h2>
       <p>
         O que está aqui é como eu penso hoje. Dependendo do que eu ouvir e debater com outras
         pessoas, as minhas preferências e formas de pensar com certeza vão mudar. Para mim, isso é
@@ -47,6 +58,8 @@ const esperar = [
           ))
         }
       </div>
+      <h2>Onde me encontrar</h2>
+      <Contatos idioma="pt" />
     </div>
   </section>
 </Base>

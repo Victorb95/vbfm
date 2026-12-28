@@ -1,0 +1,18 @@
+---
+import { frases } from '../idiomas/frases';
+import type { Idioma } from '../idiomas/idioma';
+import { site } from '../site';
+import Botao from './Botao.astro';
+
+interface Props {
+  idioma: Idioma;
+}
+
+const t = frases(Astro.props.idioma);
+---
+
+<div class="acoes">
+  {site.linkedin && <Botao variante="quieto" href={site.linkedin}>LinkedIn</Botao>}
+  {site.github && <Botao variante="quieto" href={site.github}>GitHub</Botao>}
+  {site.email && <Botao variante="quieto" href={`mailto:${site.email}`}>{t.email}</Botao>}
+</div>

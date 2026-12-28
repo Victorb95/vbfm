@@ -83,9 +83,10 @@ test('o menu e os links das páginas em inglês ficam em inglês', async ({ page
   }
 });
 
+// A About cita textos reais do site, que não existem aqui. Quem confere os links dela é build.test.ts.
 test('nenhum link das páginas em inglês está quebrado', async ({ page, request }) => {
   const vistos = new Set<string>();
-  for (const origem of ['/en', '/en/posts', '/en/notes', '/en/projects', '/en/about', '/en/posts/order', '/en/posts/old']) {
+  for (const origem of ['/en', '/en/posts', '/en/notes', '/en/projects', '/en/posts/order', '/en/posts/old']) {
     await page.goto(origem);
     const links = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
     links.forEach((link) => vistos.add(link));
