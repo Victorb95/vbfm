@@ -46,7 +46,7 @@ Os subtítulos formam o índice "Neste texto".
 
 - `tipo` diz o que esperar do post. `artigo` tem início, meio e fim. `pensando-alto` conta o que tenho feito e pensado, sem precisar de conclusão. Ele registra um momento: se a opinião mudar, escreva outro.
 - Quando um texto tiver relação com outro, escreva o link no meio dele, como `[Biblioteca](/projetos/biblioteca)`. O outro passa a mostrar este em "Continue por aqui", sem mudar o arquivo dele. Se o link não levar a nenhum texto, o site não é publicado.
-- Sem `pergunta`, o pensando alto e as notas terminam com "E você, o que pensa?".
+- Sem `pergunta`, o pensando alto e as notas terminam com "Pensa diferente? Me conta.".
 - As datas usam o formato `AAAA-MM-DD`.
 - `nivel` diz quanto o leitor já precisa saber: `iniciante`, `intermediario` ou `avancado`, sem acento.
 - O tempo de leitura é calculado do texto: 200 palavras por minuto, mais 2 segundos por linha de código.

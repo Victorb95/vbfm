@@ -17,7 +17,6 @@ import { site } from '../site';
 interface Props {
   titulo: string;
   descricao?: string;
-  rodape?: 'pergunta' | 'links';
   tipo?: 'website' | 'article';
   /** Páginas que só servem para quem já está no site. */
   foraDaBusca?: boolean;
@@ -28,7 +27,7 @@ interface Props {
 const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
 
-const { titulo, descricao = site.descricao[idioma], rodape = 'pergunta', tipo = 'website', foraDaBusca = false, texto } = Astro.props;
+const { titulo, descricao = site.descricao[idioma], tipo = 'website', foraDaBusca = false, texto } = Astro.props;
 const tituloDaAba = titulo === site.autor ? titulo : `${titulo} | ${site.autor}`;
 const caminho = Astro.url.pathname.replace(/^\/index\.html$/, '/').replace(/\.html$/, '');
 const enderecoOficial = new URL(caminho, Astro.site).href;
@@ -76,6 +75,6 @@ const escondida = foraDaBusca || !ehProducao(process.env.WORKERS_CI_BRANCH) || (
     <a class="pular" href="#conteudo">{t.pularParaOTexto}</a>
     <Topo outraVersao={comIngles || idioma === 'en' ? (par ?? semPar) : undefined} />
     <main id="conteudo" tabindex="-1"><slot /></main>
-    <Rodape tipo={rodape} />
+    <Rodape />
   </body>
 </html>

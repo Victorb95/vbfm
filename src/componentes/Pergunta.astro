@@ -14,9 +14,6 @@ const { texto, assunto, botao } = Astro.props;
 ---
 
 <aside class="vm-question">
-  <div class="pontos" aria-hidden="true"><i></i><i></i></div>
-  <div>
-    <p>{texto}</p>
-    {site.email && <Botao href={enderecoDeEmail(site.email, assunto)}>{botao}</Botao>}
-  </div>
+  <p>{texto}</p>
+  {site.email && <Botao href={enderecoDeEmail(site.email, assunto)}>{botao}</Botao>}
 </aside>

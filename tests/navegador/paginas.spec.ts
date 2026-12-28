@@ -44,7 +44,7 @@ test('pensando alto mostra o tipo e a pergunta padrão, sem nível nem tempo de 
   await expect(page.locator('.vm-tipo')).toHaveText('Pensando alto');
   await expect(page.locator('.vm-leitura')).toHaveCount(0);
   await page.locator('#comentarios').scrollIntoViewIfNeeded();
-  await expect(page.getByText('E você, o que pensa?')).toBeVisible();
+  await expect(page.getByText('Pensa diferente? Me conta.')).toBeVisible();
   await page.goto('/en/posts/loose');
   await expect(page.locator('.vm-tipo')).toHaveText('Thinking out loud');
 });
@@ -113,8 +113,34 @@ test('nenhum link interno leva a uma página que não existe', async ({ page, re
   }
 });
 
+test('só os textos convidam a comentar', async ({ page }) => {
+  for (const endereco of ['/', '/posts', '/notas', '/projetos', '/sobre', '/nao-existe']) {
+    await page.goto(endereco);
+    await expect(page.getByText('Pensa diferente?'), endereco).toHaveCount(0);
+  }
+});
+
+test('o título que é link fica branco, com uma seta', async ({ page }) => {
+  for (const endereco of ['/', '/posts', '/notas', '/projetos']) {
+    await page.goto(endereco);
+    const link = page.getByRole('main').locator(':is(.h2, .h3) a').first();
+    await expect(link, endereco).toHaveCSS('color', 'rgb(233, 235, 237)');
+    const seta = await link.evaluate((a) => getComputedStyle(a, '::after').maskImage);
+    expect(seta, endereco).toContain('svg');
+  }
+});
+
+test('o tipo aparece com ícone no início, nas listas e nos textos', async ({ page }) => {
+  for (const [endereco, nome] of [['/posts', 'Artigo'], ['/notas', 'Nota'], ['/projetos', 'Projeto'], ['/notas/logs', 'Nota'], ['/projetos/exemplo', 'Projeto'], ['/', 'Projeto']]) {
+    await page.goto(endereco);
+    const tipo = page.locator('.vm-tipo', { hasText: nome }).first();
+    await expect(tipo, endereco).toBeVisible();
+    await expect(tipo.locator('svg'), endereco).toHaveCount(1);
+  }
+});
+
 test('dá para escrever pelo rodapé', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Escrever para mim' })).toHaveAttribute('href', 'mailto:contato@vbfm.dev');
+  await expect(page.getByRole('link', { name: 'E-mail' })).toHaveAttribute('href', 'mailto:contato@vbfm.dev');
   await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Victorb95');
 });

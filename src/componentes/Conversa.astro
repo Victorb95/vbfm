@@ -24,7 +24,7 @@ interface Props {
 
 const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
-const { texto, titulo, pergunta = t.oQueVocePensa, botao } = Astro.props;
+const { texto, titulo, pergunta = t.pensaDiferente, botao } = Astro.props;
 const branch = process.env.WORKERS_CI_BRANCH;
 const chave = chaveDoRobo(branch);
 const ligados = await textosQueCitam(idioma, texto.pasta, texto.original);

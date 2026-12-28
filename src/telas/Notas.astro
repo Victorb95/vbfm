@@ -32,6 +32,7 @@ const notas = await notasPublicadas(idioma);
             resumo: data.resumo,
             assuntos: data.assuntos,
             data: data.pensadoEm,
+            tipoDoTexto: 'nota' as const,
           }))}
         />
       )

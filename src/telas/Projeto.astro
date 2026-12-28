@@ -4,7 +4,7 @@ import { render } from 'astro:content';
 import '../estilos/texto.css';
 import Botao from '../componentes/Botao.astro';
 import Conversa from '../componentes/Conversa.astro';
-import Etiqueta from '../componentes/Etiqueta.astro';
+import Tipo from '../componentes/Tipo.astro';
 import type { Projeto } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
@@ -23,10 +23,10 @@ const semProtocolo = (url: string) => url.replace(/^https?:\/\//, '').replace(/\
 const temFicha = endereco || ondeRoda || codigo;
 ---
 
-<Base titulo={titulo} descricao={resumo} rodape="links" texto={{ pasta: 'projetos', original: projeto.original }}>
+<Base titulo={titulo} descricao={resumo} texto={{ pasta: 'projetos', original: projeto.original }}>
   <article class="w leitura projeto">
     <div class="abertura">
-      <Etiqueta>{t.projeto}</Etiqueta>
+      <Tipo tipo="projeto" />
       <h1 class="titulo">{titulo}</h1>
       <p class="lead">{resumo}</p>
       {endereco && <Botao href={endereco}>{t.abrirOProjeto}</Botao>}

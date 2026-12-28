@@ -23,14 +23,6 @@
   resize: vertical;
 }
 .formulario textarea::placeholder { color: var(--text-muted); opacity: 1; }
-/* No celular, o campo usa a largura toda, embaixo dos pontos da pergunta. */
-@media (max-width: 799px) {
-  .vm-question > div:has(> .formulario) { display: contents; }
-  .vm-question .formulario { display: contents; }
-  .vm-question .formulario > * { grid-column: 1 / -1; }
-  .vm-question .formulario > .pergunta { grid-column: 2; }
-  .vm-question:has(.formulario) { row-gap: 14px; }
-}
 
 .lista-de-comentarios { margin: 20px 0 0; padding: 0; list-style: none; }
 .comentario {

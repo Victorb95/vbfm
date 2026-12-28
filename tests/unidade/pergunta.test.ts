@@ -32,12 +32,16 @@ test('sem e-mail, a pergunta aparece sem botão', async () => {
   expect(html).not.toContain('Me conte como foi');
 });
 
-test('o rodapé só convida a escrever quando há e-mail', async () => {
+test('os dois pontos ficam só no logo', async () => {
+  expect(await pergunta()).not.toContain('pontos');
+});
+
+test('o rodapé leva ao e-mail, quando há um, e não convida a escrever', async () => {
   const container = await AstroContainer.create();
-  const rodape = (tipo: string) => container.renderToString(Rodape, { props: { tipo } });
+  const rodape = () => container.renderToString(Rodape);
   site.email = undefined;
-  expect(await rodape('pergunta')).not.toContain('Pensa diferente?');
+  expect(await rodape()).not.toContain('mailto:');
   site.email = 'a@b.dev';
-  expect(await rodape('pergunta')).toContain('Escrever para mim');
-  expect(await rodape('links')).not.toContain('Escrever para mim');
+  expect(await rodape()).toContain('mailto:a@b.dev');
+  expect(await rodape()).not.toContain('Pensa diferente?');
 });

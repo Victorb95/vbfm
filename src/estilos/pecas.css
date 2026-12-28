@@ -25,9 +25,7 @@
   line-height: 1.6;
 }
 
-/* Artigo ou pensando alto. O azul marca o que é mais solto. */
-.vm-tipo { color: var(--text-muted); font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: .06em; text-transform: uppercase; }
-.vm-tipo.pensando-alto { color: var(--talk); }
+.vm-tipo { display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: .06em; text-transform: uppercase; }
 
 /* Nível e tempo de leitura: contorno e cor, para não se confundir com o assunto. */
 .vm-leitura { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -56,9 +54,9 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
-.vm-card > p { color: var(--text-muted); font-size: 18px; line-height: 1.55; }
+.vm-card > p:not(.vm-tipo) { color: var(--text-muted); font-size: 18px; line-height: 1.55; }
 
-.vm-question { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--space-4); max-width: 680px; }
+.vm-question { max-width: 680px; }
 .vm-question p { font: 700 26px/1.25 var(--titulo); font-stretch: 112%; text-wrap: balance; }
 .vm-question .vm-button { margin-top: var(--space-4); }
 
@@ -83,6 +81,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.vm-icon.destaque { margin-top: 0; color: var(--talk); stroke-width: 2.4; }
 .vm-alert.danger { background: var(--danger-soft); }
 .vm-alert.danger .vm-icon { color: var(--danger); }
 .vm-alert.warning { background: var(--warning-soft); }

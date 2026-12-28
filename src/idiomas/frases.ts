@@ -11,9 +11,7 @@ const pt = {
   projetos: 'Projetos',
   sobre: 'Sobre',
   privacidade: 'Privacidade',
-
-  pensaDiferente: 'Pensa diferente? Me conta.',
-  escreverParaMim: 'Escrever para mim',
+  email: 'E-mail',
 
   ultimoPost: 'Último post',
   descricaoDosPosts: 'Textos do Victor Machado sobre tecnologia, com busca e filtro por assunto.',
@@ -34,7 +32,7 @@ const pt = {
 
   tipos: { artigo: 'Artigo', 'pensando-alto': 'Pensando alto', nota: 'Nota', projeto: 'Projeto' } as Record<TipoDeTexto, string>,
   /** Quando o texto não traz uma pergunta. */
-  oQueVocePensa: 'E você, o que pensa?',
+  pensaDiferente: 'Pensa diferente? Me conta.',
   continuePorAqui: 'Continue por aqui',
   minutosDeLeitura: (minutos: number) => `${minutos} min de leitura`,
   pensadoEm: (data: string) => `Pensado em ${data}`,
@@ -44,7 +42,6 @@ const pt = {
   mudeiDeIdeia: 'Mudei de ideia sobre isto.',
   oQuePensoHoje: 'O que penso hoje está em',
 
-  projeto: 'Projeto',
   abrirOProjeto: 'Abrir o projeto',
   meConteComo: 'Me conte como',
   endereco: 'Endereço',
@@ -92,9 +89,7 @@ const en: Frases = {
   projetos: 'Projects',
   sobre: 'About',
   privacidade: 'Privacy',
-
-  pensaDiferente: 'Think differently? Tell me.',
-  escreverParaMim: 'Write to me',
+  email: 'Email',
 
   ultimoPost: 'Latest post',
   descricaoDosPosts: 'Victor Machado’s writing about technology, with search and topic filters.',
@@ -114,7 +109,7 @@ const en: Frases = {
   todos: 'All',
 
   tipos: { artigo: 'Article', 'pensando-alto': 'Thinking out loud', nota: 'Note', projeto: 'Project' },
-  oQueVocePensa: 'And you, what do you think?',
+  pensaDiferente: 'Think differently? Tell me.',
   continuePorAqui: 'Keep reading',
   minutosDeLeitura: (minutos) => `${minutos} min read`,
   pensadoEm: (data) => `Thought on ${data}`,
@@ -124,7 +119,6 @@ const en: Frases = {
   mudeiDeIdeia: 'I changed my mind about this.',
   oQuePensoHoje: 'What I think today is in',
 
-  projeto: 'Project',
   abrirOProjeto: 'Open the project',
   meConteComo: 'Tell me how',
   endereco: 'Address',

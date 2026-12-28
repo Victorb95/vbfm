@@ -1,13 +1,14 @@
 ---
 import '../../estilos/texto.css';
+import Icone from '../../componentes/Icone.astro';
 import Base from '../../layouts/Base.astro';
 
 const esperar = [
-  ['I acknowledge what works', 'There is almost always more than one way that solves it.'],
-  ['I give the context before the opinion', 'The same choice can be good in one project and bad in another.'],
-  ['I show the consequence in the code', 'I prefer an example to a definition.'],
-  ['I say when I wouldn’t do it', 'Every principle has a limit, and I try to say what mine is.'],
-];
+  ['certo', 'I acknowledge what works', 'There is almost always more than one way that solves it.'],
+  ['camadas', 'I give the context before the opinion', 'The same choice can be good in one project and bad in another.'],
+  ['codigo', 'I show the consequence in the code', 'I prefer an example to a definition.'],
+  ['proibido', 'I say when I wouldn’t do it', 'Every principle has a limit, and I try to say what mine is.'],
+] as const;
 ---
 
 <Base titulo="About">
@@ -33,10 +34,13 @@ const esperar = [
       <h2>What to expect from the texts</h2>
       <div class="esperar">
         {
-          esperar.map(([titulo, explicacao]) => (
+          esperar.map(([icone, titulo, explicacao]) => (
             <div>
-              <h3 class="h3">{titulo}</h3>
-              <p class="muted">{explicacao}</p>
+              <Icone nome={icone} />
+              <div>
+                <h3 class="h3">{titulo}</h3>
+                <p class="muted">{explicacao}</p>
+              </div>
             </div>
           ))
         }

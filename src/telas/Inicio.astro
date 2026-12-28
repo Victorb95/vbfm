@@ -50,6 +50,7 @@ const [primeiraFrase, segundaFrase] = site.frase[idioma].split(/(?<=\.) /);
             <p class="muted">{t.descricaoDasNotas}</p>
             {notas.map(({ id, data }) => (
               <div>
+                <Tipo tipo="nota" />
                 <h3 class="h3"><a href={rota(idioma, 'notas', id)}>{data.titulo}</a></h3>
                 <p class="meta">
                   {data.assuntos.map((assunto) => <span>{assunto}</span>)}
@@ -65,6 +66,7 @@ const [primeiraFrase, segundaFrase] = site.frase[idioma].split(/(?<=\.) /);
             <p class="muted">{t.descricaoDosProjetos}</p>
             {projetos.map(({ id, data }) => (
               <div>
+                <Tipo tipo="projeto" />
                 <h3 class="h3"><a href={rota(idioma, 'projetos', id)}>{data.titulo}</a></h3>
                 <p class="muted">{data.resumo}</p>
               </div>
