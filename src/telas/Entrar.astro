@@ -59,15 +59,15 @@ const ligado = temServidor(process.env.WORKERS_CI_BRANCH);
       link.setAttribute('href', `${link.getAttribute('href')}?volta=${encodeURIComponent(volta)}`);
     }
   }
-  // Trocar de língua aqui não pode perder o post de onde a pessoa veio.
+  // Trocar de língua aqui não pode perder o texto de onde a pessoa veio.
   if (pedida !== '/') {
     const lingua = document.querySelector<HTMLAnchorElement>('.lingua a');
     if (lingua) lingua.search = `?volta=${encodeURIComponent(pedida)}`;
   }
-  if (/\/(posts|artigos|articles)\//.test(volta)) {
+  if (/\/(posts|artigos|articles|notas|notes|projetos|projects)\//.test(volta)) {
     const voltar = document.getElementById('voltar')!;
     voltar.setAttribute('href', volta);
-    voltar.textContent = frasesDoNavegador().voltarAoPost;
+    voltar.textContent = frasesDoNavegador().voltarAoTexto;
   }
 </script>
 

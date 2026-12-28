@@ -1,7 +1,10 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { chaveDe } from '../comentarios/alvo';
 import type { Idioma } from '../idiomas/idioma';
 import { rota, type Pasta } from '../idiomas/rotas';
+import { destinosDe } from './ligacoes';
 import { conferirSubstituicoes } from './referencias';
+import type { TipoDeTexto } from './tipos';
 import { conferirTraducoes, estaAtrasada, juntar } from './traducoes';
 
 export type Publicado<D, E> = {
@@ -82,6 +85,43 @@ const PUBLICADOS = { posts: postsPublicados, notas: notasPublicadas, projetos: p
 export async function versaoEm(idioma: Idioma, pasta: Pasta, original: string): Promise<string | null> {
   const versao = (await PUBLICADOS[pasta](idioma)).find((texto) => texto.original === original);
   return versao ? rota(idioma, pasta, versao.id) : null;
+}
+
+type Ligado = { tipo: TipoDeTexto; titulo: string; endereco: string };
+
+/**
+ * Textos que citam este com um link e que ele não cita de volta. Assim, quem escreve o link em um dos lados
+ * liga os dois.
+ */
+export async function textosQueCitam(idioma: Idioma, pasta: Pasta, original: string): Promise<Ligado[]> {
+  const pastas = Object.keys(PUBLICADOS) as Pasta[];
+  const textos = (
+    await Promise.all(pastas.map(async (pasta) => (await PUBLICADOS[pasta](idioma)).map((texto) => ({ pasta, ...texto }))))
+  ).flat();
+  const citadosPor = async (texto: (typeof textos)[number]) =>
+    Promise.all(
+      destinosDe(texto.body ?? '').map(async (destino) => {
+        const citado = (await PUBLICADOS[destino.pasta](destino.idioma)).find(({ id }) => id === destino.id);
+        if (!citado) {
+          const link = rota(destino.idioma, destino.pasta, destino.id);
+          throw new Error(`${idioma === 'en' ? 'en/' : ''}${texto.pasta}/${texto.id}.md: o link ${link} não leva a nenhum texto`);
+        }
+        return chaveDe(destino.pasta, citado.original);
+      }),
+    );
+
+  const este = chaveDe(pasta, original);
+  const daqui = textos.find((texto) => chaveDe(texto.pasta, texto.original) === este);
+  const jaCitados = new Set([este, ...(daqui ? await citadosPor(daqui) : [])]);
+  const ligados: Ligado[] = [];
+  for (const texto of textos) {
+    const citados = await citadosPor(texto);
+    if (jaCitados.has(chaveDe(texto.pasta, texto.original)) || !citados.includes(este)) continue;
+    const { data } = texto;
+    const tipo = texto.pasta === 'notas' ? 'nota' : 'tipo' in data ? data.tipo : 'projeto';
+    ligados.push({ tipo, titulo: data.titulo, endereco: rota(idioma, texto.pasta, texto.id) });
+  }
+  return ligados;
 }
 
 /** Sem nenhuma tradução, o inglês fica escondido do leitor e do Google. */

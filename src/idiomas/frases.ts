@@ -1,4 +1,4 @@
-import type { TipoDePost } from '../conteudo/tipos';
+import type { TipoDeTexto } from '../conteudo/tipos';
 import type { Idioma } from './idioma';
 
 const pt = {
@@ -32,9 +32,10 @@ const pt = {
   filtrarPorAssunto: 'Filtrar por assunto',
   todos: 'Todos',
 
-  tipos: { artigo: 'Artigo', 'pensando-alto': 'Pensando alto' } as Record<TipoDePost, string>,
+  tipos: { artigo: 'Artigo', 'pensando-alto': 'Pensando alto', nota: 'Nota', projeto: 'Projeto' } as Record<TipoDeTexto, string>,
   /** Quando o texto não traz uma pergunta. */
   oQueVocePensa: 'E você, o que pensa?',
+  continuePorAqui: 'Continue por aqui',
   minutosDeLeitura: (minutos: number) => `${minutos} min de leitura`,
   pensadoEm: (data: string) => `Pensado em ${data}`,
   revistoEm: (data: string) => `Revisto em ${data}`,
@@ -112,8 +113,9 @@ const en: Frases = {
   filtrarPorAssunto: 'Filter by topic',
   todos: 'All',
 
-  tipos: { artigo: 'Article', 'pensando-alto': 'Thinking out loud' },
+  tipos: { artigo: 'Article', 'pensando-alto': 'Thinking out loud', nota: 'Note', projeto: 'Project' },
   oQueVocePensa: 'And you, what do you think?',
+  continuePorAqui: 'Keep reading',
   minutosDeLeitura: (minutos) => `${minutos} min read`,
   pensadoEm: (data) => `Thought on ${data}`,
   revistoEm: (data) => `Revised on ${data}`,

@@ -1,0 +1,74 @@
+---
+import '../estilos/comentarios.css';
+import { chaveDoRobo, ehProducao } from '../ambiente';
+import { chaveDe } from '../comentarios/alvo';
+import { enderecoDeEmail } from '../conteudo/contato';
+import { textosQueCitam } from '../conteudo/textos';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+import { rota, type Pasta } from '../idiomas/rotas';
+import { site } from '../site';
+import Aviso from './Aviso.astro';
+import Comentarios from './comentarios/Comentarios';
+import Pergunta from './Pergunta.astro';
+import Tipo from './Tipo.astro';
+
+/** O fim de todo texto: os que se ligam a ele, a pergunta e os comentários. */
+interface Props {
+  texto: { pasta: Pasta; original: string };
+  titulo: string;
+  pergunta?: string;
+  /** Do e-mail, que aparece onde não há comentários. */
+  botao: string;
+}
+
+const idioma = idiomaDoCaminho(Astro.url.pathname);
+const t = frases(idioma);
+const { texto, titulo, pergunta = t.oQueVocePensa, botao } = Astro.props;
+const branch = process.env.WORKERS_CI_BRANCH;
+const chave = chaveDoRobo(branch);
+const ligados = await textosQueCitam(idioma, texto.pasta, texto.original);
+---
+
+{
+  ligados.length > 0 && (
+    <nav class="ligados" aria-labelledby="ligados-titulo">
+      <h2 class="h2" id="ligados-titulo">{t.continuePorAqui}</h2>
+      <ul>
+        {ligados.map(({ tipo, titulo, endereco }) => (
+          <li>
+            <Tipo tipo={tipo} />
+            <a class="toque" href={endereco}>{titulo}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+{
+  chave ? (
+    <section id="comentarios" aria-labelledby="comentarios-titulo">
+      <Comentarios
+        client:visible={{ rootMargin: '400px' }}
+        artigo={chaveDe(texto.pasta, texto.original)}
+        pergunta={pergunta}
+        chave={chave}
+        idioma={idioma}
+        enderecos={{ entrar: rota(idioma, 'entrar'), conta: rota(idioma, 'conta'), artigo: Astro.url.pathname.replace(/\.html$/, '') }}
+      />
+      {site.email && (
+        <noscript>
+          <p>{t.comentariosPrecisamDeJavaScript} <a href={enderecoDeEmail(site.email, titulo)}>{site.email}</a>.</p>
+        </noscript>
+      )}
+    </section>
+  ) : (
+    <Pergunta texto={pergunta} assunto={titulo} botao={botao} />
+  )
+}
+{!chave && !ehProducao(branch) && <Aviso tipo="atencao">{t.comentariosDesligados}</Aviso>}
+
+<script>
+  // O link do aviso por e-mail aponta para um comentário que só existe depois de a lista carregar, e ela só carrega quando aparece.
+  if (location.hash.startsWith('#c-')) document.getElementById('comentarios')?.scrollIntoView();
+</script>

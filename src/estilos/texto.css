@@ -12,6 +12,9 @@
 .leitura .colunas { display: flex; flex-direction: column; gap: 48px; }
 .leitura .principal { display: flex; flex-direction: column; gap: 48px; min-width: 0; max-width: 700px; }
 
+.ligados { display: grid; gap: 16px; }
+.ligados ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
+
 .texto { display: flex; flex-direction: column; gap: 24px; }
 .texto > * { margin: 0; min-width: 0; }
 .texto > p:first-child { font-size: 22px; line-height: 1.5; }

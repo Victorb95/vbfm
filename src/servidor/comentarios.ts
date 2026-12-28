@@ -97,9 +97,9 @@ export async function lerCorpo(pedido: Request): Promise<Record<string, unknown>
   }
 }
 
-/** O build grava em titulos.json todos os posts publicados. */
+/** O build grava em titulos.json todos os textos publicados. */
 async function tituloDoArtigo({ ambiente, url }: Contexto, artigo: string): Promise<string | null> {
-  const resposta = await ambiente.ASSETS.fetch(new URL('/posts/titulos.json', url));
+  const resposta = await ambiente.ASSETS.fetch(new URL('/titulos.json', url));
   const titulos = (await resposta.json()) as Record<string, string>;
   return Object.hasOwn(titulos, artigo) ? titulos[artigo] : null;
 }

@@ -22,10 +22,10 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(pasta, { recursive: true, force: true }));
 
-function gravar(arquivo: string, campos: Record<string, string>) {
+function gravar(arquivo: string, campos: Record<string, string>, corpo = 'Texto.') {
   const yaml = Object.entries(campos).map(([chave, valor]) => `${chave}: ${valor}`);
   mkdirSync(dirname(join(pasta, arquivo)), { recursive: true });
-  writeFileSync(join(pasta, arquivo), ['---', ...yaml, '---', 'Texto.', ''].join('\n'));
+  writeFileSync(join(pasta, arquivo), ['---', ...yaml, '---', corpo, ''].join('\n'));
 }
 
 function construir(arquivo: string, campos: Record<string, string>, branch?: string) {
@@ -57,18 +57,36 @@ test('publica um artigo completo', { timeout: 60_000 }, () => {
   expect(construir('posts/bom.md', completo)).toMatchObject({ status: 0 });
   expect(existsSync(join(pasta, 'dist/pecas.html'))).toBe(true);
   // O servidor usa esta lista para saber quais posts aceitam comentários.
-  expect(JSON.parse(readFileSync(join(pasta, 'dist/posts/titulos.json'), 'utf8'))).toEqual({ bom: 'Um artigo' });
+  expect(JSON.parse(readFileSync(join(pasta, 'dist/titulos.json'), 'utf8'))).toEqual({ bom: 'Um artigo' });
 });
 
 test('pensando alto só precisa de título e data, e aceita comentários', { timeout: 60_000 }, () => {
   gravar('en/posts/good.md', { traducaoDe: 'bom', traduzidoEm: '2026-12-28', titulo: 'A thought' });
   expect(construir('posts/bom.md', { ...solto, pergunta: 'Pergunta em português?' }, 'main')).toMatchObject({ status: 0 });
-  expect(JSON.parse(lerPagina('posts/titulos.json'))).toEqual({ bom: 'Um pensamento' });
+  expect(JSON.parse(lerPagina('titulos.json'))).toEqual({ bom: 'Um pensamento' });
   expect(lerPagina('posts/bom.html')).toContain('Pensando alto');
   expect(lerPagina('posts/bom.html')).toContain('id="comentarios"');
   expect(lerPagina('en/posts/good.html')).toContain('And you, what do you think?');
   expect(lerPagina('en/posts/good.html')).not.toContain('Pergunta em português?');
   expect(lerPagina('index.html')).toContain('Um pensamento');
+});
+
+test('quem é citado mostra quem o cita, e um link para um texto que não existe não publica', { timeout: 60_000 }, () => {
+  gravar('projetos/bom.md', projeto, 'Veja [o artigo](/posts/bom).');
+  gravar('notas/boa.md', { titulo: 'Uma nota', pensadoEm: '2026-12-27' }, 'Veja [o projeto](/projetos/bom).');
+  expect(construir('posts/bom.md', completo, 'main')).toMatchObject({ status: 0 });
+  expect(lerPagina('posts/bom.html')).toMatch(/Continue por aqui[\s\S]*Projeto[\s\S]*href="\/projetos\/bom"/);
+  expect(lerPagina('projetos/bom.html')).toMatch(/Continue por aqui[\s\S]*Nota[\s\S]*href="\/notas\/boa"/);
+  expect(lerPagina('notas/boa.html')).not.toContain('Continue por aqui');
+  for (const pagina of ['posts/bom.html', 'projetos/bom.html', 'notas/boa.html']) {
+    expect(lerPagina(pagina), pagina).toContain('id="comentarios"');
+  }
+  expect(JSON.parse(lerPagina('titulos.json'))).toEqual({ bom: 'Um artigo', 'notas.boa': 'Uma nota', 'projetos.bom': 'P' });
+
+  gravar('notas/boa.md', { titulo: 'Uma nota', pensadoEm: '2026-12-27' }, 'Veja [o projeto](/projetos/bon).');
+  const { status, saida } = construir('posts/bom.md', completo);
+  expect(status).toBe(1);
+  expect(saida).toContain('notas/boa.md: o link /projetos/bon não leva a nenhum texto');
 });
 
 test('campo opcional deixado em branco é como se não existisse', { timeout: 60_000 }, () => {
@@ -137,7 +155,7 @@ test('a primeira tradução mostra o inglês, e cada versão fica no seu endere�
   // Os dois arquivos têm o mesmo nome.
   expect(lerPagina('posts/bom.html')).toMatch(/<a [^>]*href="\/en\/posts\/bom"/);
   expect(lerPagina('en/posts/bom.html')).toMatch(/<a [^>]*href="\/posts\/bom"/);
-  expect(JSON.parse(lerPagina('posts/titulos.json'))).toEqual({ bom: 'Um artigo' });
+  expect(JSON.parse(lerPagina('titulos.json'))).toEqual({ bom: 'Um artigo' });
 });
 
 test('artigo em inglês trocado por um que só existe em português leva a ele e avisa', { timeout: 60_000 }, () => {

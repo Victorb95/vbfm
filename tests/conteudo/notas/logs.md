@@ -8,3 +8,5 @@ assuntos: [Docker]
 ```bash
 docker logs -f app
 ```
+
+Uso no [projeto exemplo](https://vbfm.dev/projetos/exemplo).

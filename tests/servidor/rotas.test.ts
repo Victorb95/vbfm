@@ -50,6 +50,18 @@ describe('ler os comentários', () => {
     expect((await pedir('GET', '/api/artigos/constructor/comentarios')).status).toBe(404);
   });
 
+  test('post, nota e projeto com o mesmo nome têm conversas separadas', async () => {
+    const autora = await banco.contaPorSessao(await banco.entrar(ana));
+    for (const artigo of ['pedido', 'notas.pedido', 'projetos.pedido']) {
+      await banco.comentar({ artigo, contaId: autora!.id, texto: `em ${artigo}`, paiId: null });
+    }
+    for (const artigo of ['pedido', 'notas.pedido', 'projetos.pedido']) {
+      const resposta = await pedir('GET', `/api/artigos/${artigo}/comentarios`);
+      const { comentarios } = (await resposta.json()) as { comentarios: { texto: string }[] };
+      expect(comentarios.map(({ texto }) => texto)).toEqual([`em ${artigo}`]);
+    }
+  });
+
   test('nada da API fica em cache', async () => {
     for (const caminho of [LISTA, '/api/eu', '/api/nada']) {
       expect((await pedir('GET', caminho)).headers.get('Cache-Control')).toBe('no-store');

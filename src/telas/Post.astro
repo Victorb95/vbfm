@@ -37,7 +37,7 @@ const soEmPortugues = substituto ? undefined : await publicado('pt');
   nivel={nivel}
   minutos={nivel && minutosDeLeitura(post.body ?? '')}
   indice={headings}
-  pergunta={pergunta ?? t.oQueVocePensa}
+  pergunta={pergunta}
 >
   {
     substituto && (

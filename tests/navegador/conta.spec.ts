@@ -10,7 +10,7 @@ test('entrar leva ao GitHub e lembra de onde a pessoa veio', async ({ page }) =>
   );
   // O login com Google ainda não foi cadastrado. Ver entrarCom em src/site.ts.
   await expect(page.getByRole('link', { name: 'Continuar com Google' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Voltar para o post sem entrar' })).toHaveAttribute('href', '/posts/pedido#comentarios');
+  await expect(page.getByRole('link', { name: 'Voltar para o texto sem entrar' })).toHaveAttribute('href', '/posts/pedido#comentarios');
   await expect(page.getByRole('main')).toContainText('Recebo só o seu nome e a sua foto. Os dois aparecem no comentário.');
   await expect(page.getByRole('link', { name: 'Como cuido dos seus dados' })).toHaveAttribute('href', '/privacidade');
   await expect(page.getByRole('alert')).toBeHidden();

@@ -45,7 +45,8 @@ Os subtítulos formam o índice "Neste texto".
 ```
 
 - `tipo` diz o que esperar do post. `artigo` tem início, meio e fim. `pensando-alto` conta o que tenho feito e pensado, sem precisar de conclusão. Ele registra um momento: se a opinião mudar, escreva outro.
-- Sem `pergunta`, o pensando alto termina com "E você, o que pensa?".
+- Quando um texto tiver relação com outro, escreva o link no meio dele, como `[Biblioteca](/projetos/biblioteca)`. O outro passa a mostrar este em "Continue por aqui", sem mudar o arquivo dele. Se o link não levar a nenhum texto, o site não é publicado.
+- Sem `pergunta`, o pensando alto e as notas terminam com "E você, o que pensa?".
 - As datas usam o formato `AAAA-MM-DD`.
 - `nivel` diz quanto o leitor já precisa saber: `iniciante`, `intermediario` ou `avancado`, sem acento.
 - O tempo de leitura é calculado do texto: 200 palavras por minuto, mais 2 segundos por linha de código.
@@ -91,9 +92,9 @@ npm run test:navegador
 
 ## Comentários
 
-As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare. A tela fica em `src/componentes/comentarios` e usa React, só nos posts. As versões em português e em inglês de um post mostram os mesmos comentários.
+As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare. A tela fica em `src/componentes/comentarios` e usa React, só nas páginas de post, nota e projeto. As versões em português e em inglês de um texto mostram os mesmos comentários.
 
-Os endereços antigos, `/artigos` e `/en/articles`, levam aos novos por `public/_redirects`. Por dentro, a API e o banco ainda chamam cada post de `artigo`.
+Os endereços antigos, `/artigos` e `/en/articles`, levam aos novos por `public/_redirects`. Por dentro, a API e o banco ainda chamam cada texto de `artigo`. Ali, um post é o nome do arquivo, como `entidade-rica`, e os outros levam a pasta na frente, como `projetos.biblioteca`.
 
 O banco é um D1 chamado `vbfm`. Cada mudança nas tabelas é um arquivo novo em `migracoes`; os antigos não mudam.
 
@@ -110,7 +111,7 @@ Os segredos ficam na Cloudflare, em **Settings > Variables and Secrets**, e nunc
 
 Sem o par de um provedor, só o login com ele fica desligado. O botão dele na página Entrar vem de `entrarCom`, em `src/site.ts`.
 
-A chave pública do Turnstile fica em `turnstile`, também em `src/site.ts`. Sem ela, os posts do endereço oficial mostram o botão de e-mail no lugar dos comentários.
+A chave pública do Turnstile fica em `turnstile`, também em `src/site.ts`. Sem ela, os textos do endereço oficial mostram o botão de e-mail no lugar dos comentários.
 
 Para voltar o banco a um momento dos últimos 7 dias: `npx wrangler d1 time-travel restore DB --timestamp=<data e hora>`. O banco inteiro volta, inclusive o que as pessoas apagaram depois; apague de novo.
 

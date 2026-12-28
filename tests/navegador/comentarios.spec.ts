@@ -122,7 +122,7 @@ test('com o servidor fora do ar, o artigo continua completo', async ({ page }) =
   let fora = true;
   await page.route('**/api/**', (rota) => (fora ? rota.fulfill({ status: 500, body: 'x' }) : rota.fallback()));
   await page.goto(ARTIGO);
-  await expect(secao(page).getByRole('alert')).toContainText('Não consegui carregar os comentários. O post continua completo.');
+  await expect(secao(page).getByRole('alert')).toContainText('Não consegui carregar os comentários. O texto continua completo.');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   fora = false;
   await secao(page).getByRole('button', { name: 'Tentar de novo' }).click();
@@ -182,7 +182,7 @@ test('se a sessão vencer, o texto sobrevive até entrar de novo', async ({ page
   await aviso.getByRole('link', { name: 'Entrar de novo' }).click();
   await expect(page).toHaveURL(/\/entrar\?volta=/);
   await entrarComo('demora', context, info);
-  await page.getByRole('link', { name: 'Voltar para o post sem entrar' }).click();
+  await page.getByRole('link', { name: 'Voltar para o texto sem entrar' }).click();
   await expect(campo(page)).toHaveValue('Um texto longo');
 });
 
@@ -312,12 +312,18 @@ test.describe('sem JavaScript', () => {
   });
 });
 
-test('notas e projetos continuam com o e-mail', async ({ page }) => {
-  for (const endereco of ['/notas/logs', '/projetos/exemplo']) {
-    await page.goto(endereco);
-    await expect(page.locator('#comentarios')).toHaveCount(0);
-    await expect(page.locator('main a[href^="mailto:"], footer a[href^="mailto:"]').first()).toBeVisible();
+test('notas e projetos também recebem comentários, sem misturar as conversas', async ({ page, context }, info) => {
+  await entrarComo('comentaEmTudo', context, info);
+  const textos = { '/notas/logs': unico('Na nota', info), '/projetos/exemplo': unico('No projeto', info) };
+  for (const [endereco, texto] of Object.entries(textos)) {
+    await page.goto(`${endereco}#comentarios`);
+    await secao(page).getByRole('textbox').fill(texto);
+    await enviar(page).click();
+    await expect(comentario(page, texto)).toBeFocused();
   }
+  await page.goto('/notas/logs#comentarios');
+  await expect(comentario(page, textos['/notas/logs'])).toBeVisible();
+  await expect(comentario(page, textos['/projetos/exemplo'])).toHaveCount(0);
 });
 
 test('respostas em muitos níveis continuam legíveis e em ordem', async ({ page }) => {
@@ -337,7 +343,7 @@ test('respostas em muitos níveis continuam legíveis e em ordem', async ({ page
 const respostaNova = (page: Page) => secao(page).getByRole('textbox', { name: 'Sua resposta' });
 const responder = (page: Page, texto: string) => comentario(page, texto).getByRole('button', { name: 'Responder' }).click();
 
-test('se o comentário respondido sair, a resposta guardada vai para o campo do post', async ({ page }) => {
+test('se o comentário respondido sair, a resposta guardada vai para o campo principal', async ({ page }) => {
   await comentariosDe(page, [{ texto: 'Oi' }], {});
   await page.goto(ARTIGO);
   await campo(page).fill('Já tinha isto');

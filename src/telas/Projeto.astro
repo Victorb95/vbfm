@@ -3,8 +3,8 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import '../estilos/texto.css';
 import Botao from '../componentes/Botao.astro';
+import Conversa from '../componentes/Conversa.astro';
 import Etiqueta from '../componentes/Etiqueta.astro';
-import Pergunta from '../componentes/Pergunta.astro';
 import type { Projeto } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
@@ -46,7 +46,7 @@ const temFicha = endereco || ondeRoda || codigo;
     <div class="colunas">
       <div class="principal">
         <div class="texto"><Content /></div>
-        <Pergunta texto={pergunta} assunto={titulo} botao={t.meConteComo} />
+        <Conversa texto={{ pasta: 'projetos', original: projeto.original }} titulo={titulo} pergunta={pergunta} botao={t.meConteComo} />
       </div>
       {
         temFicha && (

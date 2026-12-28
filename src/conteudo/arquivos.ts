@@ -7,6 +7,9 @@ const NOME = /^(?!index\.)[a-z0-9]+(-[a-z0-9]+)*\.md$/;
 const DATA = /^(pensadoEm|revistoEm|traduzidoEm):[ \t]*(["']?)([^"'#\n]*?)\2[ \t]*(#.*)?$/gm;
 
 const CODIGO = /^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$|`[^`\n]*`/gm;
+/** O texto sem os trechos de código, onde links e subtítulos não valem. */
+export const semCodigo = (texto: string) => texto.replaceAll('\r', '').replace(CODIGO, '');
+
 const IMAGEM_LOCAL = /<img\b[^>]*\bsrc\s*=\s*["']?(?!https?:|\/|data:)[^"'\s>]/i;
 
 /**
@@ -31,8 +34,7 @@ export function conferirTexto(pasta: string, nome: string, texto: string): void 
     }
   }
 
-  const semCodigo = texto.replaceAll('\r', '').replace(CODIGO, '');
-  const corpo = semCodigo.replace(/^---\n[\s\S]*?\n---/, '');
+  const corpo = semCodigo(texto).replace(/^---\n[\s\S]*?\n---/, '');
   if (/^# /m.test(corpo)) {
     throw new Error(`${arquivo}: o título já vem do campo titulo. No texto, use subtítulos com ##`);
   }

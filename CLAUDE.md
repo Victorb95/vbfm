@@ -14,9 +14,10 @@ O rascunho fica em um documento do Claude. Só o texto pronto entra no repositó
 4. Grave o texto em `src/content/posts`, `src/content/notas` ou `src/content/projetos`. **Não mude as palavras dele.** Se achar um erro, mostre e pergunte.
 5. Escolha um nome de arquivo curto, sem acento, como `entidade-rica.md`. O nome vira o endereço e não muda depois de publicado.
 6. Preencha os campos da tabela do `README.md`. Pergunte pelos que faltarem; não invente.
-7. Rode `npm run check`, `npm test` e `npm run build`.
-8. Abra um pull request só com esse texto e entregue ao Victor o endereço de teste.
-9. Junte na `main` apenas depois de o Victor dizer que sim. Juntar publica o texto.
+7. Procure posts, notas e projetos do site ligados a este texto. Se ele não citar algum, mostre ao Victor onde o link caberia. Basta um dos lados citar o outro.
+8. Rode `npm run check`, `npm test` e `npm run build`.
+9. Abra um pull request só com esse texto e entregue ao Victor o endereço de teste.
+10. Junte na `main` apenas depois de o Victor dizer que sim. Juntar publica o texto.
 
 Para corrigir um texto publicado, siga os mesmos passos. Em um artigo, se a opinião mudou, preencha `revistoEm`. Se virou outro artigo, preencha `substituidoPor` no antigo. O pensando alto não tem esses campos: se a opinião mudou, é outro texto.
 
@@ -26,7 +27,7 @@ Para corrigir um texto publicado, siga os mesmos passos. Em um artigo, se a opin
 2. Escreva o rascunho em inglês em um documento do Claude, fora do repositório.
 3. Espere o Victor revisar e aprovar as palavras, os assuntos e o nome do arquivo.
 4. Grave em `src/content/en`, com os campos da seção "Traduzir um texto" do `README.md`.
-5. Siga os passos 2 e 7 a 9 de "publica este texto".
+5. Siga os passos 2 e 7 a 10 de "publica este texto".
 
 Ao corrigir um texto que já tem tradução, diga ao Victor que a versão em inglês vai ficar atrasada e ofereça atualizar. Só artigos avisam isso ao leitor.
 

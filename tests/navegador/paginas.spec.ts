@@ -49,6 +49,17 @@ test('pensando alto mostra o tipo e a pergunta padrão, sem nível nem tempo de 
   await expect(page.locator('.vm-tipo')).toHaveText('Thinking out loud');
 });
 
+test('um texto leva aos que o citam', async ({ page }) => {
+  await page.goto('/posts/pedido');
+  const ligados = page.getByRole('navigation', { name: 'Continue por aqui' });
+  await expect(ligados.locator('.vm-tipo')).toHaveText(['Projeto']);
+  await ligados.getByRole('link', { name: 'Projeto exemplo' }).click();
+  await expect(page).toHaveURL('/projetos/exemplo');
+  await expect(ligados.getByRole('link')).toHaveText(['Ver logs do contêiner']);
+  await page.goto('/en/posts/order');
+  await expect(page.getByRole('navigation', { name: 'Keep reading' }).getByRole('link')).toHaveText(['Example project']);
+});
+
 test('as notas têm lista com busca própria e uma página cada', async ({ page }) => {
   await page.goto('/notas');
   const notas = page.getByRole('main').getByRole('heading', { level: 2 });
@@ -93,7 +104,7 @@ test('a página sobre apresenta o autor', async ({ page }) => {
 });
 
 test('nenhum link interno leva a uma página que não existe', async ({ page, request }) => {
-  for (const origem of ['/', '/posts', '/notas', '/projetos', '/sobre', '/posts/pedido']) {
+  for (const origem of ['/', '/posts', '/notas', '/projetos', '/sobre', '/posts/pedido', '/notas/logs', '/projetos/exemplo']) {
     await page.goto(origem);
     const links = await page.locator('a[href^="/"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
     for (const link of new Set(links)) {
@@ -102,9 +113,7 @@ test('nenhum link interno leva a uma página que não existe', async ({ page, re
   }
 });
 
-test('dá para responder pelo projeto e pelo rodapé', async ({ page }) => {
-  await page.goto('/projetos/exemplo');
-  await expect(page.getByRole('link', { name: 'Me conte como' })).toHaveAttribute('href', /^mailto:contato@vbfm\.dev\?subject=/);
+test('dá para escrever pelo rodapé', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('link', { name: 'Escrever para mim' })).toHaveAttribute('href', 'mailto:contato@vbfm.dev');
   await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/Victorb95');

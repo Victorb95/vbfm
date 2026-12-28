@@ -202,7 +202,7 @@ test('entrar em inglês lembra o artigo e, sem ele, volta ao início em inglês'
     'href',
     '/api/entrar/github?volta=%2Fen%2Fposts%2Forder%23comentarios',
   );
-  await expect(page.getByRole('link', { name: 'Back to the post without signing in' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Back to the text without signing in' })).toHaveAttribute(
     'href',
     '/en/posts/order#comentarios',
   );
@@ -219,7 +219,7 @@ test('trocar de língua em Entrar não perde o artigo', async ({ page }) => {
   await page.goto('/entrar?volta=/posts/pedido%23comentarios');
   await page.getByRole('navigation', { name: 'Idioma' }).getByRole('link').click();
   await expect(page).toHaveURL('/en/sign-in?volta=%2Fposts%2Fpedido%23comentarios');
-  await expect(page.getByRole('link', { name: 'Back to the post without signing in' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'Back to the text without signing in' })).toHaveAttribute(
     'href',
     '/posts/pedido#comentarios',
   );
