@@ -46,7 +46,6 @@ const ligado = temServidor(process.env.WORKERS_CI_BRANCH);
 <script>
   import { voltaSegura } from '../comentarios/regras';
   import { frasesDoNavegador, idiomaDaPagina } from '../idiomas/frases-do-navegador';
-  import { idiomaDoCaminho } from '../idiomas/idioma';
   import { rota } from '../idiomas/rotas';
 
   const consulta = new URLSearchParams(location.search);
@@ -60,15 +59,15 @@ const ligado = temServidor(process.env.WORKERS_CI_BRANCH);
       link.setAttribute('href', `${link.getAttribute('href')}?volta=${encodeURIComponent(volta)}`);
     }
   }
-  // Trocar de língua aqui não pode perder o artigo de onde a pessoa veio.
+  // Trocar de língua aqui não pode perder o texto de onde a pessoa veio.
   if (pedida !== '/') {
     const lingua = document.querySelector<HTMLAnchorElement>('.lingua a');
     if (lingua) lingua.search = `?volta=${encodeURIComponent(pedida)}`;
   }
-  if (volta.startsWith(`${rota(idiomaDoCaminho(volta), 'artigos')}/`)) {
+  if (/\/(posts|artigos|articles|notas|notes|projetos|projects)\//.test(volta)) {
     const voltar = document.getElementById('voltar')!;
     voltar.setAttribute('href', volta);
-    voltar.textContent = frasesDoNavegador().voltarAoArtigo;
+    voltar.textContent = frasesDoNavegador().voltarAoTexto;
   }
 </script>
 

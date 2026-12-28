@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/artigos/pedido');
+  await page.goto('/posts/pedido');
 });
 
 test('mostra título, assuntos, autor e a data certa', async ({ page }) => {
@@ -46,7 +46,7 @@ test('copiar leva o código inteiro, sem o nome da linguagem', async ({ page, co
 test('sem JavaScript, o botão de copiar não aparece', async ({ browser, baseURL }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
   const page = await contexto.newPage();
-  await page.goto(`${baseURL}/artigos/pedido`);
+  await page.goto(`${baseURL}/posts/pedido`);
   await expect(page.locator('.vm-code').first()).toBeVisible();
   await expect(page.getByRole('button')).toHaveCount(0);
   await contexto.close();
@@ -72,39 +72,39 @@ test('o índice aparece só no computador e leva à seção', async ({ page }, {
 });
 
 test('artigo sem subtítulos não tem índice', async ({ page }) => {
-  await page.goto('/artigos/sem-subtitulos');
+  await page.goto('/posts/sem-subtitulos');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Texto curto');
   await expect(page.getByText('Neste texto')).toHaveCount(0);
 });
 
 test('artigo substituído avisa e leva ao novo', async ({ page }) => {
-  await page.goto('/artigos/antigo');
+  await page.goto('/posts/antigo');
   await expect(page.getByText('Pensado em 5 de janeiro de 2026')).toBeVisible();
   await expect(page.getByText('Revisto em 10 de março de 2026')).toBeVisible();
   await expect(page.getByText('Mudei de ideia sobre isto.')).toBeVisible();
   await page.getByRole('link', { name: 'Pedido & regras: quem cuida?' }).click();
-  await expect(page).toHaveURL('/artigos/pedido');
+  await expect(page).toHaveURL('/posts/pedido');
 });
 
 test('o princípio aceita a palavra sem acento e mantém o código', async ({ page }) => {
-  await page.goto('/artigos/antigo');
+  await page.goto('/posts/antigo');
   await expect(page.locator('.vm-principle').first()).toContainText('Vale também sem acento, com codigo.');
   await expect(page.locator('.vm-principle code')).toHaveText('codigo');
 });
 
 test('a linguagem escrita como "C#" também tem nome e cores', async ({ page }) => {
-  await page.goto('/artigos/sem-subtitulos');
+  await page.goto('/posts/sem-subtitulos');
   await expect(page.locator('.vm-code header')).toContainText('C#');
   await expect(page.locator('.vm-code pre span', { hasText: /^public$/ })).toHaveCSS('color', 'rgb(196, 167, 231)');
 });
 
 test('o princípio aceita os dois-pontos fora do negrito', async ({ page }) => {
-  await page.goto('/artigos/antigo');
+  await page.goto('/posts/antigo');
   await expect(page.locator('.vm-principle p').last()).toHaveText('Os dois-pontos podem ficar fora do negrito.');
 });
 
 test('as notas de rodapé ficam em português e fora do índice', async ({ page }) => {
-  await page.goto('/artigos/antigo');
+  await page.goto('/posts/antigo');
   await expect(page.getByRole('heading', { name: 'Notas', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Voltar ao texto' })).toBeVisible();
   await expect(page.getByText(/footnote/i)).toHaveCount(0);

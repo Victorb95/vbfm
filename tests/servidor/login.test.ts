@@ -45,7 +45,7 @@ afterEach(() => void vi.restoreAllMocks());
 const cookieDe = (resposta: Response, nome: string) =>
   resposta.headers.getSetCookie().find((cookie) => cookie.startsWith(`${nome}=`))?.split(';')[0];
 
-async function sair(provedor: string, volta = '/artigos/pedido') {
+async function sair(provedor: string, volta = '/posts/pedido') {
   const resposta = await pedir('GET', `/api/entrar/${provedor}?volta=${encodeURIComponent(volta)}`, { ambiente: comLogin });
   return { resposta, destino: new URL(resposta.headers.get('Location')!), cookie: cookieDe(resposta, '__Host-entrada')! };
 }
@@ -91,15 +91,15 @@ describe('ida ao provedor', () => {
 
 describe('volta do provedor', () => {
   test('entra com o GitHub e volta ao artigo', async () => {
-    const { resposta, para, conta } = await entrar('github', '/artigos/pedido#comentarios');
-    expect([resposta.status, para]).toEqual([302, '/artigos/pedido#comentarios']);
+    const { resposta, para, conta } = await entrar('github', '/posts/pedido#comentarios');
+    expect([resposta.status, para]).toEqual([302, '/posts/pedido#comentarios']);
     expect(conta).toMatchObject({ nome: 'Ana Lima', foto: 'https://avatars.exemplo/1', papel: 'leitor' });
     expect(cookieDe(resposta, '__Host-entrada')).toBe('__Host-entrada=');
   });
 
   test('entra com o Google, com acento no nome', async () => {
     const { para, conta } = await entrar('google');
-    expect(para).toBe('/artigos/pedido');
+    expect(para).toBe('/posts/pedido');
     expect(conta).toMatchObject({ nome: 'Bia Conceição', foto: 'https://fotos.exemplo/2', papel: 'leitor' });
   });
 
@@ -133,14 +133,14 @@ describe('volta do provedor', () => {
 });
 
 describe('quando não dá certo, volta para Entrar sem criar conta', () => {
-  const falhou = '/entrar?erro=1&volta=%2Fartigos%2Fpedido';
+  const falhou = '/entrar?erro=1&volta=%2Fposts%2Fpedido';
 
   afterEach(async () => expect(await contas()).toEqual([]));
 
   test('quem veio de uma página em inglês volta para Entrar em inglês', async () => {
-    const { cookie } = await sair('github', '/en/articles/order');
+    const { cookie } = await sair('github', '/en/posts/order');
     expect(await voltar('github', 'code=abc&state=outro', cookie)).toMatchObject({
-      para: '/en/sign-in?erro=1&volta=%2Fen%2Farticles%2Forder',
+      para: '/en/sign-in?erro=1&volta=%2Fen%2Fposts%2Forder',
       token: undefined,
     });
   });

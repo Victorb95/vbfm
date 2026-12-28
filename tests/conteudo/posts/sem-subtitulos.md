@@ -1,4 +1,5 @@
 ---
+tipo: artigo
 titulo: "Texto curto"
 resumo: "Um texto sobre programação."
 assuntos: [modelagem]

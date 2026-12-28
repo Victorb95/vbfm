@@ -51,7 +51,7 @@ test('o primeiro Tab leva ao atalho para o texto', async ({ page }) => {
 test('o menu mostra os quatro tipos, com área de toque de 44 px', async ({ page }) => {
   await page.goto('/');
   const links = page.getByRole('navigation', { name: 'Principal' }).getByRole('link');
-  await expect(links).toHaveText(['Artigos', 'Notas', 'Projetos', 'Sobre']);
+  await expect(links).toHaveText(['Posts', 'Notas', 'Projetos', 'Sobre']);
   for (const link of await links.all()) {
     expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   }

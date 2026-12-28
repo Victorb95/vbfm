@@ -1,0 +1,13 @@
+---
+import type { TipoDeTexto } from '../conteudo/tipos';
+import { frases } from '../idiomas/frases';
+import { idiomaDoCaminho } from '../idiomas/idioma';
+
+interface Props {
+  tipo: TipoDeTexto;
+}
+
+const { tipo } = Astro.props;
+---
+
+<p class:list={['vm-tipo', tipo]}>{frases(idiomaDoCaminho(Astro.url.pathname)).tipos[tipo]}</p>

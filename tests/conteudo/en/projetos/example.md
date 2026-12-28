@@ -10,4 +10,4 @@ imagemDescricao: "Screen of the example project"
 
 ## The problem
 
-Someone had a problem.
+Someone had a problem. I wrote about it in [who takes care of the order](/en/posts/order).

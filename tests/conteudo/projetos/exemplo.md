@@ -12,4 +12,4 @@ imagemDescricao: "Tela do projeto exemplo"
 
 ## O problema
 
-Alguém tinha um problema.
+Alguém tinha um problema. Escrevi sobre ele em [quem cuida do pedido](/posts/pedido).

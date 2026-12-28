@@ -21,7 +21,7 @@ const temNotas = (await notasPublicadas(idioma)).length > 0;
 const temProjetos = (await projetosPublicados(idioma)).length > 0;
 
 const itens = [
-  { nome: t.artigos, href: rota(idioma, 'artigos') },
+  { nome: t.posts, href: rota(idioma, 'posts') },
   ...(temNotas ? [{ nome: t.notas, href: rota(idioma, 'notas') }] : []),
   ...(temProjetos ? [{ nome: t.projetos, href: rota(idioma, 'projetos') }] : []),
   { nome: t.sobre, href: rota(idioma, 'sobre') },

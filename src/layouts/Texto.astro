@@ -1,26 +1,24 @@
 ---
 import type { MarkdownHeading } from 'astro';
-import '../estilos/comentarios.css';
 import '../estilos/texto.css';
-import { chaveDoRobo, ehProducao } from '../ambiente';
-import Aviso from '../componentes/Aviso.astro';
-import Comentarios from '../componentes/comentarios/Comentarios';
+import Conversa from '../componentes/Conversa.astro';
 import Etiqueta from '../componentes/Etiqueta.astro';
 import Leitura from '../componentes/Leitura.astro';
-import Pergunta from '../componentes/Pergunta.astro';
-import { enderecoDeEmail } from '../conteudo/contato';
+import Tipo from '../componentes/Tipo.astro';
 import { formatarData } from '../conteudo/datas';
 import type { Nivel } from '../conteudo/niveis';
+import type { TipoDePost } from '../conteudo/tipos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
-import { rota, type Pasta } from '../idiomas/rotas';
+import type { Pasta } from '../idiomas/rotas';
 import { site } from '../site';
 import Base from './Base.astro';
 
 interface Props {
   titulo: string;
   /** Com tipo, a página entra na busca. */
-  tipo?: 'artigo' | 'nota';
+  tipo?: 'post' | 'nota';
+  tipoDePost?: TipoDePost;
   /** Liga as versões do texto nas duas línguas. */
   texto: { pasta: Pasta; original: string };
   descricao?: string;
@@ -41,6 +39,7 @@ const t = frases(idioma);
 const {
   titulo,
   tipo,
+  tipoDePost,
   texto,
   descricao,
   assuntos = [],
@@ -51,14 +50,10 @@ const {
   indice = [],
   pergunta,
 } = Astro.props;
-const branch = process.env.WORKERS_CI_BRANCH;
-const chave = chaveDoRobo(branch);
-// As versões de um artigo dividem os mesmos comentários.
-const artigo = texto?.pasta === 'artigos' ? texto.original : undefined;
 const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footnote-label');
 ---
 
-<Base tipo="article" texto={texto} titulo={titulo} descricao={descricao} rodape={pergunta ? 'links' : 'pergunta'}>
+<Base tipo="article" texto={texto} titulo={titulo} descricao={descricao} rodape="links">
   <article class="w leitura">
     {
       tipo && (
@@ -69,6 +64,7 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
       )
     }
     <div class="abertura">
+      {tipoDePost && <Tipo tipo={tipoDePost} />}
       {
         assuntos.length > 0 && (
           <div class="etiquetas">
@@ -88,28 +84,7 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
     <div class="colunas">
       <div class="principal">
         <div class="texto" data-pagefind-body={tipo && ''}><slot /></div>
-        {
-          pergunta && artigo && chave ? (
-            <section id="comentarios" aria-labelledby="comentarios-titulo">
-              <Comentarios
-                client:visible={{ rootMargin: '400px' }}
-                artigo={artigo}
-                pergunta={pergunta}
-                chave={chave}
-                idioma={idioma}
-                enderecos={{ entrar: rota(idioma, 'entrar'), conta: rota(idioma, 'conta'), artigo: Astro.url.pathname.replace(/\.html$/, '') }}
-              />
-              {site.email && (
-                <noscript>
-                  <p>{t.comentariosPrecisamDeJavaScript} <a href={enderecoDeEmail(site.email, titulo)}>{site.email}</a>.</p>
-                </noscript>
-              )}
-            </section>
-          ) : (
-            pergunta && <Pergunta texto={pergunta} assunto={titulo} botao={t.meConteComoFoi} />
-          )
-        }
-        {artigo && !chave && !ehProducao(branch) && <Aviso tipo="atencao">{t.comentariosDesligados}</Aviso>}
+        <Conversa texto={texto} titulo={titulo} pergunta={pergunta} botao={t.meConteComoFoi} />
       </div>
       {
         secoes.length > 0 && (
@@ -126,7 +101,4 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
 
 <script>
   import '../navegador/copiar';
-
-  // O link do aviso por e-mail aponta para um comentário que só existe depois de a lista carregar, e ela só carrega quando aparece.
-  if (location.hash.startsWith('#c-')) document.getElementById('comentarios')?.scrollIntoView();
 </script>

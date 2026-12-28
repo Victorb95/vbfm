@@ -1,4 +1,5 @@
 ---
+tipo: artigo
 titulo: "Entidade rica: quem deve saber as regras de um pedido?"
 resumo: "Por que prefiro que o pedido conheça as próprias regras, com ou sem DDD, e quando eu não faria assim."
 assuntos: [Modelagem]

@@ -1,4 +1,4 @@
-/* Página de leitura: artigo, nota e projeto. */
+/* Página de leitura: post, nota e projeto. */
 .leitura { padding-block: clamp(32px, 5vw, 64px) 88px; }
 .leitura .abertura {
   display: flex;
@@ -11,6 +11,9 @@
 .leitura .etiquetas { display: flex; flex-wrap: wrap; gap: 8px; }
 .leitura .colunas { display: flex; flex-direction: column; gap: 48px; }
 .leitura .principal { display: flex; flex-direction: column; gap: 48px; min-width: 0; max-width: 700px; }
+
+.ligados { display: grid; gap: 16px; }
+.ligados ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 
 .texto { display: flex; flex-direction: column; gap: 24px; }
 .texto > * { margin: 0; min-width: 0; }

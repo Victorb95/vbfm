@@ -1,4 +1,5 @@
 ---
+tipo: artigo
 titulo: "O que eu pensava antes"
 resumo: "Uma opinião antiga."
 assuntos: [Carreira]

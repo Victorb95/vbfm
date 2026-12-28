@@ -12,8 +12,13 @@ export const bia = { provedor: 'google', externo: '2', nome: 'Bia', foto: null }
 export const dono = { provedor: 'github', externo: '100', nome: 'Nome do GitHub', foto: null } as const;
 
 const paginas: Record<string, string> = {
-  '/artigos/titulos.json': JSON.stringify({ pedido: 'Pedido & regras: quem cuida?', outro: 'Outro' }),
-  '/artigos/pedido': 'o artigo',
+  '/titulos.json': JSON.stringify({
+    pedido: 'Pedido & regras: quem cuida?',
+    outro: 'Outro',
+    'notas.pedido': 'Uma nota',
+    'projetos.pedido': 'Um projeto',
+  }),
+  '/posts/pedido': 'o artigo',
 };
 
 export function ambiente(mudancas: Partial<Ambiente> = {}): Ambiente {

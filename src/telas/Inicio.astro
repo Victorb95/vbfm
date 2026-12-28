@@ -1,8 +1,9 @@
 ---
 import Leitura from '../componentes/Leitura.astro';
+import Tipo from '../componentes/Tipo.astro';
 import { formatarData } from '../conteudo/datas';
 import { minutosDeLeitura } from '../conteudo/leitura';
-import { artigosPublicados, notasPublicadas, projetosPublicados } from '../conteudo/textos';
+import { postsPublicados, notasPublicadas, projetosPublicados } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
 import { rota } from '../idiomas/rotas';
@@ -11,7 +12,7 @@ import { site } from '../site';
 
 const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
-const [ultimo] = await artigosPublicados(idioma);
+const [ultimo] = await postsPublicados(idioma);
 const notas = (await notasPublicadas(idioma)).slice(0, 3);
 const projetos = await projetosPublicados(idioma);
 const [primeiraFrase, segundaFrase] = site.frase[idioma].split(/(?<=\.) /);
@@ -27,10 +28,11 @@ const [primeiraFrase, segundaFrase] = site.frase[idioma].split(/(?<=\.) /);
     ultimo && (
       <section class="w ultimo">
         <div>
-          <p class="muted rotulo">{t.ultimoArtigo}</p>
-          <h2 class="h2"><a href={rota(idioma, 'artigos', ultimo.id)}>{ultimo.data.titulo}</a></h2>
-          <p class="muted">{ultimo.data.resumo}</p>
-          <Leitura nivel={ultimo.data.nivel} minutos={minutosDeLeitura(ultimo.body ?? '')} />
+          <p class="muted rotulo">{t.ultimoPost}</p>
+          <Tipo tipo={ultimo.data.tipo} />
+          <h2 class="h2"><a href={rota(idioma, 'posts', ultimo.id)}>{ultimo.data.titulo}</a></h2>
+          {ultimo.data.resumo && <p class="muted">{ultimo.data.resumo}</p>}
+          {ultimo.data.tipo === 'artigo' && <Leitura nivel={ultimo.data.nivel} minutos={minutosDeLeitura(ultimo.body ?? '')} />}
           <div class="meta">
             {ultimo.data.assuntos.map((assunto) => <span>{assunto}</span>)}
             <span>{formatarData(ultimo.data.pensadoEm, idioma)}</span>

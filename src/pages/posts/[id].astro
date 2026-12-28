@@ -1,0 +1,10 @@
+---
+import { postsPublicados } from '../../conteudo/textos';
+import Post from '../../telas/Post.astro';
+
+export async function getStaticPaths() {
+  return (await postsPublicados()).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+---
+
+<Post post={Astro.props.post} />

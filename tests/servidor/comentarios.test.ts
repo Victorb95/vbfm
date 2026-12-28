@@ -210,7 +210,7 @@ describe('aviso por e-mail', () => {
       to: EMAIL_DO_DONO,
       subject: 'Comentário novo em “Pedido & regras: quem cuida?”',
     });
-    expect(enviados[0].text).toContain(`https://vbfm.dev/artigos/pedido#c-${corpo.id}`);
+    expect(enviados[0].text).toContain(`https://vbfm.dev/posts/pedido#c-${corpo.id}`);
     expect(JSON.stringify(enviados)).not.toMatch(/meu segredo|Ana/);
   });
 

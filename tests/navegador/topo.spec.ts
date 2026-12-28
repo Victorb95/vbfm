@@ -11,14 +11,14 @@ test('quem não entrou vê Entrar, sem nenhuma consulta ao servidor', async ({ p
   await page.goto('/', { waitUntil: 'networkidle' });
   await expect(topo(page).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar');
   expect(consultas).toEqual([]);
-  await page.goto('/artigos/pedido');
-  await expect(topo(page).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar?volta=%2Fartigos%2Fpedido');
+  await page.goto('/posts/pedido');
+  await expect(topo(page).getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/entrar?volta=%2Fposts%2Fpedido');
 });
 
 test('quem entrou vê o próprio nome em qualquer página, e o caminho para a conta', async ({ page, context }, info) => {
   await entrarComo('leitora', context, info);
   const conta = topo(page).getByRole('link', { name: `Sua conta: ${nome('leitora', info.project.name)}` });
-  for (const endereco of ['/', '/artigos', '/artigos/pedido', '/conta']) {
+  for (const endereco of ['/', '/posts', '/posts/pedido', '/conta']) {
     await page.goto(endereco);
     await expect(conta).toContainText('Lia');
     await expect(conta).toHaveAttribute('href', '/conta');

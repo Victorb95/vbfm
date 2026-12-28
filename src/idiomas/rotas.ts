@@ -2,7 +2,7 @@ import { idiomaDoCaminho, type Idioma } from './idioma';
 
 const ROTAS = {
   inicio: { pt: '/', en: '/en' },
-  artigos: { pt: '/artigos', en: '/en/articles' },
+  posts: { pt: '/posts', en: '/en/posts' },
   notas: { pt: '/notas', en: '/en/notes' },
   projetos: { pt: '/projetos', en: '/en/projects' },
   sobre: { pt: '/sobre', en: '/en/about' },
@@ -13,7 +13,7 @@ const ROTAS = {
 } satisfies Record<string, Record<Idioma, string>>;
 
 export type Pagina = keyof typeof ROTAS;
-export type Pasta = 'artigos' | 'notas' | 'projetos';
+export type Pasta = 'posts' | 'notas' | 'projetos';
 
 export function rota(idioma: Idioma, pagina: Pagina, id?: string): string {
   const endereco = ROTAS[pagina][idioma];

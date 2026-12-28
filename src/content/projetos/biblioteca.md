@@ -22,4 +22,4 @@ O código chegou ao capítulo 13 de 20. O próximo passo do roteiro é separar o
 
 ## Textos sobre essas decisões
 
-- [Entidade rica: quem deve saber as regras de um pedido?](/artigos/entidade-rica)
+- [Entidade rica: quem deve saber as regras de um pedido?](/posts/entidade-rica)

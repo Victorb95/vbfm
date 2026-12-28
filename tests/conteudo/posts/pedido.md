@@ -1,4 +1,5 @@
 ---
+tipo: artigo
 titulo: "Pedido & regras: quem cuida?"
 resumo: "Resumo do artigo sobre pedido."
 assuntos: [Modelagem, DDD]

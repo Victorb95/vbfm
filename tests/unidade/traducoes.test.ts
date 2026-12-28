@@ -5,13 +5,13 @@ const dia = (texto: string) => new Date(texto);
 
 test('aceita traduções de textos que existem, uma para cada', () => {
   expect(() =>
-    conferirTraducoes('artigos', ['a', 'b'], [{ id: 'x', traducaoDe: 'a' }, { id: 'b', traducaoDe: 'b' }]),
+    conferirTraducoes('posts', ['a', 'b'], [{ id: 'x', traducaoDe: 'a' }, { id: 'b', traducaoDe: 'b' }]),
   ).not.toThrow();
 });
 
 test('recusa tradução de um texto que não existe', () => {
-  expect(() => conferirTraducoes('artigos', ['a'], [{ id: 'x', traducaoDe: 'y' }])).toThrow(
-    'en/artigos/x.md: traducaoDe aponta para "y", que não existe',
+  expect(() => conferirTraducoes('posts', ['a'], [{ id: 'x', traducaoDe: 'y' }])).toThrow(
+    'en/posts/x.md: traducaoDe aponta para "y", que não existe',
   );
 });
 
@@ -34,7 +34,7 @@ const traducao = { traducaoDe: 'a', traduzidoEm: dia('2026-12-27'), titulo: 'Tit
 
 test('usa os textos da tradução e o resto do original', () => {
   const original = { titulo: 'Título', resumo: 'Resumo', nivel: 'iniciante', codigo: 'https://exemplo.com' };
-  expect(juntar('en/artigos/x.md', original, { ...traducao, resumo: 'Summary' })).toEqual({
+  expect(juntar('en/posts/x.md', original, { ...traducao, resumo: 'Summary' })).toEqual({
     titulo: 'Title',
     resumo: 'Summary',
     nivel: 'iniciante',

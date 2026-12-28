@@ -1,3 +1,4 @@
+import type { TipoDeTexto } from '../conteudo/tipos';
 import type { Idioma } from './idioma';
 
 const pt = {
@@ -5,7 +6,7 @@ const pt = {
   paginaInicial: 'Página inicial',
   menu: 'Principal',
   idioma: 'Idioma',
-  artigos: 'Artigos',
+  posts: 'Posts',
   notas: 'Notas',
   projetos: 'Projetos',
   sobre: 'Sobre',
@@ -14,11 +15,11 @@ const pt = {
   pensaDiferente: 'Pensa diferente? Me conta.',
   escreverParaMim: 'Escrever para mim',
 
-  ultimoArtigo: 'Último artigo',
-  descricaoDosArtigos: 'Textos do Victor Machado sobre tecnologia, com busca e filtro por assunto.',
+  ultimoPost: 'Último post',
+  descricaoDosPosts: 'Textos do Victor Machado sobre tecnologia, com busca e filtro por assunto.',
   descricaoDasNotas: 'Curtas e às vezes incompletas. É o que eu quero lembrar depois.',
   descricaoDosProjetos: 'O que construí, as decisões que tomei e o que faria diferente.',
-  nenhumArtigo: 'Ainda não publiquei nenhum artigo.',
+  nenhumPost: 'Ainda não publiquei nenhum post.',
   nenhumaNota: 'Ainda não publiquei nenhuma nota.',
   nenhumProjeto: 'Ainda não publiquei nenhum projeto.',
 
@@ -31,6 +32,10 @@ const pt = {
   filtrarPorAssunto: 'Filtrar por assunto',
   todos: 'Todos',
 
+  tipos: { artigo: 'Artigo', 'pensando-alto': 'Pensando alto', nota: 'Nota', projeto: 'Projeto' } as Record<TipoDeTexto, string>,
+  /** Quando o texto não traz uma pergunta. */
+  oQueVocePensa: 'E você, o que pensa?',
+  continuePorAqui: 'Continue por aqui',
   minutosDeLeitura: (minutos: number) => `${minutos} min de leitura`,
   pensadoEm: (data: string) => `Pensado em ${data}`,
   revistoEm: (data: string) => `Revisto em ${data}`,
@@ -82,7 +87,7 @@ const en: Frases = {
   paginaInicial: 'Home page',
   menu: 'Main',
   idioma: 'Language',
-  artigos: 'Articles',
+  posts: 'Posts',
   notas: 'Notes',
   projetos: 'Projects',
   sobre: 'About',
@@ -91,11 +96,11 @@ const en: Frases = {
   pensaDiferente: 'Think differently? Tell me.',
   escreverParaMim: 'Write to me',
 
-  ultimoArtigo: 'Latest article',
-  descricaoDosArtigos: 'Victor Machado’s writing about technology, with search and topic filters.',
+  ultimoPost: 'Latest post',
+  descricaoDosPosts: 'Victor Machado’s writing about technology, with search and topic filters.',
   descricaoDasNotas: 'Short and sometimes incomplete. It’s what I want to remember later.',
   descricaoDosProjetos: 'What I built, the decisions I made, and what I would do differently.',
-  nenhumArtigo: 'I haven’t published any articles in English yet.',
+  nenhumPost: 'I haven’t published any posts in English yet.',
   nenhumaNota: 'I haven’t published any notes in English yet.',
   nenhumProjeto: 'I haven’t published any projects in English yet.',
 
@@ -108,6 +113,9 @@ const en: Frases = {
   filtrarPorAssunto: 'Filter by topic',
   todos: 'All',
 
+  tipos: { artigo: 'Article', 'pensando-alto': 'Thinking out loud', nota: 'Note', projeto: 'Project' },
+  oQueVocePensa: 'And you, what do you think?',
+  continuePorAqui: 'Keep reading',
   minutosDeLeitura: (minutos) => `${minutos} min read`,
   pensadoEm: (data) => `Thought on ${data}`,
   revistoEm: (data) => `Revised on ${data}`,

@@ -13,7 +13,7 @@ import { Item } from './Item';
 import { lerRascunho, resgatarRascunhos } from './rascunho';
 
 type Props = {
-  /** Nome do arquivo em português, o mesmo nas duas línguas. */
+  /** Vem de chaveDe(), a mesma nas duas línguas. */
   artigo: string;
   pergunta: string;
   chave: string;
