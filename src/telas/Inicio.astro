@@ -47,11 +47,8 @@ const [destaque, ...outros] = maisNovos([posts, projetos, notas], QUANTOS);
 ---
 
 <Base titulo={site.autor}>
-  <section class="frente">
-    <div class="w"><h1 class="titulo">{t.ultimosTextos}</h1></div>
-    <div class="barra"></div>
-  </section>
   <section class="w textos">
+    <h1 class="so-leitor">{t.ultimosTextos}</h1>
     {
       destaque ? (
         <article class="destaque">
@@ -73,10 +70,7 @@ const [destaque, ...outros] = maisNovos([posts, projetos, notas], QUANTOS);
 </Base>
 
 <style>
-  .frente { padding-top: clamp(32px, 5vw, 64px); }
-  .frente .w { padding-bottom: clamp(20px, 3vw, 36px); }
-  .barra { height: clamp(20px, 3vw, 36px); background: var(--base); }
-  .textos { padding-block: 40px 88px; }
+  .textos { padding-block: clamp(16px, 3vw, 40px) 88px; }
   .destaque {
     display: flex;
     flex-direction: column;
