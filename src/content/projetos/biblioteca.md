@@ -1,38 +1,25 @@
 ---
-titulo: "Biblioteca: aprendendo .NET uma decisão por vez"
-resumo: "Um sistema de biblioteca que faço com o Claude Code para aprender .NET. Cada capítulo começa com um problema e termina em uma decisão."
+titulo: "Biblioteca"
+resumo: "Um sistema de biblioteca em .NET, ainda em construção, que cresce um problema de cada vez."
 pensadoEm: 2026-12-27
 pergunta: "Como você sabe que entendeu algo que uma IA ajudou a fazer?"
 ---
 
-Estou aprendendo .NET. Minha base é JavaScript, TypeScript e Node, e a Biblioteca é o projeto que faço com o Claude Code para aprender.
+A Biblioteca é uma API para cadastrar livros e controlar empréstimos. Faço com o Claude Code, para aprender .NET.
 
-O motivo é simples: era isso que se usava onde eu trabalhava antes, e onde estou hoje se usa .NET.
+## Como é construída
 
-## Como funciona
+Cada capítulo começa com um problema, passa pelas opções e termina em uma decisão registrada junto do código.
 
-O projeto é contado como uma história. Algo acontece na biblioteca, isso cria um problema, e o problema pede uma decisão. Alguns exemplos:
+- **Começou simples:** uma API com os livros em memória.
+- **Ganhou regras e banco de dados:** o livro passou a recusar quantidade negativa, e os dados deixaram de sumir quando o servidor reiniciava.
+- **Ganhou empréstimos e login:** dois bibliotecários já não conseguem emprestar o mesmo último exemplar.
+- **Foi dividida em módulos:** catálogo, empréstimos e identidade, ainda em uma aplicação só.
 
-- Cadastraram um livro com quantidade -50.
-- Dois bibliotecários emprestaram o último exemplar.
-- O e-mail de aviso caiu e derrubou o empréstimo.
+## Em que ponto está
 
-As ferramentas só entram quando a história pede.
+O código chegou ao capítulo 13 de 20. O próximo passo do roteiro é separar o catálogo em um serviço próprio. Antes disso, estou voltando aos capítulos para entender melhor cada decisão.
 
-## Por que estudo assim
+## Textos sobre essas decisões
 
-Hoje, no trabalho, eu tomo decisões de system design e de arquitetura de software. Para isso, estudar como quem acompanha uma história me ajuda a consolidar o raciocínio, a avaliar o momento da aplicação e a ver como ela evolui com o tempo.
-
-Acredito que é assim que trabalha, na prática, quem é eficiente: atende aos requisitos atuais, mas sempre olhando para o futuro da aplicação. É aplicar engenharia e arquitetura de software na medida certa, com qualidade e sem overengineering.
-
-Também uso o Claude Code no estilo de resposta Learning, porque o objetivo é aprender, e não só ver o código pronto.
-
-## Por que parei no capítulo 13
-
-O roteiro tem 20 capítulos, e o código já chegou ao 13. O meu entendimento, não. Por isso pedi para o Claude Code parar.
-
-Agora vou voltar aos capítulos e escrever sobre o que eu entender.
-
-## O que vem por aí
-
-Devo escrever várias coisas sobre isso em breve: artigos sobre as decisões e notas sobre o que for menor.
+- [Entidade rica: quem deve saber as regras de um pedido?](/artigos/entidade-rica)
