@@ -20,22 +20,25 @@ const t = frases(idioma);
 const temNotas = (await notasPublicadas(idioma)).length > 0;
 const temProjetos = (await projetosPublicados(idioma)).length > 0;
 
+const inicio = rota(idioma, 'inicio');
 const itens = [
+  { nome: t.inicio, href: inicio },
   { nome: t.posts, href: rota(idioma, 'posts') },
   ...(temNotas ? [{ nome: t.notas, href: rota(idioma, 'notas') }] : []),
   ...(temProjetos ? [{ nome: t.projetos, href: rota(idioma, 'projetos') }] : []),
   { nome: t.sobre, href: rota(idioma, 'sobre') },
 ];
 
-const atual = Astro.url.pathname.replace(/\.html$/, '');
+const atual = Astro.url.pathname.replace(/^\/index\.html$/, '/').replace(/\.html$/, '');
 const volta = voltaSegura(atual);
 const entrar = rota(idioma, 'entrar') + (volta === '/' ? '' : `?volta=${encodeURIComponent(volta)}`);
+// Todo endereço em inglês começa com o do início, então o início só vale quando é igual.
 const marca = (href: string) =>
-  atual === href ? 'page' : atual.startsWith(`${href}/`) ? 'true' : undefined;
+  atual === href ? 'page' : href !== inicio && atual.startsWith(`${href}/`) ? 'true' : undefined;
 ---
 
 <header class="w topo">
-  <a href={rota(idioma, 'inicio')} aria-label={t.paginaInicial}><Logo /></a>
+  <a href={inicio} aria-label={t.paginaInicial}><Logo /></a>
   <nav class="menu" aria-label={t.menu}>
     {itens.map(({ nome, href }) => <a href={href} aria-current={marca(href)}>{nome}</a>)}
   </nav>

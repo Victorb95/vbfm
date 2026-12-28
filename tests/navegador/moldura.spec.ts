@@ -48,12 +48,25 @@ test('o primeiro Tab leva ao atalho para o texto', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Pular para o texto' })).toBeFocused();
 });
 
-test('o menu mostra os quatro tipos, com área de toque de 44 px', async ({ page }) => {
+test('o menu começa pelo início e cabe em uma linha, com área de toque de 44 px', async ({ page }) => {
   await page.goto('/');
   const links = page.getByRole('navigation', { name: 'Principal' }).getByRole('link');
-  await expect(links).toHaveText(['Posts', 'Notas', 'Projetos', 'Sobre']);
-  for (const link of await links.all()) {
-    expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await expect(links).toHaveText(['Início', 'Posts', 'Notas', 'Projetos', 'Sobre']);
+  const caixas = await Promise.all((await links.all()).map((link) => link.boundingBox()));
+  for (const caixa of caixas) expect(caixa!.height).toBeGreaterThanOrEqual(44);
+  expect(new Set(caixas.map((caixa) => caixa!.y)).size).toBe(1);
+});
+
+test('o menu marca só a página atual, e o início só no início', async ({ page }) => {
+  for (const [endereco, menu, nome] of [
+    ['/', 'Principal', 'Início'],
+    ['/posts', 'Principal', 'Posts'],
+    ['/en', 'Main', 'Home'],
+    ['/en/posts', 'Main', 'Posts'],
+    ['/en/posts/order', 'Main', 'Posts'],
+  ]) {
+    await page.goto(endereco);
+    await expect(page.getByRole('navigation', { name: menu }).locator('[aria-current]'), endereco).toHaveText([nome]);
   }
 });
 

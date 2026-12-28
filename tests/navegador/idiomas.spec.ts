@@ -74,7 +74,7 @@ test('as listas em inglês mostram só o que foi traduzido', async ({ page }) =>
 test('o menu e os links das páginas em inglês ficam em inglês', async ({ page }) => {
   await page.goto('/en');
   const menu = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-  await expect(menu).toHaveText(['Posts', 'Notes', 'Projects', 'About']);
+  await expect(menu).toHaveText(['Home', 'Posts', 'Notes', 'Projects', 'About']);
   await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('Latest writing');
   for (const origem of ['/en', '/en/posts', '/en/notes', '/en/projects', '/en/about', '/en/posts/order', '/en/projects/example']) {
     await page.goto(origem);
