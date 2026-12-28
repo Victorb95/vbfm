@@ -38,7 +38,8 @@ export function passouDoLimite(papel: Papel, naUltimaHora: number): boolean {
   return papel !== 'dono' && naUltimaHora >= MAXIMO_POR_HORA;
 }
 
-const VOLTAS = /^\/(conta|banidos|artigos\/[a-z0-9-]+(#comentarios)?|en|en\/account|en\/articles\/[a-z0-9-]+(#comentarios)?)?$/;
+// Os endereços com artigos e articles são antigos e levam aos novos.
+const VOLTAS = /^\/(conta|banidos|(posts|artigos)\/[a-z0-9-]+(#comentarios)?|en|en\/account|en\/(posts|articles)\/[a-z0-9-]+(#comentarios)?)?$/;
 
 /** Só aceita páginas deste site, para o login não servir de atalho para outro endereço. */
 export function voltaSegura(valor: string | null): string {

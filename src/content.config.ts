@@ -38,23 +38,38 @@ const data = z.unknown().transform((valor, contexto) => {
   }
 });
 
-const artigos = defineCollection({
-  loader: textosDe('artigos'),
-  schema: z
-    .strictObject({
-      titulo: texto,
-      resumo: texto,
-      assuntos: z.array(texto).min(1),
-      nivel: z.enum(NIVEIS),
-      pensadoEm: data,
-      revistoEm: opcional(data),
-      pergunta: texto,
-      substituidoPor: opcional(texto),
-    })
-    .refine(({ pensadoEm, revistoEm }) => !revistoEm || revistoEm >= pensadoEm, {
-      path: ['revistoEm'],
-      message: 'revistoEm não pode ser antes de pensadoEm',
-    }),
+const artigo = z
+  .strictObject({
+    tipo: z.literal('artigo'),
+    titulo: texto,
+    resumo: texto,
+    assuntos: z.array(texto).min(1),
+    nivel: z.enum(NIVEIS),
+    pensadoEm: data,
+    revistoEm: opcional(data),
+    pergunta: texto,
+    substituidoPor: opcional(texto),
+  })
+  .refine(({ pensadoEm, revistoEm }) => !revistoEm || revistoEm >= pensadoEm, {
+    path: ['revistoEm'],
+    message: 'revistoEm não pode ser antes de pensadoEm',
+  });
+
+/** Registra um momento, por isso não tem revistoEm nem substituidoPor. */
+const pensandoAlto = z.strictObject({
+  tipo: z.literal('pensando-alto'),
+  titulo: texto,
+  pensadoEm: data,
+  resumo: opcional(texto),
+  assuntos: opcional(z.array(texto)).transform((assuntos) => assuntos ?? []),
+  pergunta: opcional(texto),
+});
+
+const posts = defineCollection({
+  loader: textosDe('posts'),
+  schema: z.discriminatedUnion('tipo', [artigo, pensandoAlto], {
+    error: 'tipo precisa ser artigo ou pensando-alto',
+  }),
 });
 
 const notas = defineCollection({
@@ -91,9 +106,15 @@ const projetos = defineCollection({
 // O que não muda com a língua, como nível e datas, vem do texto original. Ver src/conteudo/traducoes.ts.
 const daTraducao = { traducaoDe: texto, traduzidoEm: data, titulo: texto };
 
-const artigosEn = defineCollection({
-  loader: textosDe('en/artigos'),
-  schema: z.strictObject({ ...daTraducao, resumo: texto, assuntos: z.array(texto).min(1), pergunta: texto }),
+// O artigo precisa de todos os campos. Quem confere é juntar(), que conhece o tipo do original.
+const postsEn = defineCollection({
+  loader: textosDe('en/posts'),
+  schema: z.strictObject({
+    ...daTraducao,
+    resumo: opcional(texto),
+    assuntos: opcional(z.array(texto)).transform((assuntos) => assuntos ?? []),
+    pergunta: opcional(texto),
+  }),
 });
 
 const notasEn = defineCollection({
@@ -116,4 +137,4 @@ const projetosEn = defineCollection({
   }),
 });
 
-export const collections = { artigos, notas, projetos, artigosEn, notasEn, projetosEn };
+export const collections = { posts, notas, projetos, postsEn, notasEn, projetosEn };

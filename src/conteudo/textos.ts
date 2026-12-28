@@ -54,16 +54,16 @@ function emIngles<D extends Datas, E extends Entrada<{ traducaoDe: string; tradu
     .sort(doMaisNovo);
 }
 
-export type Artigo = Publicado<CollectionEntry<'artigos'>['data'], CollectionEntry<'artigos' | 'artigosEn'>>;
+export type Post = Publicado<CollectionEntry<'posts'>['data'], CollectionEntry<'posts' | 'postsEn'>>;
 export type Nota = Publicado<CollectionEntry<'notas'>['data'], CollectionEntry<'notas' | 'notasEn'>>;
 export type Projeto = Publicado<CollectionEntry<'projetos'>['data'], CollectionEntry<'projetos' | 'projetosEn'>>;
 
-export async function artigosPublicados(idioma: Idioma = 'pt'): Promise<Artigo[]> {
-  const artigos = await getCollection('artigos');
+export async function postsPublicados(idioma: Idioma = 'pt'): Promise<Post[]> {
+  const posts = await getCollection('posts');
   conferirSubstituicoes(
-    artigos.map(({ id, data }) => ({ id, substituidoPor: data.substituidoPor })),
+    posts.map(({ id, data }) => ({ id, substituidoPor: data.tipo === 'artigo' ? data.substituidoPor : undefined })),
   );
-  return idioma === 'pt' ? emPortugues(artigos) : emIngles('artigos', artigos, await getCollection('artigosEn'));
+  return idioma === 'pt' ? emPortugues(posts) : emIngles('posts', posts, await getCollection('postsEn'));
 }
 
 export async function notasPublicadas(idioma: Idioma = 'pt'): Promise<Nota[]> {
@@ -76,7 +76,7 @@ export async function projetosPublicados(idioma: Idioma = 'pt'): Promise<Projeto
   return idioma === 'pt' ? emPortugues(projetos) : emIngles('projetos', projetos, await getCollection('projetosEn'));
 }
 
-const PUBLICADOS = { artigos: artigosPublicados, notas: notasPublicadas, projetos: projetosPublicados };
+const PUBLICADOS = { posts: postsPublicados, notas: notasPublicadas, projetos: projetosPublicados };
 
 /** Endereço da versão de um texto em uma língua, ou null se ela não existir. */
 export async function versaoEm(idioma: Idioma, pasta: Pasta, original: string): Promise<string | null> {

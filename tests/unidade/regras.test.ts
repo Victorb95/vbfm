@@ -76,12 +76,14 @@ describe('para onde voltar depois de entrar', () => {
     '/',
     '/conta',
     '/banidos',
-    '/artigos/entidade-rica',
+    '/posts/entidade-rica',
+    '/posts/entidade-rica#comentarios',
     '/artigos/entidade-rica#comentarios',
+    '/en/articles/rich-entity#comentarios',
     '/en',
     '/en/account',
-    '/en/articles/rich-entity',
-    '/en/articles/rich-entity#comentarios',
+    '/en/posts/rich-entity',
+    '/en/posts/rich-entity#comentarios',
   ])('aceita %s', (volta) => {
     expect(voltaSegura(volta)).toBe(volta);
   });
@@ -93,12 +95,12 @@ describe('para onde voltar depois de entrar', () => {
     '//outro.com',
     '/\\outro.com',
     '/\t/outro.com',
-    '/artigos/../\\outro.com',
+    '/posts/../\\outro.com',
     '/api/sair',
     'javascript:alert(1)',
     '/en//outro.com',
     '/en/../x',
-    '/en/articles/../../api/sair',
+    '/en/posts/../../api/sair',
     '/enx',
   ])('troca %j pelo Início', (volta) => {
     expect(voltaSegura(volta)).toBe('/');

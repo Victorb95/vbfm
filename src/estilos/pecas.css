@@ -25,6 +25,10 @@
   line-height: 1.6;
 }
 
+/* Artigo ou pensando alto. O azul marca o que é mais solto. */
+.vm-tipo { color: var(--text-muted); font-size: 16px; font-weight: 600; line-height: 1.5; letter-spacing: .06em; text-transform: uppercase; }
+.vm-tipo.pensando-alto { color: var(--talk); }
+
 /* Nível e tempo de leitura: contorno e cor, para não se confundir com o assunto. */
 .vm-leitura { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .vm-tag.marca {

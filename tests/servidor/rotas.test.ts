@@ -7,14 +7,14 @@ afterEach(() => void vi.restoreAllMocks());
 const LISTA = '/api/artigos/pedido/comentarios';
 
 test('fora de /api, entrega a página pronta', async () => {
-  expect(await (await pedir('GET', '/artigos/pedido')).text()).toBe('o artigo');
+  expect(await (await pedir('GET', '/posts/pedido')).text()).toBe('o artigo');
   expect((await pedir('GET', '/nada')).status).toBe(404);
 });
 
 test('sem banco, como nos endereços de teste, só a API fica desligada', async () => {
   const semBanco = ambiente({ DB: undefined });
   expect((await pedir('GET', LISTA, { ambiente: semBanco })).status).toBe(404);
-  expect((await pedir('GET', '/artigos/pedido', { ambiente: semBanco })).status).toBe(200);
+  expect((await pedir('GET', '/posts/pedido', { ambiente: semBanco })).status).toBe(200);
 });
 
 test('rota que não existe responde 404 em JSON', async () => {

@@ -6,6 +6,8 @@ import Cartao from '../componentes/Cartao.astro';
 import Etiqueta from '../componentes/Etiqueta.astro';
 import Leitura from '../componentes/Leitura.astro';
 import Pergunta from '../componentes/Pergunta.astro';
+import Tipo from '../componentes/Tipo.astro';
+import { TIPOS } from '../conteudo/tipos';
 import { NIVEIS } from '../conteudo/niveis';
 import Base from '../layouts/Base.astro';
 
@@ -27,10 +29,12 @@ export function getStaticPaths() {
     </div>
     <h2 class="h2">Nível e tempo de leitura</h2>
     {NIVEIS.map((nivel) => <Leitura nivel={nivel} minutos={4} />)}
+    <h2 class="h2">Tipo de post</h2>
+    {TIPOS.map((tipo) => <Tipo tipo={tipo} />)}
     <h2 class="h2">Cartão</h2>
     <Cartao
       titulo="Entidade rica: quem deve saber as regras de um pedido?"
-      href="/artigos"
+      href="/posts"
       resumo="Por que prefiro que o pedido conheça as próprias regras."
       assuntos={['Modelagem']}
       data={new Date('2026-12-27')}

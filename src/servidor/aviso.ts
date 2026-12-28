@@ -13,7 +13,7 @@ export async function avisar({ EMAIL, EMAIL_AVISO }: Ambiente, novidade: Novidad
       from: { email: 'avisos@vbfm.dev', name: 'vbfm.dev' },
       to: EMAIL_AVISO,
       subject: `${ASSUNTO[tipo]} em “${titulo}”`,
-      text: `${ASSUNTO[tipo]} em “${titulo}”.\n\n${origem}/artigos/${artigo}#c-${comentarioId}\n`,
+      text: `${ASSUNTO[tipo]} em “${titulo}”.\n\n${origem}/posts/${artigo}#c-${comentarioId}\n`,
     });
   } catch (motivo) {
     // A mensagem do erro pode trazer o endereço, então só o código vai para o registro.

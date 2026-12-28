@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import { site } from '../../src/site';
 
 const completo = {
+  tipo: 'artigo',
   titulo: 'Um artigo',
   resumo: 'Um resumo.',
   assuntos: '[Modelagem]',
@@ -17,7 +18,7 @@ const completo = {
 let pasta: string;
 beforeEach(() => {
   pasta = mkdtempSync(join(tmpdir(), 'vbfm-'));
-  for (const tipo of ['artigos', 'notas', 'projetos']) mkdirSync(join(pasta, tipo));
+  for (const tipo of ['posts', 'notas', 'projetos']) mkdirSync(join(pasta, tipo));
 });
 afterEach(() => rmSync(pasta, { recursive: true, force: true }));
 
@@ -39,6 +40,8 @@ function construir(arquivo: string, campos: Record<string, string>, branch?: str
 
 const { pensadoEm: _, ...semData } = completo;
 const { nivel: __, ...semNivel } = completo;
+const { tipo: ___, ...semTipo } = completo;
+const solto = { tipo: 'pensando-alto', titulo: 'Um pensamento', pensadoEm: '2026-12-28' };
 const traducao = {
   traducaoDe: 'bom',
   traduzidoEm: '2026-12-27',
@@ -51,37 +54,48 @@ const lerPagina = (nome: string) => readFileSync(join(pasta, 'dist', nome), 'utf
 const projeto = { titulo: 'P', resumo: 'R', pensadoEm: '2026-12-27', pergunta: 'E você?' };
 
 test('publica um artigo completo', { timeout: 60_000 }, () => {
-  expect(construir('artigos/bom.md', completo)).toMatchObject({ status: 0 });
+  expect(construir('posts/bom.md', completo)).toMatchObject({ status: 0 });
   expect(existsSync(join(pasta, 'dist/pecas.html'))).toBe(true);
-  // O servidor usa esta lista para saber quais artigos aceitam comentários.
-  expect(JSON.parse(readFileSync(join(pasta, 'dist/artigos/titulos.json'), 'utf8'))).toEqual({ bom: 'Um artigo' });
+  // O servidor usa esta lista para saber quais posts aceitam comentários.
+  expect(JSON.parse(readFileSync(join(pasta, 'dist/posts/titulos.json'), 'utf8'))).toEqual({ bom: 'Um artigo' });
+});
+
+test('pensando alto só precisa de título e data, e aceita comentários', { timeout: 60_000 }, () => {
+  gravar('en/posts/good.md', { traducaoDe: 'bom', traduzidoEm: '2026-12-28', titulo: 'A thought' });
+  expect(construir('posts/bom.md', { ...solto, pergunta: 'Pergunta em português?' }, 'main')).toMatchObject({ status: 0 });
+  expect(JSON.parse(lerPagina('posts/titulos.json'))).toEqual({ bom: 'Um pensamento' });
+  expect(lerPagina('posts/bom.html')).toContain('Pensando alto');
+  expect(lerPagina('posts/bom.html')).toContain('id="comentarios"');
+  expect(lerPagina('en/posts/good.html')).toContain('And you, what do you think?');
+  expect(lerPagina('en/posts/good.html')).not.toContain('Pergunta em português?');
+  expect(lerPagina('index.html')).toContain('Um pensamento');
 });
 
 test('campo opcional deixado em branco é como se não existisse', { timeout: 60_000 }, () => {
   const campos = { ...completo, revistoEm: '', substituidoPor: '' };
-  expect(construir('artigos/bom.md', campos)).toMatchObject({ status: 0 });
+  expect(construir('posts/bom.md', campos)).toMatchObject({ status: 0 });
   const vazios = { endereco: '', ondeRoda: '""', codigo: '', imagem: '', imagemDescricao: '' };
   expect(construir('projetos/bom.md', { ...projeto, ...vazios })).toMatchObject({ status: 0 });
   expect(construir('notas/boa.md', { titulo: 'N', pensadoEm: '2026-12-27', resumo: '', assuntos: '' })).toMatchObject({ status: 0 });
 });
 
 test('na main, o site pode ser indexado e o menu esconde tipos vazios', { timeout: 60_000 }, () => {
-  expect(construir('artigos/bom.md', completo, 'main').status).toBe(0);
+  expect(construir('posts/bom.md', completo, 'main').status).toBe(0);
   const inicio = readFileSync(join(pasta, 'dist/index.html'), 'utf8');
   expect(inicio).not.toContain('noindex');
-  expect(inicio).toContain('href="/artigos"');
+  expect(inicio).toContain('href="/posts"');
   expect(inicio).not.toContain('href="/notas"');
   expect(inicio).not.toContain('href="/projetos"');
   expect(existsSync(join(pasta, 'dist/pecas.html'))).toBe(false);
   // Sem a chave do Turnstile, ninguém conseguiria enviar. Com ela, o e-mail dá lugar aos comentários.
-  const artigo = readFileSync(join(pasta, 'dist/artigos/bom.html'), 'utf8');
+  const artigo = readFileSync(join(pasta, 'dist/posts/bom.html'), 'utf8');
   expect(artigo.includes('id="comentarios"')).toBe(site.turnstile !== undefined);
   expect(inicio).not.toMatch(/<h2[^>]*>(Notas|Projetos)</);
 });
 
 test('no endereço de teste, o artigo avisa que os comentários estão desligados', { timeout: 60_000 }, () => {
-  expect(construir('artigos/bom.md', completo, 'uma-branch').status).toBe(0);
-  const artigo = readFileSync(join(pasta, 'dist/artigos/bom.html'), 'utf8');
+  expect(construir('posts/bom.md', completo, 'uma-branch').status).toBe(0);
+  const artigo = readFileSync(join(pasta, 'dist/posts/bom.html'), 'utf8');
   expect(artigo).toContain('Os comentários ficam desligados neste endereço de teste.');
   expect(artigo).not.toContain('id="comentarios"');
   expect(artigo).not.toContain('id="conta-no-topo"');
@@ -91,7 +105,7 @@ test('as páginas fixas não têm trechos entre colchetes esquecidos', { timeout
   const saida = join(pasta, 'dist');
   expect(spawnSync('npx', ['astro', 'build', '--outDir', saida]).status).toBe(0);
   const paginas = readdirSync(saida, { recursive: true, encoding: 'utf8' }).filter(
-    // Os artigos ficam de fora: neles, colchetes são texto normal, como em `itens[0]`.
+    // Os posts ficam de fora: neles, colchetes são texto normal, como em `itens[0]`.
     (nome) => nome.endsWith('.html') && !nome.replace(/^en\//, '').includes('/'),
   );
   expect(paginas).toContain('sobre.html');
@@ -103,7 +117,7 @@ test('as páginas fixas não têm trechos entre colchetes esquecidos', { timeout
 });
 
 test('sem nenhuma tradução, o inglês fica escondido', { timeout: 60_000 }, () => {
-  expect(construir('artigos/bom.md', completo, 'main').status).toBe(0);
+  expect(construir('posts/bom.md', completo, 'main').status).toBe(0);
   const inicio = lerPagina('index.html');
   expect(inicio).not.toContain('href="/en"');
   expect(inicio).not.toContain('hreflang');
@@ -113,24 +127,24 @@ test('sem nenhuma tradução, o inglês fica escondido', { timeout: 60_000 }, ()
 });
 
 test('a primeira tradução mostra o inglês, e cada versão fica no seu endereço', { timeout: 60_000 }, () => {
-  gravar('en/artigos/bom.md', traducao);
-  expect(construir('artigos/bom.md', completo, 'main')).toMatchObject({ status: 0 });
+  gravar('en/posts/bom.md', traducao);
+  expect(construir('posts/bom.md', completo, 'main')).toMatchObject({ status: 0 });
   for (const pagina of ['index.html', 'en.html']) {
     expect(lerPagina(pagina).match(/<link rel="alternate" hreflang="[^"]+"/g)).toHaveLength(3);
     expect(lerPagina(pagina)).not.toContain('noindex');
   }
   expect(lerPagina('index.html')).toContain('<link rel="canonical" href="https://vbfm.dev/">');
   // Os dois arquivos têm o mesmo nome.
-  expect(lerPagina('artigos/bom.html')).toMatch(/<a [^>]*href="\/en\/articles\/bom"/);
-  expect(lerPagina('en/articles/bom.html')).toMatch(/<a [^>]*href="\/artigos\/bom"/);
-  expect(JSON.parse(lerPagina('artigos/titulos.json'))).toEqual({ bom: 'Um artigo' });
+  expect(lerPagina('posts/bom.html')).toMatch(/<a [^>]*href="\/en\/posts\/bom"/);
+  expect(lerPagina('en/posts/bom.html')).toMatch(/<a [^>]*href="\/posts\/bom"/);
+  expect(JSON.parse(lerPagina('posts/titulos.json'))).toEqual({ bom: 'Um artigo' });
 });
 
 test('artigo em inglês trocado por um que só existe em português leva a ele e avisa', { timeout: 60_000 }, () => {
-  gravar('artigos/novo.md', { ...completo, titulo: 'O novo' });
-  gravar('en/artigos/good.md', traducao);
-  expect(construir('artigos/bom.md', { ...completo, substituidoPor: 'novo' })).toMatchObject({ status: 0 });
-  expect(lerPagina('en/articles/good.html')).toMatch(/<a href="\/artigos\/novo" hreflang="pt-BR" lang="pt-BR">O novo<\/a> \(in Portuguese\)/);
+  gravar('posts/novo.md', { ...completo, titulo: 'O novo' });
+  gravar('en/posts/good.md', traducao);
+  expect(construir('posts/bom.md', { ...completo, substituidoPor: 'novo' })).toMatchObject({ status: 0 });
+  expect(lerPagina('en/posts/good.html')).toMatch(/<a href="\/posts\/novo" hreflang="pt-BR" lang="pt-BR">O novo<\/a> \(in Portuguese\)/);
 });
 
 test('nota traduzida sem resumo não mostra o resumo em português', { timeout: 60_000 }, () => {
@@ -140,23 +154,26 @@ test('nota traduzida sem resumo não mostra o resumo em português', { timeout: 
   expect(lerPagina('notas.html')).toContain('Resumo em português.');
   expect(lerPagina('en/notes.html')).not.toContain('Resumo em português.');
   expect(lerPagina('en/notes/good.html')).not.toContain('Resumo em português.');
-  // Só há uma nota em inglês, então a lista de artigos avisa em vez de mostrar uma busca vazia.
-  expect(lerPagina('en/articles.html')).toContain('I haven’t published any articles in English yet.');
-  expect(lerPagina('en/articles.html')).not.toContain('type="search"');
+  // Só há uma nota em inglês, então a lista de posts avisa em vez de mostrar uma busca vazia.
+  expect(lerPagina('en/posts.html')).toContain('I haven’t published any posts in English yet.');
+  expect(lerPagina('en/posts.html')).not.toContain('type="search"');
 });
 
 const projetoEn = { traducaoDe: 'bom', traduzidoEm: '2026-12-27', titulo: 'P', resumo: 'S', pergunta: 'And you?' };
 
 test.each([
-  ['de um texto que não existe', 'en/artigos/ruim.md', { ...traducao, traducaoDe: 'x' }, 'que não existe'],
-  ['com dia que não existe', 'en/artigos/ruim.md', { ...traducao, traduzidoEm: '2026-02-31' }, 'traduzidoEm'],
-  ['com campo que vem do original', 'en/artigos/ruim.md', { ...traducao, nivel: 'iniciante' }, 'nivel'],
-  ['repetida', 'en/artigos/ruim.md', traducao, 'en/artigos/outra.md'],
+  ['de um texto que não existe', 'en/posts/ruim.md', { ...traducao, traducaoDe: 'x' }, 'que não existe'],
+  ['com dia que não existe', 'en/posts/ruim.md', { ...traducao, traduzidoEm: '2026-02-31' }, 'traduzidoEm'],
+  ['com campo que vem do original', 'en/posts/ruim.md', { ...traducao, nivel: 'iniciante' }, 'nivel'],
+  ['de artigo sem resumo', 'en/posts/ruim.md', { ...traducao, resumo: '' }, 'falta resumo'],
+  ['de artigo sem assuntos', 'en/posts/ruim.md', { ...traducao, assuntos: '[]' }, 'falta assuntos'],
+  ['de artigo sem pergunta', 'en/posts/ruim.md', { ...traducao, pergunta: '' }, 'falta pergunta'],
+  ['repetida', 'en/posts/ruim.md', traducao, 'en/posts/outra.md'],
   ['de projeto sem ondeRoda', 'en/projetos/ruim.md', projetoEn, 'ondeRoda'],
 ])('não publica tradução %s e diz qual arquivo corrigir', { timeout: 60_000 }, (nome, arquivo, campos, motivo) => {
-  gravar('artigos/bom.md', completo);
+  gravar('posts/bom.md', completo);
   gravar('projetos/bom.md', { ...projeto, ondeRoda: 'Um servidor' });
-  if (nome === 'repetida') gravar('en/artigos/outra.md', traducao);
+  if (nome === 'repetida') gravar('en/posts/outra.md', traducao);
   const { status, saida } = construir(arquivo, campos);
   expect(status).toBe(1);
   expect(saida).toContain(arquivo);
@@ -164,16 +181,20 @@ test.each([
 });
 
 test.each([
-  ['sem pensadoEm', 'artigos/ruim.md', semData, 'AAAA-MM-DD'],
-  ['com data brasileira', 'artigos/ruim.md', { ...completo, pensadoEm: '12/05/2026' }, 'AAAA-MM-DD'],
-  ['com dia que não existe', 'artigos/ruim.md', { ...completo, pensadoEm: '2026-02-31' }, 'AAAA-MM-DD'],
-  ['com acento no nome do arquivo', 'artigos/programação.md', completo, 'nome'],
-  ['com campo desconhecido', 'artigos/ruim.md', { ...completo, asunto: 'x' }, 'asunto'],
-  ['sem nenhum assunto', 'artigos/ruim.md', { ...completo, assuntos: '[]' }, 'assuntos'],
-  ['sem nível', 'artigos/ruim.md', semNivel, 'nivel'],
-  ['com nível que não existe', 'artigos/ruim.md', { ...completo, nivel: 'médio' }, 'nivel'],
-  ['revisto antes de pensado', 'artigos/ruim.md', { ...completo, revistoEm: '2026-01-01' }, 'revistoEm'],
-  ['trocado por artigo inexistente', 'artigos/ruim.md', { ...completo, substituidoPor: 'x' }, 'que não existe'],
+  ['sem pensadoEm', 'posts/ruim.md', semData, 'AAAA-MM-DD'],
+  ['com data brasileira', 'posts/ruim.md', { ...completo, pensadoEm: '12/05/2026' }, 'AAAA-MM-DD'],
+  ['com dia que não existe', 'posts/ruim.md', { ...completo, pensadoEm: '2026-02-31' }, 'AAAA-MM-DD'],
+  ['com acento no nome do arquivo', 'posts/programação.md', completo, 'nome'],
+  ['com campo desconhecido', 'posts/ruim.md', { ...completo, asunto: 'x' }, 'asunto'],
+  ['sem nenhum assunto', 'posts/ruim.md', { ...completo, assuntos: '[]' }, 'assuntos'],
+  ['sem tipo', 'posts/ruim.md', semTipo, 'tipo precisa ser artigo ou pensando-alto'],
+  ['com tipo que não existe', 'posts/ruim.md', { ...completo, tipo: 'nota' }, 'tipo precisa ser artigo ou pensando-alto'],
+  ['pensando alto com nível', 'posts/ruim.md', { ...solto, nivel: 'iniciante' }, 'nivel'],
+  ['pensando alto revisto', 'posts/ruim.md', { ...solto, revistoEm: '2026-12-29' }, 'revistoEm'],
+  ['sem nível', 'posts/ruim.md', semNivel, 'nivel'],
+  ['com nível que não existe', 'posts/ruim.md', { ...completo, nivel: 'médio' }, 'nivel'],
+  ['revisto antes de pensado', 'posts/ruim.md', { ...completo, revistoEm: '2026-01-01' }, 'revistoEm'],
+  ['trocado por artigo inexistente', 'posts/ruim.md', { ...completo, substituidoPor: 'x' }, 'que não existe'],
   ['com imagem sem descrição', 'projetos/ruim.md', { ...projeto, imagem: './foto.png' }, 'imagemDescricao'],
 ])('não publica texto %s e diz qual arquivo corrigir', { timeout: 60_000 }, (_nome, arquivo, campos, motivo) => {
   if (arquivo.startsWith('projetos')) {

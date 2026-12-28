@@ -14,15 +14,15 @@ test('ignora acento ao juntar e mostra a primeira letra maiúscula', () => {
 });
 
 const itens = [
-  { url: '/artigos/a', assuntos: ['modelagem'] },
-  { url: '/artigos/b', assuntos: ['ddd'] },
+  { url: '/posts/a', assuntos: ['modelagem'] },
+  { url: '/posts/b', assuntos: ['ddd'] },
 ];
 
 test.each([
-  ['sem filtro', {}, ['/artigos/a', '/artigos/b']],
-  ['por assunto', { assunto: 'ddd' }, ['/artigos/b']],
-  ['pela busca', { encontradas: ['/artigos/a'] }, ['/artigos/a']],
-  ['pelos dois', { assunto: 'ddd', encontradas: ['/artigos/a'] }, []],
+  ['sem filtro', {}, ['/posts/a', '/posts/b']],
+  ['por assunto', { assunto: 'ddd' }, ['/posts/b']],
+  ['pela busca', { encontradas: ['/posts/a'] }, ['/posts/a']],
+  ['pelos dois', { assunto: 'ddd', encontradas: ['/posts/a'] }, []],
 ])('mostra os textos certos %s', (_nome, filtro, esperado) => {
   expect(urlsVisiveis(itens, filtro)).toEqual(esperado);
 });

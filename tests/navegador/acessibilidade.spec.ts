@@ -30,9 +30,9 @@ async function tabAte(page: Page, nome: string) {
 
 test('dá para ir do início ao artigo, filtrar e buscar só com o teclado', async ({ page }) => {
   await page.goto('/');
-  await tabAte(page, 'Artigos');
+  await tabAte(page, 'Posts');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/artigos');
+  await expect(page).toHaveURL('/posts');
   const titulos = page.getByRole('main').getByRole('heading', { level: 2 });
 
   await tabAte(page, 'Carreira');
@@ -40,14 +40,14 @@ test('dá para ir do início ao artigo, filtrar e buscar só com o teclado', asy
   await expect(titulos).toHaveText(['O que eu pensava antes']);
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Enter');
-  await expect(titulos).toHaveCount(3);
+  await expect(titulos).toHaveCount(4);
 
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.type('pedido');
   await expect(titulos).toHaveText(['Pedido & regras: quem cuida?']);
   await tabAte(page, 'Pedido & regras: quem cuida?');
   await page.keyboard.press('Enter');
-  await expect(page).toHaveURL('/artigos/pedido');
+  await expect(page).toHaveURL('/posts/pedido');
 
   await tabAte(page, 'Copiar');
 });

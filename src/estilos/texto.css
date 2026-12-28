@@ -1,4 +1,4 @@
-/* Página de leitura: artigo, nota e projeto. */
+/* Página de leitura: post, nota e projeto. */
 .leitura { padding-block: clamp(32px, 5vw, 64px) 88px; }
 .leitura .abertura {
   display: flex;

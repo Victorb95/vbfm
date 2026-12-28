@@ -2,7 +2,7 @@
 import Lista from '../componentes/Lista.astro';
 import SemTraducao from '../componentes/SemTraducao.astro';
 import { minutosDeLeitura } from '../conteudo/leitura';
-import { artigosPublicados } from '../conteudo/textos';
+import { postsPublicados } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
 import { rota } from '../idiomas/rotas';
@@ -10,31 +10,31 @@ import Base from '../layouts/Base.astro';
 
 const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
-const artigos = await artigosPublicados(idioma);
+const posts = await postsPublicados(idioma);
 ---
 
-<Base titulo={t.artigos} descricao={t.descricaoDosArtigos}>
+<Base titulo={t.posts} descricao={t.descricaoDosPosts}>
   <section class="w pagina">
-    <h1 class="titulo">{t.artigos}</h1>
+    <h1 class="titulo">{t.posts}</h1>
     <SemTraducao />
     {
-      artigos.length === 0 ? (
-        <p class="vazio">{t.nenhumArtigo}</p>
+      posts.length === 0 ? (
+        <p class="vazio">{t.nenhumPost}</p>
       ) : (
         <Lista
-          tipo="artigo"
+          tipo="post"
           rotulo={t.buscarNosTextos}
           exemplo={t.exemploNosTextos}
           textoVazio={t.nadaNosTextos}
-          assuntos={artigos.flatMap(({ data }) => data.assuntos)}
-          itens={artigos.map(({ id, data, body }) => ({
-            url: rota(idioma, 'artigos', id),
+          assuntos={posts.flatMap(({ data }) => data.assuntos)}
+          itens={posts.map(({ id, data, body }) => ({
+            url: rota(idioma, 'posts', id),
             titulo: data.titulo,
             resumo: data.resumo,
             assuntos: data.assuntos,
             data: data.pensadoEm,
-            nivel: data.nivel,
-            minutos: minutosDeLeitura(body ?? ''),
+            tipoDePost: data.tipo,
+            ...(data.tipo === 'artigo' && { nivel: data.nivel, minutos: minutosDeLeitura(body ?? '') }),
           }))}
         />
       )

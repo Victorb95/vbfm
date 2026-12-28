@@ -1,6 +1,6 @@
 # vbfm.dev
 
-Meu site pessoal: artigos, notas e projetos sobre como penso tecnologia hoje.
+Meu site pessoal: posts, notas e projetos sobre como penso tecnologia hoje.
 
 Feito com [Astro](https://astro.build) e TypeScript, com busca do [Pagefind](https://pagefind.app). As páginas são arquivos estáticos, publicados na Cloudflare; só os comentários usam um servidor.
 
@@ -15,16 +15,18 @@ npm run dev
 
 ## Escrever um texto
 
-Crie um arquivo `.md` em uma destas pastas. O nome do arquivo vira o endereço: `src/content/artigos/entidade-rica.md` abre em `/artigos/entidade-rica`. Use só letras minúsculas sem acento, números e hífen, sem subpastas. Depois de publicado, não mude o nome, porque os links antigos parariam de funcionar.
+Crie um arquivo `.md` em uma destas pastas. O nome do arquivo vira o endereço: `src/content/posts/entidade-rica.md` abre em `/posts/entidade-rica`. Use só letras minúsculas sem acento, números e hífen, sem subpastas. Depois de publicado, não mude o nome, porque os links antigos parariam de funcionar.
 
 | Pasta | Campos obrigatórios | Campos opcionais |
 | --- | --- | --- |
-| `artigos` | `titulo`, `resumo`, `assuntos`, `nivel`, `pensadoEm`, `pergunta` | `revistoEm`, `substituidoPor` |
+| `posts`, com `tipo: artigo` | `titulo`, `resumo`, `assuntos`, `nivel`, `pensadoEm`, `pergunta` | `revistoEm`, `substituidoPor` |
+| `posts`, com `tipo: pensando-alto` | `titulo`, `pensadoEm` | `resumo`, `assuntos`, `pergunta` |
 | `notas` | `titulo`, `pensadoEm` | `resumo`, `assuntos` |
 | `projetos` | `titulo`, `resumo`, `pensadoEm`, `pergunta` | `endereco`, `ondeRoda`, `codigo`, `imagem`, `imagemDescricao` |
 
 ```markdown
 ---
+tipo: artigo
 titulo: "Entidade rica: quem deve saber as regras de um pedido?"
 resumo: "Uma ou duas frases para a lista e para quem compartilhar."
 assuntos: [Modelagem]
@@ -42,6 +44,8 @@ Os subtítulos formam o índice "Neste texto".
 > **Princípio:** Esta frase ganha destaque no ponto em que está.
 ```
 
+- `tipo` diz o que esperar do post. `artigo` tem início, meio e fim. `pensando-alto` conta o que tenho feito e pensado, sem precisar de conclusão. Ele registra um momento: se a opinião mudar, escreva outro.
+- Sem `pergunta`, o pensando alto termina com "E você, o que pensa?".
 - As datas usam o formato `AAAA-MM-DD`.
 - `nivel` diz quanto o leitor já precisa saber: `iniciante`, `intermediario` ou `avancado`, sem acento.
 - O tempo de leitura é calculado do texto: 200 palavras por minuto, mais 2 segundos por linha de código.
@@ -53,15 +57,16 @@ Se faltar um campo, ou se uma data ou um nome de arquivo estiver errado, o build
 
 ## Traduzir um texto
 
-O site existe em português e em inglês. Cada texto é traduzido só quando fizer sentido. A tradução é outro arquivo, em `src/content/en/artigos`, `src/content/en/notas` ou `src/content/en/projetos`. O nome do arquivo, em inglês, vira o endereço: `src/content/en/artigos/rich-entity.md` abre em `/en/articles/rich-entity`.
+O site existe em português e em inglês. Cada texto é traduzido só quando fizer sentido. A tradução é outro arquivo, em `src/content/en/posts`, `src/content/en/notas` ou `src/content/en/projetos`. O nome do arquivo, em inglês, vira o endereço: `src/content/en/posts/rich-entity.md` abre em `/en/posts/rich-entity`.
 
 | Pasta | Campos obrigatórios | Campos opcionais |
 | --- | --- | --- |
-| `en/artigos` | `traducaoDe`, `traduzidoEm`, `titulo`, `resumo`, `assuntos`, `pergunta` | |
+| `en/posts`, de um artigo | `traducaoDe`, `traduzidoEm`, `titulo`, `resumo`, `assuntos`, `pergunta` | |
+| `en/posts`, de um pensando alto | `traducaoDe`, `traduzidoEm`, `titulo` | `resumo`, `assuntos`, `pergunta` |
 | `en/notas` | `traducaoDe`, `traduzidoEm`, `titulo` | `resumo`, `assuntos` |
 | `en/projetos` | `traducaoDe`, `traduzidoEm`, `titulo`, `resumo`, `pergunta` | `ondeRoda`, `imagemDescricao` |
 
-- `traducaoDe` é o nome do arquivo em português, sem `.md`. Nível, datas, imagem e links vêm dele.
+- `traducaoDe` é o nome do arquivo em português, sem `.md`. Tipo, nível, datas, imagem e links vêm dele.
 - `ondeRoda` e `imagemDescricao` são obrigatórios quando o original tem.
 - Se um artigo tiver `revistoEm` depois de `traduzidoEm`, a página em inglês avisa que está atrasada. Atualize o texto e a data. Notas e projetos não têm esse aviso.
 - O destaque se escreve `> **Principle:** ...`.
@@ -86,7 +91,9 @@ npm run test:navegador
 
 ## Comentários
 
-As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare. A tela fica em `src/componentes/comentarios` e usa React, só nos artigos. As versões em português e em inglês de um artigo mostram os mesmos comentários.
+As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare. A tela fica em `src/componentes/comentarios` e usa React, só nos posts. As versões em português e em inglês de um post mostram os mesmos comentários.
+
+Os endereços antigos, `/artigos` e `/en/articles`, levam aos novos por `public/_redirects`. Por dentro, a API e o banco ainda chamam cada post de `artigo`.
 
 O banco é um D1 chamado `vbfm`. Cada mudança nas tabelas é um arquivo novo em `migracoes`; os antigos não mudam.
 
@@ -103,7 +110,7 @@ Os segredos ficam na Cloudflare, em **Settings > Variables and Secrets**, e nunc
 
 Sem o par de um provedor, só o login com ele fica desligado. O botão dele na página Entrar vem de `entrarCom`, em `src/site.ts`.
 
-A chave pública do Turnstile fica em `turnstile`, também em `src/site.ts`. Sem ela, os artigos do endereço oficial mostram o botão de e-mail no lugar dos comentários.
+A chave pública do Turnstile fica em `turnstile`, também em `src/site.ts`. Sem ela, os posts do endereço oficial mostram o botão de e-mail no lugar dos comentários.
 
 Para voltar o banco a um momento dos últimos 7 dias: `npx wrangler d1 time-travel restore DB --timestamp=<data e hora>`. O banco inteiro volta, inclusive o que as pessoas apagaram depois; apague de novo.
 

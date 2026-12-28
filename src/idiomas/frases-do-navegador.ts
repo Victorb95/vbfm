@@ -10,7 +10,7 @@ const pt = {
   buscaNaoCarregou: 'A busca não carregou. A lista completa continua aqui.',
   umTexto: '1 texto encontrado',
   variosTextos: (quantos: number) => `${quantos} textos encontrados`,
-  voltarAoArtigo: 'Voltar para o artigo sem entrar',
+  voltarAoPost: 'Voltar para o post sem entrar',
   entrar: 'Entrar',
   suaConta: 'Sua conta',
 };
@@ -24,7 +24,7 @@ const en: typeof pt = {
   buscaNaoCarregou: 'Search did not load. The full list is still here.',
   umTexto: '1 text found',
   variosTextos: (quantos) => `${quantos} texts found`,
-  voltarAoArtigo: 'Back to the article without signing in',
+  voltarAoPost: 'Back to the post without signing in',
   entrar: 'Sign in',
   suaConta: 'Your account',
 };

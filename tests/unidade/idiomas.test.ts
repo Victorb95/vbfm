@@ -14,8 +14,8 @@ test.each([
 });
 
 test('monta o endereço de cada página nas duas línguas', () => {
-  expect(rota('en', 'artigos', 'rich-entity')).toBe('/en/articles/rich-entity');
-  expect(rota('pt', 'artigos', 'entidade-rica')).toBe('/artigos/entidade-rica');
+  expect(rota('en', 'posts', 'rich-entity')).toBe('/en/posts/rich-entity');
+  expect(rota('pt', 'posts', 'entidade-rica')).toBe('/posts/entidade-rica');
   expect(rota('pt', 'rss')).toBe('/rss.xml');
   expect(rota('en', 'rss')).toBe('/en/rss.xml');
 });

@@ -1,6 +1,6 @@
 import type { Idioma } from './idioma';
 
-// Separadas porque só os artigos e o servidor precisam delas.
+// Separadas porque só os posts e o servidor precisam delas.
 const pt = {
   comentarios: 'Comentários',
   exemplo: 'Conte o seu caso, mesmo que discorde.',
@@ -10,7 +10,7 @@ const pt = {
   entrouComo: 'Você entrou como',
   suaConta: 'Sua conta',
   carregando: 'Carregando…',
-  naoCarregou: 'Não consegui carregar os comentários. O artigo continua completo.',
+  naoCarregou: 'Não consegui carregar os comentários. O post continua completo.',
   tentarDeNovo: 'Tentar de novo',
   ninguemComentou: 'Ninguém comentou ainda.',
   autor: 'autor',
@@ -39,7 +39,7 @@ const pt = {
   excluido: 'Comentário excluído.',
   banida: 'Conta banida.',
   obrigado: 'Obrigado. Vou ler esse comentário.',
-  respondidoSaiu: 'O comentário que você ia responder foi excluído. Seu texto está no campo do artigo.',
+  respondidoSaiu: 'O comentário que você ia responder foi excluído. Seu texto está no campo do post.',
   naoEnviou: 'Não consegui enviar. Seu texto continua aqui; tente de novo.',
   naoConseguiu: 'Não consegui fazer isso. Tente de novo.',
   entradaVenceu: 'Sua entrada venceu. Entre de novo.',
@@ -66,7 +66,7 @@ const en: FrasesDosComentarios = {
   entrouComo: 'You are signed in as',
   suaConta: 'Your account',
   carregando: 'Loading…',
-  naoCarregou: 'I couldn’t load the comments. The article is still complete.',
+  naoCarregou: 'I couldn’t load the comments. The post is still complete.',
   tentarDeNovo: 'Try again',
   ninguemComentou: 'No comments yet.',
   autor: 'author',
@@ -95,7 +95,7 @@ const en: FrasesDosComentarios = {
   excluido: 'Comment deleted.',
   banida: 'Account banned.',
   obrigado: 'Thank you. I will read that comment.',
-  respondidoSaiu: 'The comment you were replying to was deleted. Your text is in the article’s field.',
+  respondidoSaiu: 'The comment you were replying to was deleted. Your text is in the post’s field.',
   naoEnviou: 'I couldn’t send it. Your text is still here; please try again.',
   naoConseguiu: 'I couldn’t do that. Please try again.',
   entradaVenceu: 'Your sign-in expired. Please sign in again.',

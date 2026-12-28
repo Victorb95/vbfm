@@ -2,46 +2,48 @@
 import { render } from 'astro:content';
 import Aviso from '../componentes/Aviso.astro';
 import { minutosDeLeitura } from '../conteudo/leitura';
-import { artigosPublicados, type Artigo } from '../conteudo/textos';
+import { postsPublicados, type Post } from '../conteudo/textos';
 import { frases, SO_EM_INGLES } from '../idiomas/frases';
 import { CODIGOS, idiomaDoCaminho, type Idioma } from '../idiomas/idioma';
 import { rota } from '../idiomas/rotas';
 import Texto from '../layouts/Texto.astro';
 
 interface Props {
-  artigo: Artigo;
+  post: Post;
 }
 
-const { artigo } = Astro.props;
-const { titulo, resumo, assuntos, pensadoEm, revistoEm, nivel, pergunta, substituidoPor } = artigo.data;
-const { Content, headings } = await render(artigo.entrada);
+const { post } = Astro.props;
+const { tipo, titulo, resumo, assuntos, pensadoEm, pergunta } = post.data;
+const { nivel, revistoEm, substituidoPor } = post.data.tipo === 'artigo' ? post.data : {};
+const { Content, headings } = await render(post.entrada);
 const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
 const publicado = async (lingua: Idioma) =>
-  (await artigosPublicados(lingua)).find(({ original }) => original === substituidoPor);
+  (await postsPublicados(lingua)).find(({ original }) => original === substituidoPor);
 const substituto = await publicado(idioma);
 // O texto novo pode ainda não ter tradução.
 const soEmPortugues = substituto ? undefined : await publicado('pt');
 ---
 
 <Texto
-  tipo="artigo"
-  texto={{ pasta: 'artigos', original: artigo.original }}
+  tipo="post"
+  tipoDePost={tipo}
+  texto={{ pasta: 'posts', original: post.original }}
   titulo={titulo}
   descricao={resumo}
   assuntos={assuntos}
   pensadoEm={pensadoEm}
   revistoEm={revistoEm}
   nivel={nivel}
-  minutos={minutosDeLeitura(artigo.body ?? '')}
+  minutos={nivel && minutosDeLeitura(post.body ?? '')}
   indice={headings}
-  pergunta={pergunta}
+  pergunta={pergunta ?? t.oQueVocePensa}
 >
   {
     substituto && (
       <Aviso tipo="atencao" slot="aviso">
         <strong>{t.mudeiDeIdeia}</strong> {t.oQuePensoHoje}{' '}
-        <a href={rota(idioma, 'artigos', substituto.id)}>{substituto.data.titulo}</a>
+        <a href={rota(idioma, 'posts', substituto.id)}>{substituto.data.titulo}</a>
       </Aviso>
     )
   }
@@ -49,16 +51,16 @@ const soEmPortugues = substituto ? undefined : await publicado('pt');
     soEmPortugues && (
       <Aviso tipo="atencao" slot="aviso">
         <strong>{t.mudeiDeIdeia}</strong> {t.oQuePensoHoje}{' '}
-        <a href={rota('pt', 'artigos', soEmPortugues.id)} hreflang={CODIGOS.pt} lang={CODIGOS.pt}>{soEmPortugues.data.titulo}</a>{' '}
+        <a href={rota('pt', 'posts', soEmPortugues.id)} hreflang={CODIGOS.pt} lang={CODIGOS.pt}>{soEmPortugues.data.titulo}</a>{' '}
         {SO_EM_INGLES.emPortugues}
       </Aviso>
     )
   }
   {
-    artigo.atrasada && (
+    post.atrasada && (
       <Aviso tipo="atencao" slot="aviso">
         {SO_EM_INGLES.traducaoAtrasada}{' '}
-        <a href={rota('pt', 'artigos', artigo.original)} hreflang={CODIGOS.pt}>{SO_EM_INGLES.lerOriginal}</a>
+        <a href={rota('pt', 'posts', post.original)} hreflang={CODIGOS.pt}>{SO_EM_INGLES.lerOriginal}</a>
       </Aviso>
     )
   }

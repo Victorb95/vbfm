@@ -1,6 +1,6 @@
 # Site vbfm.dev
 
-Site pessoal do Victor Machado, com artigos, notas e projetos. O código e os nomes são em português, sem acento.
+Site pessoal do Victor Machado, com posts, notas e projetos. O código e os nomes são em português, sem acento.
 
 O repositório é público. Não coloque aqui rascunhos, segredos, assuntos internos do trabalho, nem o nome completo ou o e-mail pessoal do Victor. Isso vale também para mensagens de commit e pull requests. O site mostra só "Victor Machado".
 
@@ -10,14 +10,15 @@ O rascunho fica em um documento do Claude. Só o texto pronto entra no repositó
 
 1. Leia o documento indicado. Se não estiver claro qual é, pergunte.
 2. Crie uma branch só para esse texto.
-3. Grave o texto em `src/content/artigos`, `src/content/notas` ou `src/content/projetos`. **Não mude as palavras dele.** Se achar um erro, mostre e pergunte.
-4. Escolha um nome de arquivo curto, sem acento, como `entidade-rica.md`. O nome vira o endereço e não muda depois de publicado.
-5. Preencha os campos da tabela do `README.md`. Pergunte pelos que faltarem; não invente.
-6. Rode `npm run check`, `npm test` e `npm run build`.
-7. Abra um pull request só com esse texto e entregue ao Victor o endereço de teste.
-8. Junte na `main` apenas depois de o Victor dizer que sim. Juntar publica o texto.
+3. Se for um post, confirme o tipo: `artigo` tem início, meio e fim; `pensando-alto` conta o que ele tem feito e pensado.
+4. Grave o texto em `src/content/posts`, `src/content/notas` ou `src/content/projetos`. **Não mude as palavras dele.** Se achar um erro, mostre e pergunte.
+5. Escolha um nome de arquivo curto, sem acento, como `entidade-rica.md`. O nome vira o endereço e não muda depois de publicado.
+6. Preencha os campos da tabela do `README.md`. Pergunte pelos que faltarem; não invente.
+7. Rode `npm run check`, `npm test` e `npm run build`.
+8. Abra um pull request só com esse texto e entregue ao Victor o endereço de teste.
+9. Junte na `main` apenas depois de o Victor dizer que sim. Juntar publica o texto.
 
-Para corrigir um texto publicado, siga os mesmos passos. Se a opinião mudou, preencha `revistoEm`. Se virou outro artigo, preencha `substituidoPor` no antigo.
+Para corrigir um texto publicado, siga os mesmos passos. Em um artigo, se a opinião mudou, preencha `revistoEm`. Se virou outro artigo, preencha `substituidoPor` no antigo. O pensando alto não tem esses campos: se a opinião mudou, é outro texto.
 
 ## Quando o Victor disser "traduz este texto"
 
@@ -25,7 +26,7 @@ Para corrigir um texto publicado, siga os mesmos passos. Se a opinião mudou, pr
 2. Escreva o rascunho em inglês em um documento do Claude, fora do repositório.
 3. Espere o Victor revisar e aprovar as palavras, os assuntos e o nome do arquivo.
 4. Grave em `src/content/en`, com os campos da seção "Traduzir um texto" do `README.md`.
-5. Siga os passos 2 e 6 a 8 de "publica este texto".
+5. Siga os passos 2 e 7 a 9 de "publica este texto".
 
 Ao corrigir um texto que já tem tradução, diga ao Victor que a versão em inglês vai ficar atrasada e ofereça atualizar. Só artigos avisam isso ao leitor.
 

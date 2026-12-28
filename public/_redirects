@@ -1,0 +1,4 @@
+/artigos /posts 301
+/artigos/* /posts/:splat 301
+/en/articles /en/posts 301
+/en/articles/* /en/posts/:splat 301

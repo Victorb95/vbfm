@@ -3,7 +3,7 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import type { Comentario, Conta } from '../../src/comentarios/tipos';
 import { entrarComo, nome } from './contas';
 
-const ARTIGO = '/artigos/pedido#comentarios';
+const ARTIGO = '/posts/pedido#comentarios';
 const FALHOU = 'Não consegui enviar. Seu texto continua aqui; tente de novo.';
 
 /** No lugar do Turnstile: entrega uma ficha logo que aparece. */
@@ -99,7 +99,7 @@ test('quem não entrou lê os comentários e encontra o caminho para entrar', as
   await expect(comentario(page, 'Oi')).toBeVisible();
   await expect(secao(page).getByRole('link', { name: 'Entrar para comentar' })).toHaveAttribute(
     'href',
-    '/entrar?volta=%2Fartigos%2Fpedido%23comentarios',
+    '/entrar?volta=%2Fposts%2Fpedido%23comentarios',
   );
   await expect(campo(page)).toHaveCount(0);
   await expect(secao(page).getByRole('button')).toHaveCount(0);
@@ -122,7 +122,7 @@ test('com o servidor fora do ar, o artigo continua completo', async ({ page }) =
   let fora = true;
   await page.route('**/api/**', (rota) => (fora ? rota.fulfill({ status: 500, body: 'x' }) : rota.fallback()));
   await page.goto(ARTIGO);
-  await expect(secao(page).getByRole('alert')).toContainText('Não consegui carregar os comentários. O artigo continua completo.');
+  await expect(secao(page).getByRole('alert')).toContainText('Não consegui carregar os comentários. O post continua completo.');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   fora = false;
   await secao(page).getByRole('button', { name: 'Tentar de novo' }).click();
@@ -182,7 +182,7 @@ test('se a sessão vencer, o texto sobrevive até entrar de novo', async ({ page
   await aviso.getByRole('link', { name: 'Entrar de novo' }).click();
   await expect(page).toHaveURL(/\/entrar\?volta=/);
   await entrarComo('demora', context, info);
-  await page.getByRole('link', { name: 'Voltar para o artigo sem entrar' }).click();
+  await page.getByRole('link', { name: 'Voltar para o post sem entrar' }).click();
   await expect(campo(page)).toHaveValue('Um texto longo');
 });
 
@@ -286,7 +286,7 @@ for (const { pessoa, botao, fica } of [
 
 test('o link do aviso por e-mail abre no comentário', async ({ page }) => {
   await comentariosDe(page, [...Array(12).fill({}), { id: 'alvo', texto: 'É este' }]);
-  await page.goto('/artigos/pedido#c-alvo');
+  await page.goto('/posts/pedido#c-alvo');
   await expect(comentario(page, 'É este')).toBeFocused();
   await expect(comentario(page, 'É este')).toBeInViewport();
 });
@@ -306,7 +306,7 @@ test('os comentários não têm problema de acessibilidade', async ({ page }) =>
 test.describe('sem JavaScript', () => {
   test.use({ javaScriptEnabled: false });
   test('o artigo mostra o e-mail no lugar dos comentários', async ({ page }) => {
-    await page.goto('/artigos/pedido');
+    await page.goto('/posts/pedido');
     await expect(page.locator('#comentarios').getByRole('link', { name: 'contato@vbfm.dev' })).toBeVisible();
     await expect(page.locator('#comentarios')).not.toContainText('Carregando');
   });
@@ -337,7 +337,7 @@ test('respostas em muitos níveis continuam legíveis e em ordem', async ({ page
 const respostaNova = (page: Page) => secao(page).getByRole('textbox', { name: 'Sua resposta' });
 const responder = (page: Page, texto: string) => comentario(page, texto).getByRole('button', { name: 'Responder' }).click();
 
-test('se o comentário respondido sair, a resposta guardada vai para o campo do artigo', async ({ page }) => {
+test('se o comentário respondido sair, a resposta guardada vai para o campo do post', async ({ page }) => {
   await comentariosDe(page, [{ texto: 'Oi' }], {});
   await page.goto(ARTIGO);
   await campo(page).fill('Já tinha isto');

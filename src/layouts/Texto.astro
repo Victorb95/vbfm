@@ -8,9 +8,11 @@ import Comentarios from '../componentes/comentarios/Comentarios';
 import Etiqueta from '../componentes/Etiqueta.astro';
 import Leitura from '../componentes/Leitura.astro';
 import Pergunta from '../componentes/Pergunta.astro';
+import Tipo from '../componentes/Tipo.astro';
 import { enderecoDeEmail } from '../conteudo/contato';
 import { formatarData } from '../conteudo/datas';
 import type { Nivel } from '../conteudo/niveis';
+import type { TipoDePost } from '../conteudo/tipos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
 import { rota, type Pasta } from '../idiomas/rotas';
@@ -20,7 +22,8 @@ import Base from './Base.astro';
 interface Props {
   titulo: string;
   /** Com tipo, a página entra na busca. */
-  tipo?: 'artigo' | 'nota';
+  tipo?: 'post' | 'nota';
+  tipoDePost?: TipoDePost;
   /** Liga as versões do texto nas duas línguas. */
   texto: { pasta: Pasta; original: string };
   descricao?: string;
@@ -41,6 +44,7 @@ const t = frases(idioma);
 const {
   titulo,
   tipo,
+  tipoDePost,
   texto,
   descricao,
   assuntos = [],
@@ -53,8 +57,8 @@ const {
 } = Astro.props;
 const branch = process.env.WORKERS_CI_BRANCH;
 const chave = chaveDoRobo(branch);
-// As versões de um artigo dividem os mesmos comentários.
-const artigo = texto?.pasta === 'artigos' ? texto.original : undefined;
+// As versões de um post dividem os mesmos comentários.
+const artigo = texto?.pasta === 'posts' ? texto.original : undefined;
 const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footnote-label');
 ---
 
@@ -69,6 +73,7 @@ const secoes = indice.filter(({ depth, slug }) => depth === 2 && slug !== 'footn
       )
     }
     <div class="abertura">
+      {tipoDePost && <Tipo tipo={tipoDePost} />}
       {
         assuntos.length > 0 && (
           <div class="etiquetas">
