@@ -129,4 +129,66 @@ const en: FrasesDosComentarios = {
   contaBanida: 'Your account can no longer comment or like on this site.',
 };
 
-export const frasesDosComentarios = (idioma: Idioma): FrasesDosComentarios => ({ pt, en })[idioma];
+const es: FrasesDosComentarios = {
+  comentarios: 'Comentarios',
+  exemplo: 'Cuenta tu caso, aunque no estés de acuerdo.',
+  entrarParaComentar: 'Entrar para comentar',
+  enviarComentario: 'Enviar comentario',
+  enviando: 'Enviando…',
+  entrouComo: 'Entraste como',
+  suaConta: 'Tu cuenta',
+  carregando: 'Cargando…',
+  naoCarregou: 'No pude cargar los comentarios. El texto sigue completo.',
+  tentarDeNovo: 'Intentar de nuevo',
+  ninguemComentou: 'Nadie ha comentado todavía.',
+  autor: 'autor',
+  emRespostaA: 'en respuesta a',
+  foiExcluido: 'Este comentario fue eliminado.',
+
+  curtir: 'Me gusta',
+  esteTexto: 'este texto',
+  comentarioDe: (nome) => `comentario de ${nome}`,
+  curtidas: () => 'me gusta',
+  compartilhar: 'Compartir',
+  linkCopiado: 'Enlace copiado.',
+  linkNaoCopiado: 'No pude copiarlo. El enlace está en la barra de direcciones.',
+
+  responder: 'Responder',
+  responderA: (nome) => `Responder a ${nome}`,
+  suaResposta: 'Tu respuesta',
+  enviarResposta: 'Enviar respuesta',
+  cancelar: 'Cancelar',
+  denunciar: 'Denunciar',
+  denunciarDe: (nome) => `Denunciar comentario de ${nome}`,
+  excluir: 'Eliminar',
+  excluirDe: (nome) => `Eliminar comentario de ${nome}`,
+  banir: 'Bloquear',
+  banirQuem: (nome) => `Bloquear a ${nome}`,
+
+  excluirEste: '¿Eliminar este comentario?',
+  naoDaParaDesfazer: 'Esto no se puede deshacer.',
+  oQueBanirFaz: (nome) => `${nome} ya no podrá comentar ni dar me gusta. Puedes deshacerlo en Cuentas bloqueadas.`,
+  banirEManter: 'Bloquear y conservar los comentarios',
+  banirEApagar: 'Bloquear y borrar los comentarios',
+
+  publicado: 'Comentario publicado.',
+  excluido: 'Comentario eliminado.',
+  banida: 'Cuenta bloqueada.',
+  obrigado: 'Gracias. Voy a leer ese comentario.',
+  respondidoSaiu: 'El comentario que ibas a responder fue eliminado. Lo que escribiste está en el campo principal.',
+  naoEnviou: 'No pude enviarlo. Tu texto sigue aquí; inténtalo de nuevo.',
+  naoConseguiu: 'No pude hacerlo. Inténtalo de nuevo.',
+  entradaVenceu: 'Tu sesión venció. Entra de nuevo.',
+  textoGuardado: 'Tu sesión venció. Tu texto está guardado.',
+  entrarDeNovo: 'Entrar de nuevo',
+
+  textoVazio: 'Escribe algo antes de enviar.',
+  textoLongo: 'El comentario puede tener hasta 5.000 caracteres.',
+  talvezRobo: 'No pude confirmar que no eres un robot. Inténtalo de nuevo.',
+  semQuemResponder: 'Ya no es posible responder a este comentario.',
+  muitosComentarios: (maximo) => `Ya enviaste ${maximo} comentarios en la última hora. Inténtalo más tarde.`,
+  muitasDenuncias: (maximo) => `Ya hiciste ${maximo} denuncias en la última hora. Inténtalo más tarde.`,
+  contaBanida: 'Tu cuenta ya no puede comentar ni dar me gusta en este sitio.',
+};
+
+export const frasesDosComentarios = (idioma: Idioma): FrasesDosComentarios => ({ pt, en, es })[idioma];

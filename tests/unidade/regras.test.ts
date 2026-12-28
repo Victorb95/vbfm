@@ -97,6 +97,10 @@ describe('para onde voltar depois de entrar', () => {
     '/en/account',
     '/en/posts/rich-entity',
     '/en/posts/rich-entity#comentarios',
+    '/es',
+    '/es/cuenta',
+    '/es/posts/entidad-rica#comentarios',
+    '/es/proyectos/biblioteca#curtir',
   ])('aceita %s', (volta) => {
     expect(voltaSegura(volta)).toBe(volta);
   });
@@ -115,6 +119,9 @@ describe('para onde voltar depois de entrar', () => {
     '/en/../x',
     '/en/posts/../../api/sair',
     '/enx',
+    '/esx',
+    '/es/../x',
+    '/es/projetos/biblioteca',
     '/posts/entidade-rica#outra-coisa',
     '/posts/entidade-rica#c-"><script>',
   ])('troca %j pelo Início', (volta) => {

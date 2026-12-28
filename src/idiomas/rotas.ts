@@ -1,15 +1,15 @@
 import { idiomaDoCaminho, type Idioma } from './idioma';
 
 const ROTAS = {
-  inicio: { pt: '/', en: '/en' },
-  posts: { pt: '/posts', en: '/en/posts' },
-  notas: { pt: '/notas', en: '/en/notes' },
-  projetos: { pt: '/projetos', en: '/en/projects' },
-  sobre: { pt: '/sobre', en: '/en/about' },
-  privacidade: { pt: '/privacidade', en: '/en/privacy' },
-  entrar: { pt: '/entrar', en: '/en/sign-in' },
-  conta: { pt: '/conta', en: '/en/account' },
-  rss: { pt: '/rss.xml', en: '/en/rss.xml' },
+  inicio: { pt: '/', en: '/en', es: '/es' },
+  posts: { pt: '/posts', en: '/en/posts', es: '/es/posts' },
+  notas: { pt: '/notas', en: '/en/notes', es: '/es/notas' },
+  projetos: { pt: '/projetos', en: '/en/projects', es: '/es/proyectos' },
+  sobre: { pt: '/sobre', en: '/en/about', es: '/es/sobre-mi' },
+  privacidade: { pt: '/privacidade', en: '/en/privacy', es: '/es/privacidad' },
+  entrar: { pt: '/entrar', en: '/en/sign-in', es: '/es/entrar' },
+  conta: { pt: '/conta', en: '/en/account', es: '/es/cuenta' },
+  rss: { pt: '/rss.xml', en: '/en/rss.xml', es: '/es/rss.xml' },
 } satisfies Record<string, Record<Idioma, string>>;
 
 export type Pagina = keyof typeof ROTAS;
@@ -20,16 +20,8 @@ export function rota(idioma: Idioma, pagina: Pagina, id?: string): string {
   return id === undefined ? endereco : `${endereco}/${id}`;
 }
 
-export const outraLingua = (idioma: Idioma): Idioma => (idioma === 'pt' ? 'en' : 'pt');
-
-/** A mesma página fixa na outra língua, ou null se ela só existir em uma. */
-export function parDaPagina(caminho: string): string | null {
-  const idioma = idiomaDoCaminho(caminho);
-  const enderecos = Object.values(ROTAS).find((rotas) => rotas[idioma] === caminho);
-  return enderecos?.[outraLingua(idioma)] ?? null;
-}
-
-/** Para páginas fixas. O que não está na tabela leva ao início da outra língua. */
-export function naOutraLingua(caminho: string): string {
-  return parDaPagina(caminho) ?? ROTAS.inicio[outraLingua(idiomaDoCaminho(caminho))];
+/** Uma página fixa em outra língua, ou null se ela só existir em uma. */
+export function paginaEm(idioma: Idioma, caminho: string): string | null {
+  const atual = idiomaDoCaminho(caminho);
+  return Object.values(ROTAS).find((rotas) => rotas[atual] === caminho)?.[idioma] ?? null;
 }

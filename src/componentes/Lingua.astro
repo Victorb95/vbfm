@@ -1,18 +1,17 @@
 ---
 import { frases } from '../idiomas/frases';
 import { CODIGOS, idiomaDoCaminho, type Idioma } from '../idiomas/idioma';
-import { outraLingua } from '../idiomas/rotas';
+
+export type Versao = { idioma: Idioma; href: string };
 
 interface Props {
-  /** Endereço na outra língua. */
-  href: string;
+  /** Endereço em cada língua, com a atual. */
+  versoes: Versao[];
 }
 
-const { href } = Astro.props;
+const { versoes } = Astro.props;
 const atual = idiomaDoCaminho(Astro.url.pathname);
-const outra = outraLingua(atual);
-const NOMES: Record<Idioma, string> = { pt: 'Português', en: 'English' };
-const opcoes: Idioma[] = ['pt', 'en'];
+const NOMES: Record<Idioma, string> = { pt: 'Português', en: 'English', es: 'Español' };
 ---
 
 <nav class="lingua" aria-label={frases(atual).idioma}>
@@ -21,13 +20,13 @@ const opcoes: Idioma[] = ['pt', 'en'];
     <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"></path>
   </svg>
   {
-    opcoes.map((idioma) =>
-      idioma === outra ? (
+    versoes.map(({ idioma, href }) =>
+      idioma === atual ? (
+        <span aria-current="true">{idioma.toUpperCase()}</span>
+      ) : (
         <a href={href} lang={CODIGOS[idioma]} hreflang={CODIGOS[idioma]} aria-label={`${idioma.toUpperCase()}, ${NOMES[idioma]}`}>
           {idioma.toUpperCase()}
         </a>
-      ) : (
-        <span aria-current="true">{idioma.toUpperCase()}</span>
       ),
     )
   }

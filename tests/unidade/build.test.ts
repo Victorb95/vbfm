@@ -124,10 +124,11 @@ test('as páginas fixas não têm trechos entre colchetes nem links quebrados', 
   expect(spawnSync('npx', ['astro', 'build', '--outDir', saida]).status).toBe(0);
   const paginas = readdirSync(saida, { recursive: true, encoding: 'utf8' }).filter(
     // Os posts ficam de fora: neles, colchetes são texto normal, como em `itens[0]`.
-    (nome) => nome.endsWith('.html') && !nome.replace(/^en\//, '').includes('/'),
+    (nome) => nome.endsWith('.html') && !nome.replace(/^(en|es)\//, '').includes('/'),
   );
   expect(paginas).toContain('sobre.html');
   expect(paginas).toContain('en/about.html');
+  expect(paginas).toContain('es/sobre-mi.html');
   for (const pagina of paginas) {
     const html = readFileSync(join(saida, pagina), 'utf8').replace(/<(pre|script|style)[\s\S]*?<\/\1>/g, '');
     expect(html.replace(/<[^>]+>/g, '').match(/\[[^\]]+\]/g), pagina).toBeNull();
@@ -140,19 +141,26 @@ test('as páginas fixas não têm trechos entre colchetes nem links quebrados', 
   }
 });
 
-test('sem nenhuma tradução, o inglês fica escondido', { timeout: 60_000 }, () => {
+test('sem nenhuma tradução, as outras línguas ficam escondidas', { timeout: 60_000 }, () => {
   expect(construir('posts/bom.md', completo, 'main').status).toBe(0);
   const inicio = lerPagina('index.html');
   expect(inicio).not.toContain('href="/en"');
+  expect(inicio).not.toContain('href="/es"');
   expect(inicio).not.toContain('hreflang');
   expect(lerPagina('en.html')).toContain('noindex');
-  // Quem abre o endereço em inglês ainda consegue voltar.
+  expect(lerPagina('es.html')).toContain('noindex');
+  expect(lerPagina('es.html')).not.toContain('hreflang="x-default"');
+  // Quem abre o endereço de uma língua escondida ainda consegue voltar.
   expect(lerPagina('en.html')).toContain('href="/"');
+  expect(lerPagina('es.html')).toMatch(/<nav class="lingua"[\s\S]*href="\/"/);
 });
 
-test('a primeira tradução mostra o inglês, e cada versão fica no seu endereço', { timeout: 60_000 }, () => {
+test('a primeira tradução mostra a língua dela, e cada versão fica no seu endereço', { timeout: 60_000 }, () => {
   gravar('en/posts/bom.md', traducao);
   expect(construir('posts/bom.md', completo, 'main')).toMatchObject({ status: 0 });
+  // O espanhol, sem textos, continua escondido.
+  expect(lerPagina('index.html')).not.toContain('href="/es"');
+  expect(lerPagina('es.html')).toContain('noindex');
   for (const pagina of ['index.html', 'en.html']) {
     expect(lerPagina(pagina).match(/<link rel="alternate" hreflang="[^"]+"/g)).toHaveLength(3);
     expect(lerPagina(pagina)).not.toContain('noindex');
@@ -162,6 +170,20 @@ test('a primeira tradução mostra o inglês, e cada versão fica no seu endere�
   expect(lerPagina('posts/bom.html')).toMatch(/<a [^>]*href="\/en\/posts\/bom"/);
   expect(lerPagina('en/posts/bom.html')).toMatch(/<a [^>]*href="\/posts\/bom"/);
   expect(JSON.parse(lerPagina('titulos.json'))).toEqual({ bom: 'Um artigo' });
+});
+
+test('texto em português e em espanhol liga só as versões que existem', { timeout: 60_000 }, () => {
+  gravar('es/posts/bueno.md', { ...traducao, titulo: 'Un artículo' });
+  gravar('en/notas/good.md', { traducaoDe: 'boa', traduzidoEm: '2026-12-27', titulo: 'N' });
+  gravar('notas/boa.md', { titulo: 'N', pensadoEm: '2026-12-27' });
+  expect(construir('posts/bom.md', completo, 'main')).toMatchObject({ status: 0 });
+  const linguas = (pagina: string) => [...lerPagina(pagina).matchAll(/<link rel="alternate" hreflang="([^"]+)"/g)].map(([, lingua]) => lingua);
+  expect(linguas('index.html')).toEqual(['pt-BR', 'en', 'es', 'x-default']);
+  for (const pagina of ['posts/bom.html', 'es/posts/bueno.html']) {
+    expect(linguas(pagina), pagina).toEqual(['pt-BR', 'es', 'x-default']);
+    expect(lerPagina(pagina), pagina).toContain('href="/en/posts?untranslated=1"');
+  }
+  expect(lerPagina('es/posts/bueno.html')).not.toContain('noindex');
 });
 
 test('artigo em inglês trocado por um que só existe em português leva a ele e avisa', { timeout: 60_000 }, () => {
@@ -194,6 +216,7 @@ test.each([
   ['de artigo sem pergunta', 'en/posts/ruim.md', { ...traducao, pergunta: '' }, 'falta pergunta'],
   ['repetida', 'en/posts/ruim.md', traducao, 'en/posts/outra.md'],
   ['de projeto sem ondeRoda', 'en/projetos/ruim.md', projetoEn, 'ondeRoda'],
+  ['em espanhol de um texto que não existe', 'es/posts/ruim.md', { ...traducao, traducaoDe: 'x' }, 'que não existe'],
 ])('não publica tradução %s e diz qual arquivo corrigir', { timeout: 60_000 }, (nome, arquivo, campos, motivo) => {
   gravar('posts/bom.md', completo);
   gravar('projetos/bom.md', { ...projeto, ondeRoda: 'Um servidor' });

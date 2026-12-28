@@ -1,4 +1,4 @@
-import type { Idioma } from '../idiomas/idioma';
+import { IDIOMAS, type Idioma } from '../idiomas/idioma';
 import { rota, type Pasta } from '../idiomas/rotas';
 import { semCodigo } from './arquivos';
 
@@ -6,7 +6,7 @@ export type Destino = { idioma: Idioma; pasta: Pasta; id: string };
 
 const ORIGEM = 'https://vbfm.dev';
 const PASTAS: Pasta[] = ['posts', 'notas', 'projetos'];
-const LISTAS = (['pt', 'en'] as const).flatMap((idioma) =>
+const LISTAS = IDIOMAS.flatMap((idioma) =>
   PASTAS.map((pasta) => ({ idioma, pasta, comeco: `${rota(idioma, pasta)}/` })),
 );
 // [texto](/posts/x), [texto]: /posts/x e <a href="/posts/x">

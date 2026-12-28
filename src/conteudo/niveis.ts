@@ -16,6 +16,11 @@ const NOMES: Record<Idioma, Record<Nivel, string>> = {
     intermediario: 'Intermediate level',
     avancado: 'Advanced level',
   },
+  es: {
+    iniciante: 'Nivel principiante',
+    intermediario: 'Nivel intermedio',
+    avancado: 'Nivel avanzado',
+  },
 };
 
 export const nomeDoNivel = (nivel: Nivel, idioma: Idioma = 'pt'): string => NOMES[idioma][nivel];

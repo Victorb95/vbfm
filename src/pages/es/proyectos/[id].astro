@@ -1,0 +1,10 @@
+---
+import { projetosPublicados } from '../../../conteudo/textos';
+import Projeto from '../../../telas/Projeto.astro';
+
+export async function getStaticPaths() {
+  return (await projetosPublicados('es')).map((projeto) => ({ params: { id: projeto.id }, props: { projeto } }));
+}
+---
+
+<Projeto projeto={Astro.props.projeto} />

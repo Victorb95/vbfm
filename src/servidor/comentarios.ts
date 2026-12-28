@@ -1,7 +1,7 @@
 import { MAXIMO_POR_HORA, passouDoLimite, pode, validarTexto } from '../comentarios/regras';
 import type { Conta } from '../comentarios/tipos';
 import { frasesDosComentarios } from '../idiomas/frases-dos-comentarios';
-import type { Idioma } from '../idiomas/idioma';
+import { IDIOMAS, type Idioma } from '../idiomas/idioma';
 import { avisar } from './aviso';
 import { erro, json, naoEncontrei, semLogin, semPermissao, vazio } from './respostas';
 import { ehPessoa } from './robos';
@@ -83,7 +83,8 @@ export async function buscarAlvo({ banco, conta, parametros }: Contexto) {
 }
 
 /** A tela pede as mensagens na língua da página, que pode não ser a do navegador. */
-export const idiomaDoPedido = (pedido: Request): Idioma => (pedido.headers.get('Accept-Language')?.startsWith('en') ? 'en' : 'pt');
+export const idiomaDoPedido = (pedido: Request): Idioma =>
+  IDIOMAS.find((idioma) => pedido.headers.get('Accept-Language')?.startsWith(idioma)) ?? 'pt';
 
 /** Corpo que não dá para ler é como um corpo sem nenhum campo. */
 export async function lerCorpo(pedido: Request): Promise<Record<string, unknown>> {

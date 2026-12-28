@@ -1,5 +1,5 @@
 import type { TipoDeTexto } from '../conteudo/tipos';
-import type { Idioma } from './idioma';
+import type { Idioma, LinguaTraduzida } from './idioma';
 
 const pt = {
   pularParaOTexto: 'Pular para o texto',
@@ -158,12 +158,99 @@ const en: Frases = {
   apagar: 'Delete',
 };
 
-/** Só existem nas páginas em inglês. */
-export const SO_EM_INGLES = {
-  semTraducao: 'This text is only available in Portuguese.',
-  traducaoAtrasada: 'The Portuguese version is newer than this translation.',
-  lerOriginal: 'Read it in Portuguese',
-  emPortugues: '(in Portuguese)',
+const es: Frases = {
+  pularParaOTexto: 'Saltar al texto',
+  paginaInicial: 'Página de inicio',
+  menu: 'Principal',
+  inicio: 'Inicio',
+  idioma: 'Idioma',
+  posts: 'Posts',
+  notas: 'Notas',
+  projetos: 'Proyectos',
+  sobre: 'Sobre mí',
+  privacidade: 'Privacidad',
+  email: 'Correo',
+
+  ultimosTextos: 'Últimos textos',
+  nenhumTexto: 'Todavía no he publicado nada en español.',
+  descricaoDosPosts: 'Textos de Victor Machado sobre tecnología, con búsqueda y filtro por tema.',
+  descricaoDasNotas: 'Cortas y a veces incompletas. Es lo que quiero recordar después.',
+  descricaoDosProjetos: 'Lo que construí, las decisiones que tomé y lo que haría diferente.',
+  nenhumPost: 'Todavía no he publicado ningún post en español.',
+  nenhumaNota: 'Todavía no he publicado ninguna nota en español.',
+  nenhumProjeto: 'Todavía no he publicado ningún proyecto en español.',
+
+  buscarNosTextos: 'Buscar en los textos',
+  exemploNosTextos: 'Ej.: pedido, contenedor',
+  nadaNosTextos: 'Todavía no hay nada con esas palabras. Prueba con un término más corto o con otro tema.',
+  buscarNasNotas: 'Buscar en las notas',
+  exemploNasNotas: 'Ej.: logs',
+  nadaNasNotas: 'Ninguna nota con esas palabras. Prueba con un término más corto.',
+  filtrarPorAssunto: 'Filtrar por tema',
+  todos: 'Todos',
+
+  tipos: { artigo: 'Artículo', 'pensando-alto': 'Pensando en voz alta', nota: 'Nota', projeto: 'Proyecto' },
+  pensaDiferente: '¿Piensas diferente? Cuéntame.',
+  continuePorAqui: 'Sigue leyendo',
+  minutosDeLeitura: (minutos) => `${minutos} min de lectura`,
+  pensadoEm: (data) => `Pensado el ${data}`,
+  revistoEm: (data) => `Revisado el ${data}`,
+  nesteTexto: 'En este texto',
+  meConteComoFoi: 'Cuéntame cómo te fue',
+  mudeiDeIdeia: 'Cambié de opinión sobre esto.',
+  oQuePensoHoje: 'Lo que pienso hoy está en',
+
+  abrirOProjeto: 'Abrir el proyecto',
+  meConteComo: 'Cuéntame cómo',
+  endereco: 'Dirección',
+  ondeRoda: 'Dónde corre',
+  codigo: 'Código',
+
+  paginaNaoEncontrada: 'Página no encontrada',
+  naoAchei: 'No encontré esta página.',
+  enderecoErrado: 'Puede que la dirección esté mal escrita o que haya cambiado.',
+  voltarParaOInicio: 'Volver al inicio',
+
+  entrar: 'Entrar',
+  entreParaComentar: 'Entra para comentar o dar me gusta',
+  entradaFalhou: 'No pude completar el inicio de sesión. Inténtalo de nuevo.',
+  useUmaConta: 'Usa una cuenta que ya tengas. No veo ni guardo tu contraseña.',
+  continuarCom: (provedor) => `Continuar con ${provedor}`,
+  oQueRecebo: 'Solo recibo tu nombre y tu foto. Los dos aparecen en el comentario, y nunca en el me gusta. Puedes borrar todo cuando quieras.',
+  comoCuidoDosDados: 'Cómo cuido tus datos',
+  comentariosPrecisamDeJavaScript: 'Los comentarios necesitan JavaScript. Si prefieres, escribe a',
+  comentariosDesligados: 'Los comentarios y los me gusta están desactivados en esta dirección de prueba.',
+
+  suaConta: 'Tu cuenta',
+  servidorFalhou: 'No pude comunicarme con el servidor. Inténtalo de nuevo.',
+  naoEntrou: 'No has entrado. Solo necesita entrar quien quiera comentar o dar me gusta.',
+  entrouComo: 'Entraste como',
+  contaBanida: 'Tu cuenta ya no puede comentar ni dar me gusta en este sitio.',
+  sair: 'Salir',
+  apagarMinhaConta: 'Borrar mi cuenta',
+  precisaDeJavaScript: 'Esta página necesita JavaScript.',
+  apagarTudo: '¿Borrar todo?',
+  oQueSome: 'Tu nombre, tu foto y todos tus comentarios y me gusta desaparecerán. Esto no se puede deshacer.',
+  cancelar: 'Cancelar',
+  apagar: 'Borrar',
 };
 
-export const frases = (idioma: Idioma): Frases => ({ pt, en })[idioma];
+/** Só existem nas páginas traduzidas. */
+const DAS_TRADUCOES = {
+  en: {
+    semTraducao: 'This text isn’t available in English yet.',
+    traducaoAtrasada: 'The Portuguese version is newer than this translation.',
+    lerOriginal: 'Read it in Portuguese',
+    emPortugues: '(in Portuguese)',
+  },
+  es: {
+    semTraducao: 'Este texto todavía no está en español.',
+    traducaoAtrasada: 'La versión en portugués es más reciente que esta traducción.',
+    lerOriginal: 'Leer en portugués',
+    emPortugues: '(en portugués)',
+  },
+} satisfies Record<LinguaTraduzida, Record<string, string>>;
+
+export const frasesDaTraducao = (idioma: LinguaTraduzida) => DAS_TRADUCOES[idioma];
+
+export const frases = (idioma: Idioma): Frases => ({ pt, en, es })[idioma];

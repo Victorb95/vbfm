@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { chaveDe } from '../comentarios/alvo';
-import type { Idioma } from '../idiomas/idioma';
+import { IDIOMAS, type Idioma, type LinguaTraduzida } from '../idiomas/idioma';
 import { rota, type Pasta } from '../idiomas/rotas';
 import { destinosDe } from './ligacoes';
 import { conferirSubstituicoes } from './referencias';
@@ -32,12 +32,14 @@ function emPortugues<D extends Datas, E extends Entrada<D>>(entradas: E[]): Publ
     .sort(doMaisNovo);
 }
 
-function emIngles<D extends Datas, E extends Entrada<{ traducaoDe: string; traduzidoEm: Date } & Partial<D>>>(
+function traduzidos<D extends Datas, E extends Entrada<{ traducaoDe: string; traduzidoEm: Date } & Partial<D>>>(
+  idioma: LinguaTraduzida,
   pasta: Pasta,
   originais: Entrada<D>[],
   traducoes: E[],
 ): Publicado<D, E>[] {
   conferirTraducoes(
+    idioma,
     pasta,
     originais.map(({ id }) => id),
     traducoes.map(({ id, data }) => ({ id, traducaoDe: data.traducaoDe })),
@@ -48,7 +50,7 @@ function emIngles<D extends Datas, E extends Entrada<{ traducaoDe: string; tradu
       return {
         id: entrada.id,
         original: original.id,
-        data: juntar(`en/${pasta}/${entrada.id}.md`, original.data, entrada.data),
+        data: juntar(`${idioma}/${pasta}/${entrada.id}.md`, original.data, entrada.data),
         body: entrada.body,
         entrada,
         atrasada: estaAtrasada(original.data.revistoEm, entrada.data.traduzidoEm),
@@ -57,26 +59,26 @@ function emIngles<D extends Datas, E extends Entrada<{ traducaoDe: string; tradu
     .sort(doMaisNovo);
 }
 
-export type Post = Publicado<CollectionEntry<'posts'>['data'], CollectionEntry<'posts' | 'postsEn'>>;
-export type Nota = Publicado<CollectionEntry<'notas'>['data'], CollectionEntry<'notas' | 'notasEn'>>;
-export type Projeto = Publicado<CollectionEntry<'projetos'>['data'], CollectionEntry<'projetos' | 'projetosEn'>>;
+export type Post = Publicado<CollectionEntry<'posts'>['data'], CollectionEntry<'posts' | 'postsEn' | 'postsEs'>>;
+export type Nota = Publicado<CollectionEntry<'notas'>['data'], CollectionEntry<'notas' | 'notasEn' | 'notasEs'>>;
+export type Projeto = Publicado<CollectionEntry<'projetos'>['data'], CollectionEntry<'projetos' | 'projetosEn' | 'projetosEs'>>;
 
 export async function postsPublicados(idioma: Idioma = 'pt'): Promise<Post[]> {
   const posts = await getCollection('posts');
   conferirSubstituicoes(
     posts.map(({ id, data }) => ({ id, substituidoPor: data.tipo === 'artigo' ? data.substituidoPor : undefined })),
   );
-  return idioma === 'pt' ? emPortugues(posts) : emIngles('posts', posts, await getCollection('postsEn'));
+  return idioma === 'pt' ? emPortugues(posts) : traduzidos(idioma, 'posts', posts, await getCollection(idioma === 'en' ? 'postsEn' : 'postsEs'));
 }
 
 export async function notasPublicadas(idioma: Idioma = 'pt'): Promise<Nota[]> {
   const notas = await getCollection('notas');
-  return idioma === 'pt' ? emPortugues(notas) : emIngles('notas', notas, await getCollection('notasEn'));
+  return idioma === 'pt' ? emPortugues(notas) : traduzidos(idioma, 'notas', notas, await getCollection(idioma === 'en' ? 'notasEn' : 'notasEs'));
 }
 
 export async function projetosPublicados(idioma: Idioma = 'pt'): Promise<Projeto[]> {
   const projetos = await getCollection('projetos');
-  return idioma === 'pt' ? emPortugues(projetos) : emIngles('projetos', projetos, await getCollection('projetosEn'));
+  return idioma === 'pt' ? emPortugues(projetos) : traduzidos(idioma, 'projetos', projetos, await getCollection(idioma === 'en' ? 'projetosEn' : 'projetosEs'));
 }
 
 const PUBLICADOS = { posts: postsPublicados, notas: notasPublicadas, projetos: projetosPublicados };
@@ -104,7 +106,7 @@ export async function textosQueCitam(idioma: Idioma, pasta: Pasta, original: str
         const citado = (await PUBLICADOS[destino.pasta](destino.idioma)).find(({ id }) => id === destino.id);
         if (!citado) {
           const link = rota(destino.idioma, destino.pasta, destino.id);
-          throw new Error(`${idioma === 'en' ? 'en/' : ''}${texto.pasta}/${texto.id}.md: o link ${link} não leva a nenhum texto`);
+          throw new Error(`${idioma === 'pt' ? '' : `${idioma}/`}${texto.pasta}/${texto.id}.md: o link ${link} não leva a nenhum texto`);
         }
         return chaveDe(destino.pasta, citado.original);
       }),
@@ -124,8 +126,13 @@ export async function textosQueCitam(idioma: Idioma, pasta: Pasta, original: str
   return ligados;
 }
 
-/** Sem nenhuma tradução, o inglês fica escondido do leitor e do Google. */
-export async function temIngles(): Promise<boolean> {
-  const listas = await Promise.all(Object.values(PUBLICADOS).map((publicados) => publicados('en')));
-  return listas.some((textos) => textos.length > 0);
+/** As línguas que têm algum texto. As outras ficam escondidas do leitor e do Google. O português aparece sempre. */
+export async function idiomasPublicados(): Promise<Idioma[]> {
+  const temTexto = await Promise.all(
+    IDIOMAS.map(async (idioma) => {
+      const listas = await Promise.all(Object.values(PUBLICADOS).map((publicados) => publicados(idioma)));
+      return idioma === 'pt' || listas.some((textos) => textos.length > 0);
+    }),
+  );
+  return IDIOMAS.filter((_, i) => temTexto[i]);
 }

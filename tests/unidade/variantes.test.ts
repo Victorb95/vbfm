@@ -32,3 +32,19 @@ test.each([
 test('em inglês, não usa os plurais do português', () => {
   expect(variantes('canal', 'en')).not.toContain('canais');
 });
+
+test.each([
+  ['función', 'funciones'],
+  ['funciones', 'funcion'],
+  ['error', 'errores'],
+  ['errores', 'error'],
+  ['imagen', 'imagenes'],
+  ['vez', 'veces'],
+  ['veces', 'vez'],
+  ['interés', 'intereses'],
+  ['regla', 'reglas'],
+  ['niveles', 'nivel'],
+])('em espanhol, para "%s" também procura "%s"', (palavra, outra) => {
+  expect(variantes(palavra, 'es')).toContain(palavra);
+  expect(variantes(palavra, 'es')).toContain(outra);
+});

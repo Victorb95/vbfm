@@ -89,6 +89,10 @@ img { max-width: 100%; height: auto; }
 @media (max-width: 799px) {
   .topo :is(.lingua, .conta-no-topo) { order: 1; }
   .topo .menu { order: 2; width: 100%; }
+  /* Com três línguas, sobra menos espaço para o nome de quem entrou. O ícone é o primeiro filho. */
+  .topo:has(.lingua > :nth-child(4)) { column-gap: 8px; }
+  .lingua:has(> :nth-child(4)) { column-gap: 0; }
+  .topo .lingua:has(> :nth-child(4)) + .conta-no-topo { gap: 6px; max-width: 94px; }
 }
 
 @media (min-width: 800px) {
@@ -97,6 +101,14 @@ img { max-width: 100%; height: auto; }
   .topo .lingua + .conta-no-topo { margin-left: -16px; }
   .topo .lingua .vm-icon { display: block; }
   .conta-no-topo { max-width: 200px; }
+}
+
+/* Logo, menu, três línguas e conta em uma linha só. */
+@media (min-width: 800px) and (max-width: 899px) {
+  .topo { column-gap: 20px; }
+  .topo .menu { column-gap: 14px; }
+  .topo .lingua .vm-icon { display: none; }
+  .topo .lingua + .conta-no-topo { margin-left: -8px; }
 }
 
 .so-leitor {

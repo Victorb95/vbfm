@@ -5,15 +5,15 @@ import { notasPublicadas, projetosPublicados } from '../conteudo/textos';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
 import { rota } from '../idiomas/rotas';
-import Lingua from './Lingua.astro';
+import Lingua, { type Versao } from './Lingua.astro';
 import Logo from './Logo.astro';
 
 interface Props {
-  /** Endereço na outra língua. Sem ele, o botão não aparece. */
-  outraVersao?: string;
+  /** A página em cada língua, com a atual. Com uma só, o botão não aparece. */
+  versoes: Versao[];
 }
 
-const { outraVersao } = Astro.props;
+const { versoes } = Astro.props;
 const idioma = idiomaDoCaminho(Astro.url.pathname);
 const t = frases(idioma);
 
@@ -32,7 +32,7 @@ const itens = [
 const atual = Astro.url.pathname.replace(/^\/index\.html$/, '/').replace(/\.html$/, '');
 const volta = voltaSegura(atual);
 const entrar = rota(idioma, 'entrar') + (volta === '/' ? '' : `?volta=${encodeURIComponent(volta)}`);
-// Todo endereço em inglês começa com o do início, então o início só vale quando é igual.
+// Todo endereço de uma tradução começa com o do início, então o início só vale quando é igual.
 const marca = (href: string) =>
   atual === href ? 'page' : href !== inicio && atual.startsWith(`${href}/`) ? 'true' : undefined;
 ---
@@ -42,7 +42,7 @@ const marca = (href: string) =>
   <nav class="menu" aria-label={t.menu}>
     {itens.map(({ nome, href }) => <a href={href} aria-current={marca(href)}>{nome}</a>)}
   </nav>
-  {outraVersao && <Lingua href={outraVersao} />}
+  {versoes.length > 1 && <Lingua versoes={versoes} />}
   {
     temServidor(process.env.WORKERS_CI_BRANCH) && (
       <a class="conta-no-topo" id="conta-no-topo" href={entrar} data-entrar={entrar}>{t.entrar}</a>

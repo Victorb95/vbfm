@@ -8,10 +8,11 @@ const textoDe = (no: No): string => no.value ?? (no.children ?? []).map(textoDe)
 const PECA: Record<Idioma, { marca: RegExp; rotulo: string }> = {
   pt: { marca: /^princ[ií]pio:$/i, rotulo: 'O princípio por trás' },
   en: { marca: /^principle:$/i, rotulo: 'The principle behind it' },
+  es: { marca: /^principio:$/i, rotulo: 'El principio detrás de esto' },
 };
 
 /**
- * Troca a citação que começa com "Princípio:", ou "Principle:" nos textos em inglês, em negrito pela peça de destaque.
+ * Troca a citação que começa com "Princípio:" em negrito, ou "Principle:" e "Principio:" nas traduções, pela peça de destaque.
  * As outras citações ficam como estão.
  */
 export const principio = ({ fileURL }: { fileURL: URL | undefined }) => {

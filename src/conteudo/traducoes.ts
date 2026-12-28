@@ -1,15 +1,17 @@
+import type { LinguaTraduzida } from '../idiomas/idioma';
 import type { Pasta } from '../idiomas/rotas';
 
 type Traducao = { traducaoDe: string; traduzidoEm: Date };
 
 export function conferirTraducoes(
+  idioma: LinguaTraduzida,
   pasta: Pasta,
   originais: string[],
   traducoes: { id: string; traducaoDe: string }[],
 ): void {
   const feitas = new Map<string, string>();
   for (const { id, traducaoDe } of traducoes) {
-    const arquivo = `en/${pasta}/${id}.md`;
+    const arquivo = `${idioma}/${pasta}/${id}.md`;
     if (!originais.includes(traducaoDe)) {
       throw new Error(`${arquivo}: traducaoDe aponta para "${traducaoDe}", que não existe`);
     }

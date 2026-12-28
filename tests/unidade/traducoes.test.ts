@@ -5,19 +5,23 @@ const dia = (texto: string) => new Date(texto);
 
 test('aceita traduções de textos que existem, uma para cada', () => {
   expect(() =>
-    conferirTraducoes('posts', ['a', 'b'], [{ id: 'x', traducaoDe: 'a' }, { id: 'b', traducaoDe: 'b' }]),
+    conferirTraducoes('en', 'posts', ['a', 'b'], [{ id: 'x', traducaoDe: 'a' }, { id: 'b', traducaoDe: 'b' }]),
   ).not.toThrow();
 });
 
 test('recusa tradução de um texto que não existe', () => {
-  expect(() => conferirTraducoes('posts', ['a'], [{ id: 'x', traducaoDe: 'y' }])).toThrow(
+  expect(() => conferirTraducoes('en', 'posts', ['a'], [{ id: 'x', traducaoDe: 'y' }])).toThrow(
     'en/posts/x.md: traducaoDe aponta para "y", que não existe',
   );
 });
 
+test('diz a pasta da língua que tem o erro', () => {
+  expect(() => conferirTraducoes('es', 'posts', ['a'], [{ id: 'x', traducaoDe: 'y' }])).toThrow('es/posts/x.md: ');
+});
+
 test('recusa duas traduções do mesmo texto e diz quais são', () => {
   const duas = [{ id: 'x', traducaoDe: 'a' }, { id: 'z', traducaoDe: 'a' }];
-  expect(() => conferirTraducoes('notas', ['a'], duas)).toThrow(
+  expect(() => conferirTraducoes('en', 'notas', ['a'], duas)).toThrow(
     'en/notas/z.md: "a" já foi traduzido em en/notas/x.md',
   );
 });

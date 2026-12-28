@@ -58,22 +58,30 @@ Se faltar um campo, ou se uma data ou um nome de arquivo estiver errado, o build
 
 ## Traduzir um texto
 
-O site existe em português e em inglês. Cada texto é traduzido só quando fizer sentido. A tradução é outro arquivo, em `src/content/en/posts`, `src/content/en/notas` ou `src/content/en/projetos`. O nome do arquivo, em inglês, vira o endereço: `src/content/en/posts/rich-entity.md` abre em `/en/posts/rich-entity`.
+O site existe em português, inglês e espanhol. Cada texto é traduzido só quando fizer sentido, e pode existir em uma língua e não na outra. A tradução é outro arquivo, em uma destas pastas:
+
+| Língua | Pastas | Exemplo |
+| --- | --- | --- |
+| Inglês | `src/content/en/posts`, `en/notas`, `en/projetos` | `en/posts/rich-entity.md` abre em `/en/posts/rich-entity` |
+| Espanhol | `src/content/es/posts`, `es/notas`, `es/projetos` | `es/projetos/biblioteca.md` abre em `/es/proyectos/biblioteca` |
+
+O nome do arquivo, na língua da tradução, vira o endereço. Os campos são os mesmos nas duas línguas:
 
 | Pasta | Campos obrigatórios | Campos opcionais |
 | --- | --- | --- |
-| `en/posts`, de um artigo | `traducaoDe`, `traduzidoEm`, `titulo`, `resumo`, `assuntos`, `pergunta` | |
-| `en/posts`, de um pensando alto | `traducaoDe`, `traduzidoEm`, `titulo` | `resumo`, `assuntos`, `pergunta` |
-| `en/notas` | `traducaoDe`, `traduzidoEm`, `titulo` | `resumo`, `assuntos` |
-| `en/projetos` | `traducaoDe`, `traduzidoEm`, `titulo`, `resumo`, `pergunta` | `ondeRoda`, `imagemDescricao` |
+| `posts`, de um artigo | `traducaoDe`, `traduzidoEm`, `titulo`, `resumo`, `assuntos`, `pergunta` | |
+| `posts`, de um pensando alto | `traducaoDe`, `traduzidoEm`, `titulo` | `resumo`, `assuntos`, `pergunta` |
+| `notas` | `traducaoDe`, `traduzidoEm`, `titulo` | `resumo`, `assuntos` |
+| `projetos` | `traducaoDe`, `traduzidoEm`, `titulo`, `resumo`, `pergunta` | `ondeRoda`, `imagemDescricao` |
 
 - `traducaoDe` é o nome do arquivo em português, sem `.md`. Tipo, nível, datas, imagem e links vêm dele.
 - `ondeRoda` e `imagemDescricao` são obrigatórios quando o original tem.
-- Se um artigo tiver `revistoEm` depois de `traduzidoEm`, a página em inglês avisa que está atrasada. Atualize o texto e a data. Notas e projetos não têm esse aviso.
-- O destaque se escreve `> **Principle:** ...`.
-- Sem nenhum texto traduzido, o botão de língua não aparece e o Google não vê as páginas em inglês.
+- Se um artigo tiver `revistoEm` depois de `traduzidoEm`, a página traduzida avisa que está atrasada. Atualize o texto e a data. Notas e projetos não têm esse aviso.
+- O destaque se escreve `> **Principle:** ...` em inglês e `> **Principio:** ...` em espanhol.
+- O espanhol é neutro, da América Latina, e trata o leitor por "tú".
+- Enquanto uma língua não tem nenhum texto, ela não aparece no botão de língua e o Google não vê as páginas dela.
 
-As frases do site ficam em `src/idiomas`. Sobre e Privacidade têm um arquivo em cada língua: ao mudar um, mude o outro.
+As frases do site ficam em `src/idiomas`. Sobre e Privacidade têm um arquivo em cada língua: ao mudar um, mude os outros.
 
 ## Publicar
 
@@ -92,7 +100,7 @@ npm run test:navegador
 
 ## Comentários
 
-As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare. A tela fica em `src/componentes/comentarios` e usa React, só nas páginas de post, nota e projeto. As versões em português e em inglês de um texto mostram os mesmos comentários e somam as mesmas curtidas.
+As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare. A tela fica em `src/componentes/comentarios` e usa React, só nas páginas de post, nota e projeto. As versões de um texto em cada língua mostram os mesmos comentários e somam as mesmas curtidas.
 
 Os endereços antigos, `/artigos` e `/en/articles`, levam aos novos por `public/_redirects`. Por dentro, a API e o banco ainda chamam cada texto de `artigo`. Ali, um post é o nome do arquivo, como `entidade-rica`, e os outros levam a pasta na frente, como `projetos.biblioteca`.
 
