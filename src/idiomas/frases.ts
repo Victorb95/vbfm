@@ -13,7 +13,8 @@ const pt = {
   privacidade: 'Privacidade',
   email: 'E-mail',
 
-  ultimoPost: 'Último post',
+  ultimosTextos: 'Últimos textos',
+  nenhumTexto: 'Ainda não publiquei nenhum texto.',
   descricaoDosPosts: 'Textos do Victor Machado sobre tecnologia, com busca e filtro por assunto.',
   descricaoDasNotas: 'Curtas e às vezes incompletas. É o que eu quero lembrar depois.',
   descricaoDosProjetos: 'O que construí, as decisões que tomei e o que faria diferente.',
@@ -91,7 +92,8 @@ const en: Frases = {
   privacidade: 'Privacy',
   email: 'Email',
 
-  ultimoPost: 'Latest post',
+  ultimosTextos: 'Latest writing',
+  nenhumTexto: 'I haven’t published anything in English yet.',
   descricaoDosPosts: 'Victor Machado’s writing about technology, with search and topic filters.',
   descricaoDasNotas: 'Short and sometimes incomplete. It’s what I want to remember later.',
   descricaoDosProjetos: 'What I built, the decisions I made, and what I would do differently.',

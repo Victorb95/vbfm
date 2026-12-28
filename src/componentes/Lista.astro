@@ -1,27 +1,12 @@
 ---
 import '../estilos/lista.css';
 import { agruparAssuntos } from '../conteudo/assuntos';
-import { formatarData } from '../conteudo/datas';
-import type { Nivel } from '../conteudo/niveis';
-import type { TipoDeTexto } from '../conteudo/tipos';
-import { normalizar } from '../conteudo/normalizar';
 import { frases } from '../idiomas/frases';
 import { idiomaDoCaminho } from '../idiomas/idioma';
-import Leitura from './Leitura.astro';
-import Tipo from './Tipo.astro';
+import Linha, { type Props as ItemDaLinha } from './Linha.astro';
 
 interface Props {
-  itens: {
-    url: string;
-    titulo: string;
-    resumo?: string;
-    assuntos: string[];
-    data: Date;
-    nivel?: Nivel;
-    /** Tempo de leitura. */
-    minutos?: number;
-    tipoDoTexto: TipoDeTexto;
-  }[];
+  itens: ItemDaLinha[];
   /** Limita a busca a um tipo de texto. */
   tipo: 'post' | 'nota';
   /** Com assuntos, aparecem os botões de filtro. */
@@ -54,22 +39,7 @@ const filtros = agruparAssuntos(assuntos, idioma);
     }
   </div>
   <p class="aviso-da-lista so-leitor" role="status"></p>
-  {
-    itens.map(({ url, titulo, resumo, assuntos, data, nivel, minutos, tipoDoTexto }) => (
-      <article class="linha" data-url={url} data-assuntos={JSON.stringify(assuntos.map(normalizar))}>
-        <div class="meta">
-          <span>{formatarData(data, idioma)}</span>
-          {assuntos.map((assunto) => <span>{assunto}</span>)}
-        </div>
-        <div class="resumo">
-          <Tipo tipo={tipoDoTexto} />
-          <h2 class="h3"><a href={url}>{titulo}</a></h2>
-          {resumo && <p class="muted">{resumo}</p>}
-          {nivel && minutos && <Leitura nivel={nivel} minutos={minutos} />}
-        </div>
-      </article>
-    ))
-  }
+  {itens.map((item) => <Linha {...item} />)}
 </div>
 
 <script>
