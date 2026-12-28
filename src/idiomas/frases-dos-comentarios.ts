@@ -17,6 +17,16 @@ const pt = {
   emRespostaA: 'em resposta a',
   foiExcluido: 'Este comentário foi excluído.',
 
+  curtir: 'Curtir',
+  // Só para leitor de tela, depois de "Curtir".
+  esteTexto: 'este texto',
+  comentarioDe: (nome: string) => `comentário de ${nome}`,
+  /** Vem depois do número. */
+  curtidas: (total: number): string => (total === 1 ? 'curtida' : 'curtidas'),
+  compartilhar: 'Compartilhar',
+  linkCopiado: 'Link copiado.',
+  linkNaoCopiado: 'Não consegui copiar. O link está na barra de endereço.',
+
   responder: 'Responder',
   responderA: (nome: string) => `Responder a ${nome}`,
   suaResposta: 'Sua resposta',
@@ -31,7 +41,7 @@ const pt = {
 
   excluirEste: 'Excluir este comentário?',
   naoDaParaDesfazer: 'Não dá para desfazer.',
-  oQueBanirFaz: (nome: string) => `${nome} não vai mais poder comentar. Você pode desfazer em Contas banidas.`,
+  oQueBanirFaz: (nome: string) => `${nome} não vai mais poder comentar nem curtir. Você pode desfazer em Contas banidas.`,
   banirEManter: 'Banir e manter os comentários',
   banirEApagar: 'Banir e apagar os comentários',
 
@@ -52,7 +62,7 @@ const pt = {
   semQuemResponder: 'Não dá mais para responder a este comentário.',
   muitosComentarios: (maximo: number) => `Você já enviou ${maximo} comentários nesta hora. Tente de novo mais tarde.`,
   muitasDenuncias: (maximo: number) => `Você já fez ${maximo} denúncias nesta hora. Tente de novo mais tarde.`,
-  contaBanida: 'Sua conta não pode mais comentar neste site.',
+  contaBanida: 'Sua conta não pode mais comentar nem curtir neste site.',
 };
 
 export type FrasesDosComentarios = typeof pt;
@@ -73,6 +83,14 @@ const en: FrasesDosComentarios = {
   emRespostaA: 'in reply to',
   foiExcluido: 'This comment was deleted.',
 
+  curtir: 'Like',
+  esteTexto: 'this text',
+  comentarioDe: (nome) => `comment by ${nome}`,
+  curtidas: (total) => (total === 1 ? 'like' : 'likes'),
+  compartilhar: 'Share',
+  linkCopiado: 'Link copied.',
+  linkNaoCopiado: 'I couldn’t copy it. The link is in the address bar.',
+
   responder: 'Reply',
   responderA: (nome) => `Reply to ${nome}`,
   suaResposta: 'Your reply',
@@ -87,7 +105,7 @@ const en: FrasesDosComentarios = {
 
   excluirEste: 'Delete this comment?',
   naoDaParaDesfazer: 'This can’t be undone.',
-  oQueBanirFaz: (nome) => `${nome} will no longer be able to comment. You can undo this in Banned accounts.`,
+  oQueBanirFaz: (nome) => `${nome} will no longer be able to comment or like. You can undo this in Banned accounts.`,
   banirEManter: 'Ban and keep the comments',
   banirEApagar: 'Ban and delete the comments',
 
@@ -108,7 +126,7 @@ const en: FrasesDosComentarios = {
   semQuemResponder: 'It’s no longer possible to reply to this comment.',
   muitosComentarios: (maximo) => `You have already sent ${maximo} comments in the last hour. Please try again later.`,
   muitasDenuncias: (maximo) => `You have already made ${maximo} reports in the last hour. Please try again later.`,
-  contaBanida: 'Your account can no longer comment on this site.',
+  contaBanida: 'Your account can no longer comment or like on this site.',
 };
 
 export const frasesDosComentarios = (idioma: Idioma): FrasesDosComentarios => ({ pt, en })[idioma];

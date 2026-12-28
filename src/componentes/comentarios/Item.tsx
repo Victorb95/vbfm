@@ -4,11 +4,15 @@ import { pode } from '../../comentarios/regras';
 import type { Comentario, Papel } from '../../comentarios/tipos';
 import { frasesDosComentarios } from '../../idiomas/frases-dos-comentarios';
 import { CODIGOS, type Idioma } from '../../idiomas/idioma';
+import { Curtir } from './Curtir';
 import { preencherFoto } from '../../navegador/foto';
 
 type Props = NaLista & {
   papel: Papel;
   idioma: Idioma;
+  /** Leva o visitante à página Entrar e o traz de volta a este comentário. */
+  entrar: string;
+  aoCurtir(): void;
   aoResponder(): void;
   aoDenunciar(): void;
   aoExcluir(): void;
@@ -17,8 +21,8 @@ type Props = NaLista & {
   children?: ReactNode;
 };
 
-export function Item({ comentario, nivel, respondeA, papel, idioma, aoResponder, aoDenunciar, aoExcluir, aoBanir, children }: Props) {
-  const { id, autor, texto, criadoEm, meu } = comentario;
+export function Item({ comentario, nivel, respondeA, papel, idioma, entrar, aoCurtir, aoResponder, aoDenunciar, aoExcluir, aoBanir, children }: Props) {
+  const { id, autor, texto, criadoEm, meu, curtidas } = comentario;
   const t = frasesDosComentarios(idioma);
   const estilo = { '--nivel': nivel } as CSSProperties;
   if (!autor) {
@@ -48,13 +52,18 @@ export function Item({ comentario, nivel, respondeA, papel, idioma, aoResponder,
         </p>
         {respondeA && <p className="meta">{t.emRespostaA} {respondeA}</p>}
         <p className="escrito">{texto}</p>
-        {acoes.length > 0 && (
-          <div className="botoes">
-            {acoes.map(({ nome, de, classe, fazer, id: idDoBotao }) => (
-              <button type="button" className={classe} id={idDoBotao} aria-label={de} onClick={fazer} key={nome}>{nome}</button>
-            ))}
-          </div>
-        )}
+        <div className="botoes">
+          <Curtir
+            curtidas={curtidas}
+            idioma={idioma}
+            oQue={t.comentarioDe(autor.nome)}
+            aoCurtir={pode(papel, 'curtir', alvo) ? aoCurtir : undefined}
+            entrar={papel === 'visitante' ? entrar : undefined}
+          />
+          {acoes.map(({ nome, de, classe, fazer, id: idDoBotao }) => (
+            <button type="button" className={classe} id={idDoBotao} aria-label={de} onClick={fazer} key={nome}>{nome}</button>
+          ))}
+        </div>
         {children}
       </div>
     </article>

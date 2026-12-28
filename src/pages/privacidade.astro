@@ -5,19 +5,20 @@ import Base from '../layouts/Base.astro';
 import { site } from '../site';
 
 // A mesma política de src/pages/en/privacy.astro. Ao mudar uma, mude a outra.
-const atualizadaEm = new Date('2026-12-27');
+const atualizadaEm = new Date('2026-12-28');
 ---
 
-<Base titulo="Como cuido dos seus dados" descricao="O que este site guarda de quem comenta, por quê e como apagar.">
+<Base titulo="Como cuido dos seus dados" descricao="O que este site guarda de quem comenta ou curte, por quê e como apagar.">
   <section class="w pagina">
     <div class="texto privacidade">
       <h1 class="titulo">Como cuido dos seus dados</h1>
-      <p class="lead">Para ler, você não precisa se identificar. Só guardo dados de quem entra para comentar.</p>
+      <p class="lead">Para ler, você não precisa se identificar. Só guardo dados de quem entra para comentar ou curtir.</p>
 
       <h2>O que eu guardo</h2>
       <ul>
         <li>Seu nome, o endereço da sua foto e o número da sua conta no GitHub ou no Google.</li>
         <li>Seus comentários, com data e hora, e as denúncias que você fizer.</li>
+        <li>O que você curtiu, sem data. Todos veem o total de curtidas, e ninguém vê quem curtiu.</li>
         <li>A hora em que você enviou cada comentário ou denúncia, para o limite por hora.</li>
       </ul>
       <p>
@@ -27,7 +28,7 @@ const atualizadaEm = new Date('2026-12-27');
 
       <h2>Para que eu uso</h2>
       <p>
-        Para mostrar quem escreveu cada comentário e para cuidar do que é publicado aqui. Não vendo,
+        Para mostrar quem escreveu cada comentário, contar uma curtida por pessoa e cuidar do que é publicado aqui. Não vendo,
         não faço propaganda e não acompanho o que você lê.
       </p>
 
@@ -58,11 +59,11 @@ const atualizadaEm = new Date('2026-12-27');
 
       <h2>Como apagar</h2>
       <p>
-        Você pode excluir cada comentário ou apagar tudo de uma vez na página da <a href="/conta">sua conta</a>.
+        Você pode excluir cada comentário, desfazer cada curtida ou apagar tudo de uma vez na página da <a href="/conta">sua conta</a>.
         Os dados saem do site na hora. Cópias de recuperação do banco podem levar até 7 dias para sumir.
       </p>
       <p>
-        Se a sua conta tiver sido impedida de comentar, guardo só o número dela no GitHub ou no Google e
+        Se a sua conta tiver sido impedida de comentar e curtir, guardo só o número dela no GitHub ou no Google e
         a data, para o impedimento continuar valendo.
       </p>
 

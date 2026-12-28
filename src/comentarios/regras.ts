@@ -12,6 +12,7 @@ export function pode(papel: Papel, acao: Acao, alvo: Alvo = { meu: false, doDono
   switch (acao) {
     case 'comentar':
       return papel === 'leitor' || papel === 'dono';
+    case 'curtir':
     case 'denunciar':
       return (papel === 'leitor' || papel === 'dono') && !alvo.meu;
     case 'excluir':
@@ -39,7 +40,8 @@ export function passouDoLimite(papel: Papel, naUltimaHora: number): boolean {
 }
 
 // Os endereços com artigos e articles são antigos e levam aos novos.
-const VOLTAS = /^\/(conta|banidos|(posts|artigos|notas|projetos)\/[a-z0-9-]+(#comentarios)?|en|en\/account|en\/(posts|articles|notes|projects)\/[a-z0-9-]+(#comentarios)?)?$/;
+const VOLTAS =
+  /^\/(conta|banidos|en|en\/account|((posts|artigos|notas|projetos)|en\/(posts|articles|notes|projects))\/[a-z0-9-]+(#(comentarios|curtir|c-[a-z0-9-]+))?)?$/;
 
 /** Só aceita páginas deste site, para o login não servir de atalho para outro endereço. */
 export function voltaSegura(valor: string | null): string {

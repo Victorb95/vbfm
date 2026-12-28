@@ -5,6 +5,7 @@ import { site } from '../site';
 import { criarBanco, type Banco } from './banco';
 import { banir, desbanir, listarBanidos } from './banidos';
 import { comentar, denunciar, excluir, listar } from './comentarios';
+import { curtirComentario, curtirTexto, listarCurtidas } from './curtidas';
 import { irParaProvedor, voltarDoProvedor } from './login';
 import { erro, json, naoEncontrei, semLogin, semPermissao, vazio } from './respostas';
 import { cookiesDeSaida, tokenDaSessao } from './sessao';
@@ -62,7 +63,12 @@ const rotas: Rota[] = [
   ],
   ['GET', '/api/artigos/:artigo/comentarios', listar],
   ['POST', '/api/artigos/:artigo/comentarios', comentar],
+  ['GET', '/api/artigos/:artigo/curtidas', listarCurtidas],
+  ['PUT', '/api/artigos/:artigo/curtida', curtirTexto],
+  ['DELETE', '/api/artigos/:artigo/curtida', curtirTexto],
   ['DELETE', '/api/comentarios/:id', excluir],
+  ['PUT', '/api/comentarios/:id/curtida', curtirComentario],
+  ['DELETE', '/api/comentarios/:id/curtida', curtirComentario],
   ['POST', '/api/comentarios/:id/denuncia', denunciar],
   ['POST', '/api/comentarios/:id/banir', banir],
   ['GET', '/api/banidos', comPermissao('verBanidos', listarBanidos)],

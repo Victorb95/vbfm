@@ -2,7 +2,7 @@ import { applyD1Migrations } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { beforeEach } from 'vitest';
 
-const TABELAS = ['denuncias', 'envios', 'sessoes', 'banidos', 'comentarios', 'contas'];
+const TABELAS = ['curtidas_de_textos', 'curtidas_de_comentarios', 'denuncias', 'envios', 'sessoes', 'banidos', 'comentarios', 'contas'];
 
 await applyD1Migrations(env.DB, env.MIGRACOES);
 

@@ -5,7 +5,7 @@ import type { BrowserContext, TestInfo } from '@playwright/test';
  * Contas gravadas no banco local antes de o servidor abrir. O site não tem login de teste.
  * Cada teste que muda dados usa uma conta só dele, e cada largura de tela tem as suas.
  */
-const pessoas = ['leitora', 'apaga', 'sai', 'banida', 'desfeita', 'escreve', 'responde', 'incomoda', 'provoca', 'demora', 'dono', 'apagaEmIngles', 'saiEmIngles', 'emIngles', 'nomeLongo', 'comentaEmTudo'] as const;
+const pessoas = ['leitora', 'apaga', 'sai', 'banida', 'desfeita', 'escreve', 'responde', 'incomoda', 'provoca', 'demora', 'dono', 'apagaEmIngles', 'saiEmIngles', 'emIngles', 'nomeLongo', 'comentaEmTudo', 'curte'] as const;
 const larguras = ['celular', 'computador'];
 
 type Pessoa = (typeof pessoas)[number];
@@ -27,6 +27,7 @@ const nomes: Record<Pessoa, string> = {
   emIngles: 'Kim Inglesa',
   nomeLongo: 'Maximilianoaugusto Longo',
   comentaEmTudo: 'Tito Tudo',
+  curte: 'Caio Curte',
 };
 /** O nome leva a largura, porque os testes das duas dividem as mesmas listas. */
 export const nome = (pessoa: Pessoa, largura: string) =>

@@ -37,6 +37,7 @@ async function comentariosDe(page: Page, comentarios: Partial<Comentario>[], con
               criadoEm: '2027-01-01T12:00:00.000Z',
               autor: { nome: 'Outra pessoa', foto: null, dono: false },
               meu: false,
+              curtidas: { total: 0, minha: false },
               ...dados,
             })),
           },
@@ -114,7 +115,7 @@ test('sem comentários, a página diz isso', async ({ page }) => {
 test('conta banida vê o aviso no lugar do campo', async ({ page, context }, info) => {
   await entrarComo('banida', context, info);
   await page.goto(ARTIGO);
-  await expect(secao(page)).toContainText('Sua conta não pode mais comentar neste site.');
+  await expect(secao(page)).toContainText('Sua conta não pode mais comentar nem curtir neste site.');
   await expect(campo(page)).toHaveCount(0);
 });
 
@@ -210,7 +211,7 @@ test('dois toques seguidos publicam um comentário só', async ({ page }) => {
     await new Promise((pronto) => setTimeout(pronto, 200));
     await rota.fulfill({
       status: 201,
-      json: { id: 'novo', paiId: null, texto: 'Uma vez', criadoEm: '2027-01-01T12:00:00.000Z', autor: { nome: 'Eu', foto: null, dono: false }, meu: true },
+      json: { id: 'novo', paiId: null, texto: 'Uma vez', criadoEm: '2027-01-01T12:00:00.000Z', autor: { nome: 'Eu', foto: null, dono: false }, meu: true, curtidas: { total: 0, minha: false } },
     });
   });
   await page.goto(ARTIGO);
@@ -280,7 +281,7 @@ for (const { pessoa, botao, fica } of [
     await context.clearCookies();
     await entrarComo(pessoa, context, info);
     await page.reload();
-    await expect(secao(page)).toContainText('Sua conta não pode mais comentar neste site.');
+    await expect(secao(page)).toContainText('Sua conta não pode mais comentar nem curtir neste site.');
   });
 }
 

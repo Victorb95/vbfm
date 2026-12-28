@@ -40,6 +40,7 @@ describe('ler os comentários', () => {
           criadoEm: expect.any(String),
           autor: { nome: 'Ana', foto: null, dono: false },
           meu: false,
+          curtidas: { total: 0, minha: false },
         },
       ],
     });

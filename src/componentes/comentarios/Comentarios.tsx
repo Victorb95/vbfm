@@ -8,6 +8,7 @@ import { mostrarNoTopo } from '../../navegador/topo';
 import { pedir } from './api';
 import { Aviso, type TipoDeAviso } from './Aviso';
 import { Dialogo } from './Dialogo';
+import { mudarCurtida } from './Curtir';
 import { Formulario } from './Formulario';
 import { Item } from './Item';
 import { lerRascunho, resgatarRascunhos } from './rascunho';
@@ -37,12 +38,15 @@ export default function Comentarios({ artigo, pergunta, chave, idioma, enderecos
   /** Id do elemento que recebe o foco depois do próximo desenho da tela. */
   const [foco, setFoco] = useState<string | null>(null);
   const agindo = useRef(false);
+  /** Comentários com uma curtida a caminho. */
+  const curtindo = useRef(new Set<string>());
   /** Se foi a pessoa que abriu a resposta, e não um rascunho guardado. */
   const pediu = useRef(false);
   /** Muda quando o texto guardado do campo principal muda por fora dele. */
   const [vezes, setVezes] = useState(0);
 
-  const entrar = `${enderecos.entrar}?volta=${encodeURIComponent(`${enderecos.artigo}#comentarios`)}`;
+  const entrarEVoltar = (ancora: string) => `${enderecos.entrar}?volta=${encodeURIComponent(`${enderecos.artigo}#${ancora}`)}`;
+  const entrar = entrarEVoltar('comentarios');
   const buscar = () => pedir<Lista>('GET', `/api/artigos/${artigo}/comentarios`);
 
   function receber({ conta, comentarios }: Lista) {
@@ -95,6 +99,19 @@ export default function Comentarios({ artigo, pergunta, chave, idioma, enderecos
     setAviso(null);
     await tarefa();
     agindo.current = false;
+  }
+
+  async function curtir({ id, curtidas }: Comentario) {
+    if (curtindo.current.has(id)) return;
+    curtindo.current.add(id);
+    setAviso(null);
+    const resultado = await mudarCurtida(`/api/comentarios/${id}/curtida`, curtidas, (novas) =>
+      setComentarios((atuais) => atuais.map((um) => (um.id === id ? { ...um, curtidas: novas } : um))),
+    );
+    curtindo.current.delete(id);
+    if (resultado.ok) return;
+    if (resultado.erro) setAviso({ tipo: 'erro', texto: resultado.erro });
+    else falhou(resultado.status);
   }
 
   const denunciar = ({ id }: Comentario) =>
@@ -172,6 +189,8 @@ export default function Comentarios({ artigo, pergunta, chave, idioma, enderecos
                     {...item}
                     papel={papel}
                     idioma={idioma}
+                    entrar={entrarEVoltar(`c-${comentario.id}`)}
+                    aoCurtir={() => void curtir(comentario)}
                     aoResponder={() => {
                       pediu.current = true;
                       setAviso(null);

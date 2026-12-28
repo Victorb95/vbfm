@@ -3,6 +3,7 @@ import { ehProducao } from '../ambiente';
 import Aviso from '../componentes/Aviso.astro';
 import Botao from '../componentes/Botao.astro';
 import Cartao from '../componentes/Cartao.astro';
+import { Curtir } from '../componentes/comentarios/Curtir';
 import Etiqueta from '../componentes/Etiqueta.astro';
 import Leitura from '../componentes/Leitura.astro';
 import Pergunta from '../componentes/Pergunta.astro';
@@ -26,6 +27,15 @@ export function getStaticPaths() {
       <Botao variante="quieto">Cancelar</Botao>
       <Etiqueta>Modelagem</Etiqueta>
       <Etiqueta>DDD</Etiqueta>
+    </div>
+    <h2 class="h2">Curtir</h2>
+    <div class="linha">
+      {[
+        { total: 0, minha: false },
+        { total: 12, minha: false },
+        { total: 13, minha: true },
+      ].map((curtidas) => <Curtir curtidas={curtidas} idioma="pt" oQue="este texto" classe="vm-button quiet" aoCurtir={() => {}} />)}
+      <Curtir curtidas={{ total: 3, minha: false }} idioma="pt" oQue="este texto" />
     </div>
     <h2 class="h2">Nível e tempo de leitura</h2>
     {NIVEIS.map((nivel) => <Leitura nivel={nivel} minutos={4} />)}

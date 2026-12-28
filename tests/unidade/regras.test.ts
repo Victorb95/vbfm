@@ -8,6 +8,7 @@ const meu = { meu: true, doDono: false };
 describe('quem pode o quê', () => {
   const tabela: Record<Acao, Papel[]> = {
     comentar: ['leitor', 'dono'],
+    curtir: ['leitor', 'dono'],
     denunciar: ['leitor', 'dono'],
     excluir: ['dono'],
     banir: ['dono'],
@@ -34,6 +35,11 @@ describe('quem pode o quê', () => {
   test('ninguém denuncia o próprio comentário', () => {
     expect(pode('leitor', 'denunciar', meu)).toBe(false);
     expect(pode('dono', 'denunciar', { meu: true, doDono: true })).toBe(false);
+  });
+
+  test('ninguém curte o próprio comentário', () => {
+    expect(pode('leitor', 'curtir', meu)).toBe(false);
+    expect(pode('dono', 'curtir', { meu: true, doDono: true })).toBe(false);
   });
 
   test('o dono não bane a si mesmo', () => {
@@ -84,6 +90,9 @@ describe('para onde voltar depois de entrar', () => {
     '/projetos/biblioteca#comentarios',
     '/en/notes/logs#comentarios',
     '/en/projects/library',
+    '/posts/entidade-rica#curtir',
+    '/en/notes/logs#curtir',
+    '/projetos/biblioteca#c-0b8f2a64-9d3e-4c1a-8f57-1e2d3c4b5a69',
     '/en',
     '/en/account',
     '/en/posts/rich-entity',
@@ -106,6 +115,8 @@ describe('para onde voltar depois de entrar', () => {
     '/en/../x',
     '/en/posts/../../api/sair',
     '/enx',
+    '/posts/entidade-rica#outra-coisa',
+    '/posts/entidade-rica#c-"><script>',
   ])('troca %j pelo Início', (volta) => {
     expect(voltaSegura(volta)).toBe('/');
   });

@@ -9,6 +9,7 @@ const criar = (id: string, paiId: string | null = null, nome: string | null = id
   criadoEm: '2027-01-01T12:00:00.000Z',
   autor: nome === null ? null : { nome, foto: null, dono: false },
   meu: false,
+  curtidas: { total: 0, minha: false },
 });
 const resumir = (lista: Comentario[]) => emOrdem(lista).map(({ comentario, nivel, respondeA }) => [comentario.id, nivel, respondeA]);
 

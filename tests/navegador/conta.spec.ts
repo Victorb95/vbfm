@@ -3,7 +3,7 @@ import { entrarComo } from './contas';
 
 test('entrar leva ao GitHub e lembra de onde a pessoa veio', async ({ page }) => {
   await page.goto('/entrar?volta=/posts/pedido%23comentarios');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entre para comentar');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Entre para comentar ou curtir');
   await expect(page.getByRole('link', { name: 'Continuar com GitHub' })).toHaveAttribute(
     'href',
     '/api/entrar/github?volta=%2Fposts%2Fpedido%23comentarios',
@@ -11,7 +11,7 @@ test('entrar leva ao GitHub e lembra de onde a pessoa veio', async ({ page }) =>
   // O login com Google ainda não foi cadastrado. Ver entrarCom em src/site.ts.
   await expect(page.getByRole('link', { name: 'Continuar com Google' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Voltar para o texto sem entrar' })).toHaveAttribute('href', '/posts/pedido#comentarios');
-  await expect(page.getByRole('main')).toContainText('Recebo só o seu nome e a sua foto. Os dois aparecem no comentário.');
+  await expect(page.getByRole('main')).toContainText('Recebo só o seu nome e a sua foto. Os dois aparecem no comentário, e nunca na curtida.');
   await expect(page.getByRole('link', { name: 'Como cuido dos seus dados' })).toHaveAttribute('href', '/privacidade');
   await expect(page.getByRole('alert')).toBeHidden();
 });
@@ -53,7 +53,7 @@ test('apagar a conta pede confirmação, só com o teclado', async ({ page, cont
   await apagar.focus();
   await page.keyboard.press('Enter');
   const pergunta = page.getByRole('dialog', { name: 'Apagar tudo?' });
-  await expect(pergunta).toContainText('Seu nome, sua foto e todos os seus comentários somem. Não dá para desfazer.');
+  await expect(pergunta).toContainText('Seu nome, sua foto e todos os seus comentários e curtidas somem. Não dá para desfazer.');
   await expect(pergunta.getByRole('button', { name: 'Cancelar' })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(pergunta).toBeHidden();
@@ -69,7 +69,7 @@ test('apagar a conta pede confirmação, só com o teclado', async ({ page, cont
 test('quem foi banido vê o aviso e ainda pode apagar a conta', async ({ page, context }, info) => {
   await entrarComo('banida', context, info);
   await page.goto('/conta');
-  await expect(page.getByRole('main')).toContainText('Sua conta não pode mais comentar neste site.');
+  await expect(page.getByRole('main')).toContainText('Sua conta não pode mais comentar nem curtir neste site.');
   await expect(page.getByRole('button', { name: 'Apagar minha conta' })).toBeVisible();
 });
 

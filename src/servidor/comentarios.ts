@@ -83,7 +83,7 @@ export async function buscarAlvo({ banco, conta, parametros }: Contexto) {
 }
 
 /** A tela pede as mensagens na língua da página, que pode não ser a do navegador. */
-const idiomaDoPedido = (pedido: Request): Idioma => (pedido.headers.get('Accept-Language')?.startsWith('en') ? 'en' : 'pt');
+export const idiomaDoPedido = (pedido: Request): Idioma => (pedido.headers.get('Accept-Language')?.startsWith('en') ? 'en' : 'pt');
 
 /** Corpo que não dá para ler é como um corpo sem nenhum campo. */
 export async function lerCorpo(pedido: Request): Promise<Record<string, unknown>> {
@@ -98,7 +98,7 @@ export async function lerCorpo(pedido: Request): Promise<Record<string, unknown>
 }
 
 /** O build grava em titulos.json todos os textos publicados. */
-async function tituloDoArtigo({ ambiente, url }: Contexto, artigo: string): Promise<string | null> {
+export async function tituloDoArtigo({ ambiente, url }: Contexto, artigo: string): Promise<string | null> {
   const resposta = await ambiente.ASSETS.fetch(new URL('/titulos.json', url));
   const titulos = (await resposta.json()) as Record<string, string>;
   return Object.hasOwn(titulos, artigo) ? titulos[artigo] : null;

@@ -2,9 +2,15 @@ export type Papel = 'visitante' | 'leitor' | 'banido' | 'dono';
 
 export type Provedor = 'github' | 'google';
 
-export type Acao = 'comentar' | 'denunciar' | 'excluir' | 'banir' | 'verBanidos' | 'desbanir' | 'apagarConta';
+export type Acao = 'comentar' | 'curtir' | 'denunciar' | 'excluir' | 'banir' | 'verBanidos' | 'desbanir' | 'apagarConta';
 
 export type Conta = { id: string; nome: string; foto: string | null; papel: Papel };
+
+export type Curtidas = {
+  total: number;
+  /** Quem está lendo curtiu. */
+  minha: boolean;
+};
 
 export type Comentario = {
   id: string;
@@ -18,6 +24,7 @@ export type Comentario = {
   autor: { nome: string; foto: string | null; dono: boolean } | null;
   /** Escrito por quem está lendo. */
   meu: boolean;
+  curtidas: Curtidas;
 };
 
 export type Banido = {
