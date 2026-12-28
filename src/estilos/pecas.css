@@ -15,6 +15,13 @@
 .vm-button:hover { text-decoration: underline; }
 .vm-button.quiet { background: var(--surface-raised); color: var(--text); }
 
+/* O coração cheio diz que a curtida é de quem está lendo. */
+.vm-curtir { position: relative; display: inline-flex; align-items: center; gap: var(--space-2); text-decoration: none; }
+.vm-curtir .vm-icon { width: 20px; height: 20px; margin-top: 0; }
+.vm-curtir[aria-pressed='true'] .vm-icon { fill: var(--talk); color: var(--talk); }
+.vm-curtir .total { font-variant-numeric: tabular-nums; }
+.vm-curtir.so-total { min-height: 44px; color: var(--text-muted); font-size: 16px; font-weight: 600; }
+
 .vm-tag {
   display: inline-block;
   padding: 2px 12px;

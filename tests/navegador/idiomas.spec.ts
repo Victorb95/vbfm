@@ -197,7 +197,7 @@ test('a busca em português não traz textos em inglês', async ({ page }) => {
 
 test('entrar em inglês lembra o artigo e, sem ele, volta ao início em inglês', async ({ page }) => {
   await page.goto('/en/sign-in?volta=/en/posts/order%23comentarios');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to comment');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to comment or like');
   await expect(page.getByRole('link', { name: 'Continue with GitHub' })).toHaveAttribute(
     'href',
     '/api/entrar/github?volta=%2Fen%2Fposts%2Forder%23comentarios',
@@ -245,7 +245,7 @@ test('a privacidade em inglês leva à conta em inglês', async ({ page }) => {
   await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('How I take care of your data');
   await expect(page.getByRole('main').getByRole('link', { name: 'your account' })).toHaveAttribute('href', '/en/account');
-  await expect(page.getByText('Updated on December 27, 2026.')).toBeVisible();
+  await expect(page.getByText('Updated on December 28, 2026.')).toBeVisible();
 });
 
 test('as duas versões do artigo mostram os mesmos comentários, cada uma na sua língua', async ({ page, context }, info) => {

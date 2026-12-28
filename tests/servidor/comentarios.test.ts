@@ -55,7 +55,7 @@ describe('comentar', () => {
   test('a recusa vem na língua da página', async () => {
     const token = await banida();
     const resposta = await pedir('POST', CONVERSA, { token, corpo: oi, ambiente: ligado, idioma: 'en' });
-    expect(await resposta.json()).toEqual({ erro: 'Your account can no longer comment on this site.' });
+    expect(await resposta.json()).toEqual({ erro: 'Your account can no longer comment or like on this site.' });
   });
 
   test('quem é banido enquanto envia não publica', async () => {
@@ -65,7 +65,7 @@ describe('comentar', () => {
       await banco.banir(id, { apagar: true });
       return Response.json({ success: true });
     };
-    expect(await comentar(token, oi)).toMatchObject({ status: 403, corpo: { erro: 'Sua conta não pode mais comentar neste site.' } });
+    expect(await comentar(token, oi)).toMatchObject({ status: 403, corpo: { erro: 'Sua conta não pode mais comentar nem curtir neste site.' } });
     expect(await conversa()).toEqual([]);
   });
 
@@ -82,7 +82,7 @@ describe('comentar', () => {
     expect((await comentar(undefined, oi)).status).toBe(401);
     expect(await comentar(await banida(), oi)).toMatchObject({
       status: 403,
-      corpo: { erro: 'Sua conta não pode mais comentar neste site.' },
+      corpo: { erro: 'Sua conta não pode mais comentar nem curtir neste site.' },
     });
     expect(await conversa()).toEqual([]);
     expect((await comentar(await banco.entrar(ana), oi)).status).toBe(201);

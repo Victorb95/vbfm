@@ -2,7 +2,7 @@
 
 Meu site pessoal: posts, notas e projetos sobre como penso tecnologia hoje.
 
-Feito com [Astro](https://astro.build) e TypeScript, com busca do [Pagefind](https://pagefind.app). As páginas são arquivos estáticos, publicados na Cloudflare; só os comentários usam um servidor.
+Feito com [Astro](https://astro.build) e TypeScript, com busca do [Pagefind](https://pagefind.app). As páginas são arquivos estáticos, publicados na Cloudflare; só os comentários e as curtidas usam um servidor.
 
 ## Rodar no computador
 
@@ -92,7 +92,7 @@ npm run test:navegador
 
 ## Comentários
 
-As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare. A tela fica em `src/componentes/comentarios` e usa React, só nas páginas de post, nota e projeto. As versões em português e em inglês de um texto mostram os mesmos comentários.
+As páginas são arquivos prontos. Um servidor pequeno, em `src/servidor`, responde só em `/api/*`. Se ele falhar, os textos continuam no ar. As regras de quem pode o quê ficam em `src/comentarios` e não dependem da Cloudflare. A tela fica em `src/componentes/comentarios` e usa React, só nas páginas de post, nota e projeto. As versões em português e em inglês de um texto mostram os mesmos comentários e somam as mesmas curtidas.
 
 Os endereços antigos, `/artigos` e `/en/articles`, levam aos novos por `public/_redirects`. Por dentro, a API e o banco ainda chamam cada texto de `artigo`. Ali, um post é o nome do arquivo, como `entidade-rica`, e os outros levam a pasta na frente, como `projetos.biblioteca`.
 
@@ -115,4 +115,4 @@ A chave pública do Turnstile fica em `turnstile`, também em `src/site.ts`. Sem
 
 Para voltar o banco a um momento dos últimos 7 dias: `npx wrangler d1 time-travel restore DB --timestamp=<data e hora>`. O banco inteiro volta, inclusive o que as pessoas apagaram depois; apague de novo.
 
-Os endereços de teste não têm banco, então neles os comentários ficam desligados. Para ver funcionando, rode os testes no navegador, que usam um banco local com contas de mentira.
+Os endereços de teste não têm banco, então neles os comentários e as curtidas ficam desligados. Para ver funcionando, rode os testes no navegador, que usam um banco local com contas de mentira.

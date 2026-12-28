@@ -1,3 +1,8 @@
+/* A altura fica reservada, para o texto não pular quando os botões chegam. */
+.acoes-do-texto { display: grid; gap: 14px; min-height: 48px; scroll-margin-top: 24px; }
+.acoes-do-texto .vm-button { padding-inline: var(--space-3); }
+.acoes-do-texto > [role='status']:empty { margin-top: -14px; }
+
 #comentarios { display: flex; flex-direction: column; gap: 48px; max-width: 700px; scroll-margin-top: 24px; }
 #comentarios .banida, #comentarios .recado { margin-top: var(--space-3); }
 #comentarios .recado { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
@@ -42,16 +47,17 @@
 .comentario .autor { padding: 0 10px; background: var(--intermediario-soft); color: var(--intermediario); line-height: 1.5; }
 .comentario .escrito { white-space: pre-wrap; }
 .comentario .botoes { display: flex; flex-wrap: wrap; gap: 0 22px; }
-.comentario .botoes button {
+.comentario .botoes:empty { display: none; }
+.comentario .botoes :is(button, .vm-curtir) {
   min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--text-muted);
   font: 600 16px/1.2 var(--leitura);
-  cursor: pointer;
 }
-.comentario .botoes button:hover { text-decoration: underline; }
+.comentario .botoes button { cursor: pointer; }
+.comentario .botoes :is(button, a):hover { text-decoration: underline; }
 .comentario .botoes .responder { color: var(--talk); }
 .comentario .botoes .banir { color: var(--danger); }
 .comentario .formulario { padding-block: 6px 14px; }

@@ -114,7 +114,7 @@ test('na main, o site pode ser indexado e o menu esconde tipos vazios', { timeou
 test('no endereço de teste, o artigo avisa que os comentários estão desligados', { timeout: 60_000 }, () => {
   expect(construir('posts/bom.md', completo, 'uma-branch').status).toBe(0);
   const artigo = readFileSync(join(pasta, 'dist/posts/bom.html'), 'utf8');
-  expect(artigo).toContain('Os comentários ficam desligados neste endereço de teste.');
+  expect(artigo).toContain('Os comentários e as curtidas ficam desligados neste endereço de teste.');
   expect(artigo).not.toContain('id="comentarios"');
   expect(artigo).not.toContain('id="conta-no-topo"');
 });

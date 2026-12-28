@@ -1,5 +1,5 @@
-import type { D1Database } from '@cloudflare/workers-types';
-import type { Banido, Comentario, Conta, Papel, Provedor } from '../comentarios/tipos';
+import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types';
+import type { Banido, Comentario, Conta, Curtidas, Papel, Provedor } from '../comentarios/tipos';
 
 export const DIAS_DE_SESSAO = 30;
 
@@ -17,10 +17,15 @@ type LinhaDeComentario = {
   foto: string | null;
   provedor: Provedor | null;
   externo: string | null;
-};
+} & LinhaDeCurtidas;
 
+type LinhaDeCurtidas = { total: number; minha: number };
+
+/** O primeiro valor é a conta de quem lê. */
 const COMENTARIO = `
-  SELECT c.id, c.pai_id, c.texto, c.criado_em, c.conta_id, a.nome, a.foto, a.provedor, a.externo
+  SELECT c.id, c.pai_id, c.texto, c.criado_em, c.conta_id, a.nome, a.foto, a.provedor, a.externo,
+    (SELECT COUNT(*) FROM curtidas_de_comentarios WHERE comentario_id = c.id) AS total,
+    EXISTS (SELECT 1 FROM curtidas_de_comentarios WHERE comentario_id = c.id AND conta_id = ?1) AS minha
   FROM comentarios c
   LEFT JOIN contas a ON a.id = c.conta_id`;
 
@@ -42,6 +47,7 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
 
   const removerDaConta = (contaId: string) => [
     sql('DELETE FROM denuncias WHERE comentario_id IN (SELECT id FROM comentarios WHERE conta_id = ?)', contaId),
+    sql('DELETE FROM curtidas_de_comentarios WHERE comentario_id IN (SELECT id FROM comentarios WHERE conta_id = ?)', contaId),
     sql('UPDATE comentarios SET texto = NULL, conta_id = NULL, removido_em = ? WHERE conta_id = ?', instante(), contaId),
     sql(LIMPAR),
   ];
@@ -55,7 +61,17 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
       criadoEm: linha.criado_em,
       autor: linha.nome === null ? null : { nome: doDono ? dono.nome : linha.nome, foto: linha.foto, dono: doDono },
       meu: linha.conta_id !== null && linha.conta_id === contaId,
+      curtidas: montarCurtidas(linha),
     };
+  };
+
+  const contarCurtidasDoTexto = (artigo: string, contaId: string | null) =>
+    sql('SELECT COUNT(*) AS total, COALESCE(MAX(conta_id = ?2), 0) AS minha FROM curtidas_de_textos WHERE artigo = ?1', artigo, contaId);
+
+  /** Muda e conta na mesma ida ao banco. */
+  const mudarCurtida = async (mudanca: D1PreparedStatement, contagem: D1PreparedStatement): Promise<Curtidas> => {
+    const [, { results }] = await d1.batch<LinhaDeCurtidas>([mudanca, contagem]);
+    return montarCurtidas(results[0]);
   };
 
   return {
@@ -111,7 +127,7 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
 
     /** Do mais antigo ao mais novo. */
     async listar(artigo: string, contaId: string | null): Promise<Comentario[]> {
-      const { results } = await sql(`${COMENTARIO} WHERE c.artigo = ? ORDER BY c.criado_em, c.rowid`, artigo).all<LinhaDeComentario>();
+      const { results } = await sql(`${COMENTARIO} WHERE c.artigo = ?2 ORDER BY c.criado_em, c.rowid`, contaId, artigo).all<LinhaDeComentario>();
       return results.map((linha) => montar(linha, contaId));
     },
 
@@ -143,7 +159,7 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
         ),
       ]);
       if (gravado.meta.changes === 0) return null;
-      const linha = await sql(`${COMENTARIO} WHERE c.id = ?`, id).first<LinhaDeComentario>();
+      const linha = await sql(`${COMENTARIO} WHERE c.id = ?2`, novo.contaId, id).first<LinhaDeComentario>();
       return linha && montar(linha, novo.contaId);
     },
 
@@ -166,9 +182,37 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
     async excluir(id: string): Promise<void> {
       await d1.batch([
         sql('DELETE FROM denuncias WHERE comentario_id = ?', id),
+        sql('DELETE FROM curtidas_de_comentarios WHERE comentario_id = ?', id),
         sql('UPDATE comentarios SET texto = NULL, conta_id = NULL, removido_em = ? WHERE id = ? AND removido_em IS NULL', instante(), id),
         sql(LIMPAR),
       ]);
+    },
+
+    async curtidasDoTexto(artigo: string, contaId: string | null): Promise<Curtidas> {
+      return montarCurtidas((await contarCurtidasDoTexto(artigo, contaId).first<LinhaDeCurtidas>())!);
+    },
+
+    async curtirTexto(artigo: string, contaId: string, curtir: boolean): Promise<Curtidas> {
+      const mudanca = curtir
+        ? 'INSERT OR IGNORE INTO curtidas_de_textos (artigo, conta_id) VALUES (?, ?)'
+        : 'DELETE FROM curtidas_de_textos WHERE artigo = ? AND conta_id = ?';
+      return mudarCurtida(sql(mudanca, artigo, contaId), contarCurtidasDoTexto(artigo, contaId));
+    },
+
+    /** Não curte o que saiu enquanto a pessoa lia. A checagem vai junto com a gravação. */
+    async curtirComentario(id: string, contaId: string, curtir: boolean): Promise<Curtidas> {
+      const mudanca = curtir
+        ? `INSERT OR IGNORE INTO curtidas_de_comentarios (comentario_id, conta_id)
+           SELECT id, ?2 FROM comentarios WHERE id = ?1 AND removido_em IS NULL`
+        : 'DELETE FROM curtidas_de_comentarios WHERE comentario_id = ?1 AND conta_id = ?2';
+      return mudarCurtida(
+        sql(mudanca, id, contaId),
+        sql(
+          'SELECT COUNT(*) AS total, COALESCE(MAX(conta_id = ?2), 0) AS minha FROM curtidas_de_comentarios WHERE comentario_id = ?1',
+          id,
+          contaId,
+        ),
+      );
     },
 
     /** Quantas vezes a conta enviou na última hora, contando o que já excluiu. Aproveita para esquecer os envios antigos. */
@@ -222,6 +266,8 @@ export function criarBanco(d1: D1Database, { dono, agora = () => new Date() }: O
 }
 
 export type Banco = ReturnType<typeof criarBanco>;
+
+const montarCurtidas = ({ total, minha }: LinhaDeCurtidas): Curtidas => ({ total, minha: minha === 1 });
 
 function base64url(bytes: Uint8Array): string {
   return btoa(String.fromCharCode(...bytes))

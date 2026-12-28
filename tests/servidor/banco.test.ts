@@ -96,6 +96,7 @@ describe('comentários', () => {
       criadoEm: '2027-01-10T12:01:00.000Z',
       autor: { nome: 'Ana', foto: 'https://fotos.exemplo/ana.png', dono: false },
       meu: true,
+      curtidas: { total: 0, minha: false },
     });
     const [oi, ola] = await banco.listar('pedido', d.id);
     expect(oi).toEqual({ ...novo, meu: false });
@@ -184,6 +185,54 @@ test('a mesma pessoa denuncia um comentário uma vez só', async () => {
   expect(await banco.denunciar(id, b.id)).toBe(true);
   expect(await banco.denunciar(id, b.id)).toBe(false);
   expect(await banco.contarNaUltimaHora(b.id, 'denunciar')).toBe(1);
+});
+
+describe('curtidas', () => {
+  test('cada conta vale uma, e dá para desfazer', async () => {
+    const [a, b] = [await conta(ana), await conta(bia)];
+    expect(await banco.curtirTexto('pedido', a.id, true)).toEqual({ total: 1, minha: true });
+    expect(await banco.curtirTexto('pedido', a.id, true)).toEqual({ total: 1, minha: true });
+    expect(await banco.curtirTexto('pedido', b.id, true)).toEqual({ total: 2, minha: true });
+    expect(await banco.curtidasDoTexto('pedido', null)).toEqual({ total: 2, minha: false });
+    expect(await banco.curtidasDoTexto('outro', a.id)).toEqual({ total: 0, minha: false });
+    expect(await banco.curtirTexto('pedido', a.id, false)).toEqual({ total: 1, minha: false });
+    expect(await banco.curtirTexto('pedido', a.id, false)).toEqual({ total: 1, minha: false });
+  });
+
+  test('a lista traz as curtidas de cada comentário', async () => {
+    const [a, b] = [await conta(ana), await conta(bia)];
+    const { id } = await comentar(a.id, 'oi');
+    await comentar(a.id, 'olá');
+    expect(await banco.curtirComentario(id, b.id, true)).toEqual({ total: 1, minha: true });
+    const curtidas = async (contaId: string | null) => (await banco.listar('pedido', contaId)).map((um) => um.curtidas);
+    expect(await curtidas(b.id)).toEqual([{ total: 1, minha: true }, { total: 0, minha: false }]);
+    expect(await curtidas(null)).toEqual([{ total: 1, minha: false }, { total: 0, minha: false }]);
+    expect(await banco.curtirComentario(id, b.id, false)).toEqual({ total: 0, minha: false });
+  });
+
+  test('o comentário que sai leva as curtidas, mesmo quando guarda o lugar das respostas', async () => {
+    const [a, b] = [await conta(ana), await conta(bia)];
+    const pai = await comentar(a.id, 'pai');
+    await comentar(b.id, 'resposta', pai.id);
+    await banco.curtirComentario(pai.id, b.id, true);
+    await banco.excluir(pai.id);
+    expect(await linhas('curtidas_de_comentarios')).toBe(0);
+    expect(await banco.curtirComentario(pai.id, b.id, true)).toEqual({ total: 0, minha: false });
+    expect(await banco.curtirComentario('inexistente', b.id, true)).toEqual({ total: 0, minha: false });
+  });
+
+  test('apagar a conta apaga as curtidas que a pessoa deu e as dos comentários dela', async () => {
+    const [a, b] = [await conta(ana), await conta(bia)];
+    const [daAna, daBia] = [await comentar(a.id, 'da Ana'), await comentar(b.id, 'da Bia')];
+    await comentar(b.id, 'resposta', daAna.id);
+    await banco.curtirComentario(daAna.id, b.id, true);
+    await banco.curtirComentario(daBia.id, a.id, true);
+    await banco.curtirTexto('pedido', a.id, true);
+    await banco.curtirTexto('pedido', b.id, true);
+    await banco.apagarConta(a.id);
+    expect(await linhas('curtidas_de_comentarios')).toBe(0);
+    expect(await banco.curtidasDoTexto('pedido', b.id)).toEqual({ total: 1, minha: true });
+  });
 });
 
 describe('banir', () => {

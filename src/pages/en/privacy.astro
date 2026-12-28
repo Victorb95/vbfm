@@ -5,19 +5,20 @@ import Base from '../../layouts/Base.astro';
 import { site } from '../../site';
 
 // A mesma política de src/pages/privacidade.astro. Ao mudar uma, mude a outra.
-const atualizadaEm = new Date('2026-12-27');
+const atualizadaEm = new Date('2026-12-28');
 ---
 
-<Base titulo="How I take care of your data" descricao="What this site keeps about people who comment, why, and how to delete it.">
+<Base titulo="How I take care of your data" descricao="What this site keeps about people who comment or like, why, and how to delete it.">
   <section class="w pagina">
     <div class="texto privacidade">
       <h1 class="titulo">How I take care of your data</h1>
-      <p class="lead">You don’t need to identify yourself to read. I only keep data about people who sign in to comment.</p>
+      <p class="lead">You don’t need to identify yourself to read. I only keep data about people who sign in to comment or like.</p>
 
       <h2>What I keep</h2>
       <ul>
         <li>Your name, the address of your photo and your GitHub or Google account number.</li>
         <li>Your comments, with date and time, and any reports you make.</li>
+        <li>What you liked, without a date. Everyone sees the total number of likes, and nobody sees who liked.</li>
         <li>The time you sent each comment or report, for the hourly limit.</li>
       </ul>
       <p>
@@ -27,7 +28,7 @@ const atualizadaEm = new Date('2026-12-27');
 
       <h2>What I use it for</h2>
       <p>
-        To show who wrote each comment and to look after what is published here. I don’t sell it, I don’t
+        To show who wrote each comment, to count one like per person and to look after what is published here. I don’t sell it, I don’t
         advertise, and I don’t track what you read.
       </p>
 
@@ -57,11 +58,11 @@ const atualizadaEm = new Date('2026-12-27');
 
       <h2>How to delete it</h2>
       <p>
-        You can delete each comment, or delete everything at once on the page for <a href="/en/account">your account</a>.
+        You can delete each comment, undo each like, or delete everything at once on the page for <a href="/en/account">your account</a>.
         The data leaves the site immediately. Recovery copies of the database may take up to 7 days to disappear.
       </p>
       <p>
-        If your account has been blocked from commenting, I keep only its GitHub or Google number and the
+        If your account has been blocked from commenting and liking, I keep only its GitHub or Google number and the
         date, so that the block stays in effect.
       </p>
 
