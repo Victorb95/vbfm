@@ -31,6 +31,15 @@ test('o início em inglês mostra só o que foi traduzido', async ({ page }) => 
   ]);
 });
 
+test('o título do início existe só para leitores de tela', async ({ page }) => {
+  for (const endereco of ['/', '/en']) {
+    await page.goto(endereco);
+    const principal = page.getByRole('main');
+    await expect(principal.getByRole('heading', { level: 1 }), endereco).toHaveClass('so-leitor');
+    await expect(principal.locator('.barra'), endereco).toHaveCount(0);
+  }
+});
+
 test('a apresentação sai do início e continua na descrição para o Google', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('main')).not.toContainText('Sou o Victor Machado');
